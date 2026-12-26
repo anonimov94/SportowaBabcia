@@ -70,6 +70,11 @@ sprint={
 "events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventJoypadMotion,"axis":5,"axis_value":1.0)]
 }
 
+toggle_training={
+"deadzone": 0.18,
+"events": [Object(InputEventKey,"physical_keycode":84), Object(InputEventJoypadButton,"button_index":4)]
+}
+
 restart_course={
 "deadzone": 0.18,
 "events": [Object(InputEventKey,"physical_keycode":82), Object(InputEventJoypadButton,"button_index":3)]
@@ -84,6 +89,7 @@ pause={
 
 3d_physics/layer_1="Otoczenie"
 3d_physics/layer_2="Postać"
+3d_physics/layer_3="Cele uderzeń"
 
 [physics]
 

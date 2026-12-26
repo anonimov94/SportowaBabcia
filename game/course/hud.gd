@@ -7,6 +7,8 @@ const KEYS := ["WASD", "ruch", "Mysz / strzałki", "kamera", "Shift", "sprint", 
 const BUTTONS := ["LS", "ruch", "RS", "kamera", "RT", "sprint", "LB", "chód", "Y", "od nowa", "Start", "pauza"]
 
 var gamepad := false
+var training := false
+var range_m := 0.0
 var objective: String
 var lap: int
 var total: int
@@ -35,6 +37,23 @@ func _draw() -> void:
 	_plate(Vector2(24, 24), 323, 79, INK)
 	_plate(Vector2(24, 24), 6, 79, Color("f03946"))
 	_plate(Vector2(34, 24), 3, 79, GOLD)
+	if training:
+		draw_string(_bold, Vector2(61, 53), "TRENING", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
+		draw_string(_bold, Vector2(56, 84), "Manekin • %.2f m" % range_m, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
+	else:
+		_course_status()
+
+	if get_tree().paused:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("10152cdc"))
+		_center("PAUZA", -5, 48, GOLD)
+		_center("Naciśnij Start, aby wrócić" if gamepad else "Kliknij lub naciśnij Esc, aby wrócić", 38, 21, PAPER)
+	elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not gamepad:
+		_plate(Vector2(size.x / 2 - 189, size.y - 128), 370, 39, INK)
+		_center("Kliknij w grę, aby obracać kamerę", size.y / 2 - 102, 19, GOLD)
+	_controls()
+
+
+func _course_status() -> void:
 	draw_string(_bold, Vector2(61, 53), "ROZGRZEWKA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
 	draw_string(_bold, Vector2(274, 53), "%d / %d" % [lap, total], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
 	draw_string(_bold, Vector2(56, 84), objective, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
@@ -47,15 +66,6 @@ func _draw() -> void:
 	draw_line(dial + Vector2(-4, -14), dial + Vector2(4, -14), GOLD, 3)
 	draw_string(_bold, Vector2(size.x - 141, 59), clock, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
 
-	if get_tree().paused:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("10152cdc"))
-		_center("PAUZA", -5, 48, GOLD)
-		_center("Naciśnij Start, aby wrócić" if gamepad else "Kliknij lub naciśnij Esc, aby wrócić", 38, 21, PAPER)
-	elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not gamepad:
-		_plate(Vector2(size.x / 2 - 189, size.y - 128), 370, 39, INK)
-		_center("Kliknij w grę, aby obracać kamerę", size.y / 2 - 102, 19, GOLD)
-	_controls()
-
 
 func _center(message: String, offset: float, pixels: int, color: Color) -> void:
 	draw_string(_bold, Vector2(0, size.y / 2 + offset), message, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, color)
@@ -63,6 +73,7 @@ func _center(message: String, offset: float, pixels: int, color: Color) -> void:
 
 func _controls() -> void:
 	var items := BUTTONS if gamepad else KEYS
+	items = items + ["Back" if gamepad else "T", "wróć na tor" if training else "trening"]
 	var font := ThemeDB.fallback_font
 	var widths: Array[float] = []
 	var width := 0.0

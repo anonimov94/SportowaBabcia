@@ -19,8 +19,15 @@ func _ready() -> void:
 	sphere.radius = 0.18
 	_probe.shape = sphere
 	_probe.collision_mask = 1
-	pivot = get_parent().global_position + Vector3.UP * PIVOT_HEIGHT
-	follow(get_parent().global_position, 0.0)
+	reset_view(get_parent().global_position, Vector2(yaw, pitch))
+
+
+func reset_view(feet: Vector3, view: Vector2) -> void:
+	yaw = view.x
+	pitch = view.y
+	distance = DISTANCE
+	pivot = feet + Vector3.UP * PIVOT_HEIGHT
+	follow(feet, 0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:

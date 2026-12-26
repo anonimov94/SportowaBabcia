@@ -5,13 +5,17 @@ Pierwsza grywalna scena w Godot 4.7.2 to **rozgrzewka Gieni na ul. Sportowej**. 
 
 ![Gienia biegnie między skrzynkami w stronę warzywniaka](docs/tor.webp)
 
+### Trening za bramą
+
+**T** lub **Back** na padzie przenosi Gienię do manekina z głową buraka. W treningu można obejść cel i sprawdzić odległość. Naciśnij ponownie, żeby wrócić na tor z zachowaniem miejsca, kierunku patrzenia, czasu i postępu.
+
 ### Postępy i pozostałe prace
 
 | Etap | Stan |
 |---|---|
 | S01 · Ruch i kamera | Działają chód, bieg, sprint, kamera z wykrywaniem przeszkód, pauza i restart. Test automatyczny ukończył trzy przejścia w obie strony. Uruchomiono wersje na Linuksa i do przeglądarki. |
 | S01 · Do sprawdzenia | Ręczne przejście toru na klawiaturze z myszą i na fizycznym padzie. Eksport Windows czeka na próbę na tym systemie. |
-| S02 · Następna praca | Manekin za bramą, szkielet Gieni i ciosy torebką oraz laską. Pierwsza próba sprawdzi, czy pojedynczy zamach torebką trafia cel tylko raz. |
+| S02 · Trening 1/4 | Manekin i przełączanie trybu działają. Kolejny krok to pierwsze uderzenie torebką. |
 | S03–S08 | Pojedynki i walka grupowa, otwarcie sklepu, sprzedaż, zapis i pierwsza misja z bossem. |
 | S09–S12 | Docelowe modele, oświetlenie, menu, ustawienia, dźwięk i odbiór na Windows oraz Linuksie. |
 
@@ -38,18 +42,20 @@ W przeglądarce kliknij w grę, aby przejąć kursor. Gdy przeglądarka blokuje 
 | Chód | Przytrzymaj spację | LB lub lekkie wychylenie lewej gałki |
 | Sprint | Przytrzymaj Shift | RT |
 | Pauza i wznowienie | Esc, kliknięcie wznawia | Start |
+| Tor / trening | T | Back |
 | Od początku | R | Y |
 
 ### Testy
 
-W katalogu repozytorium uruchom oba testy. Poprawny wynik to komunikaty `OK` i kod wyjścia 0.
+W katalogu repozytorium uruchom testy. Poprawny wynik to komunikaty `OK` i kod wyjścia 0.
 
 ```sh
 godot --headless --path game --fixed-fps 60 --script res://tests/locomotion_test.gd
 godot --headless --path game --fixed-fps 60 --script res://tests/course_test.gd
+godot --headless --path game --fixed-fps 60 --script res://tests/training_test.gd
 ```
 
-Pierwszy test sprawdza prędkości, skos, analog, zwrot, hamowanie, stopień, blokadę pod niskim sufitem i kolizję ze skrzynką. Drugi ładuje scenę gry i wysyła zdarzenia wejściowe. Pokonuje trasę trzy razy w obie strony, bada przestrzeń przed kamerą, cofanie pod ścianę, pauzę i symulowane osie pada. Obie próby działają bez renderowania obrazu.
+Pierwszy test sprawdza prędkości, skos, analog, zwrot, hamowanie, stopień, blokadę pod niskim sufitem i kolizję ze skrzynką. Drugi ładuje scenę gry i wysyła zdarzenia wejściowe. Pokonuje trasę trzy razy w obie strony, bada przestrzeń przed kamerą, cofanie pod ścianę, pauzę i symulowane osie pada. Trzeci test sprawdza zamrożenie czasu, pauzę i powrót z treningu w trakcie drugiego okrążenia. Próby działają bez renderowania obrazu.
 
 **Próba ręczna** wymaga osobnego przejścia na klawiaturze z myszą i na fizycznym padzie. Wykonaj trzy nawroty, w tym jeden sprintem i jeden po drugiej stronie skrzynek. Cofnij się pod ścianę i obróć kamerę w obie strony przy framudze. Obserwuj, czy widok nie przenika przez przeszkodę i wraca za plecy. Przy bardzo małej odległości od ściany model chwilowo znika, żeby nie zasłaniać widoku.
 

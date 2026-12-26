@@ -19,3 +19,11 @@ func _physics_process(delta: float) -> void:
 	camera.follow(global_position, delta)
 	# If there's no space behind Gienia, don't look through the back of her head.
 	gienia.visible = camera.distance > 0.78
+
+
+func place(at: Vector3, heading: float, view: Vector2) -> void:
+	position = at
+	velocity = Vector3.ZERO
+	gienia.rotation.y = heading
+	camera.reset_view(global_position, view)
+	reset_physics_interpolation()
