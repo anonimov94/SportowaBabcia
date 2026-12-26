@@ -78,6 +78,7 @@ func _wait(limit: int, done: Callable) -> bool:
 func _key(code: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
+	event.keycode = code
 	event.pressed = pressed
 	Input.parse_input_event(event)
 

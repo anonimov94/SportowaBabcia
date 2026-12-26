@@ -8,6 +8,8 @@ const STICK_RATE := Vector2(3.2, 2.4)
 var yaw := 0.0
 var pitch := deg_to_rad(-12.0)
 var distance := DISTANCE
+## Player preference, one is the default speed.
+var sensitivity := 1.0
 var pivot: Vector3
 var _shake := 0.0
 var _probe := PhysicsShapeQueryParameters3D.new()
@@ -34,13 +36,13 @@ func reset_view(feet: Vector3, view: Vector2) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
-	if event is InputEventMouseMotion:
-		_turn(event.screen_relative * SENSITIVITY)
+	if event is InputEventMouseMotion and get_parent().control:
+		_turn(event.screen_relative * SENSITIVITY * sensitivity)
 
 
 func read_stick(delta: float) -> void:
 	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	_turn(stick * STICK_RATE * delta)
+	_turn(stick * STICK_RATE * sensitivity * delta)
 
 
 func _turn(offset: Vector2) -> void:

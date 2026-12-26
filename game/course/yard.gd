@@ -1,20 +1,7 @@
-extends StaticBody3D
+extends "res://world/builder.gd"
 ## All measurements in metres. Only the raised L-shaped pavement connects both ends.
 
-const NAVY := Color("202a45")
-const STEEL := Color("45556f")
-const CREAM := Color("ffedc0")
-const ORANGE := Color("ff902e")
-const RED := Color("ce2843")
-const BLUE := Color("347085")
 const CURB := 0.18
-const PRODUCE := [Color("de2830"), Color("a6c837"), Color("ff811c")]
-
-var _rng := RandomNumberGenerator.new()
-var _boxes: Array[Transform3D] = []
-var _colors: Array[Color] = []
-var _round: Array[Transform3D] = []
-var _round_colors: Array[Color] = []
 
 
 func _ready() -> void:
@@ -36,11 +23,7 @@ func _ready() -> void:
 	_lamp(4.15, -2.6)
 	_lamp(18.9, -9.5)
 	_details()
-	_batch(BoxMesh.new(), _boxes, _colors)
-	var ball := SphereMesh.new()
-	ball.radial_segments = 8
-	ball.rings = 4
-	_batch(ball, _round, _round_colors)
+	_flush()
 
 
 func _details() -> void:
@@ -165,96 +148,4 @@ func _gate() -> void:
 
 
 func _crate(x: float, z: float, count: int, fruit: int) -> void:
-	var y := CURB if z < 1 else 0.0
-	var height := 0.65 * count
-	_collision(Vector3(x, y + height / 2 + 0.04, z), Vector3(1.2, height + 0.08, 0.92))
-	for layer in count:
-		var center := Vector3(x, y + 0.325 + layer * 0.65, z)
-		_box(center, Vector3(1.09, 0.58, 0.81), Color("683932"))
-		for side in [-1, 1]:
-			for end in [-1, 1]:
-				_box(center + Vector3(0.52 * side, 0, 0.39 * end), Vector3(0.11, 0.65, 0.11), Color("a3552d"))
-			for j in 4:
-				var wood := Color("e89248").darkened(0.06 * ((j + layer) % 3))
-				_box(center + Vector3(0, j * 0.155 - 0.23, 0.43 * side), Vector3(1.2, 0.123, 0.05), wood)
-				_box(center + Vector3(0.572 * side, j * 0.155 - 0.23, 0), Vector3(0.051, 0.123, 0.9), wood)
-			_box(center + Vector3(0.16, 0.025, 0.458 * side), Vector3(0.4, 0.2, 0.01), CREAM)
-			_box(center + Vector3(0.16, 0.026, 0.467 * side), Vector3(0.22, 0.065, 0.01), RED)
-	for i in 6:
-		for j in 4:
-			var spot := Vector3(x + (i - 2.5) * 0.179, y + height, z + (j - 1.5) * 0.183)
-			spot.y += _rng.randf_range(-0.02, 0.025)
-			_round.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.18), spot))
-			if fruit != 2 and (i + j) % 2 == 0:
-				_box(spot + Vector3(0.027, 0.091, 0), Vector3(0.083, 0.011, 0.04),
-						Color("416235"), Vector3(0, j, 0.45))
-			_round_colors.append(PRODUCE[fruit].darkened(_rng.randf_range(0, 0.18)))
-
-
-func _lamp(x: float, z: float) -> void:
-	var foot := Vector3(x, 0, z)
-	var arm := Vector3(-signf(x) * 0.6, 0, 0)
-	_solid(foot + Vector3.UP * 2.17, Vector3(0.14, 4.34, 0.14), NAVY)
-	_solid(foot + arm + Vector3.UP * 4.36, Vector3(1.34, 0.12, 0.24), NAVY)
-	_box(foot + arm * 1.6 + Vector3.UP * 4.25, Vector3(0.66, 0.13, 0.37), CREAM)
-	_light(foot + arm * 1.6 + Vector3.UP * 4, Color("ffbb7a"), 3.5, 7)
-
-
-func _light(at: Vector3, color: Color, energy: float, reach: float) -> void:
-	var lamp := OmniLight3D.new()
-	lamp.light_energy = energy
-	lamp.light_color = color
-	lamp.omni_range = reach
-	lamp.position = at
-	add_child(lamp)
-
-
-func _sign(text: String, at: Vector3, scale: float, yaw: float) -> void:
-	var label := Label3D.new()
-	label.position = at
-	label.rotation.y = yaw
-	label.text = text
-	label.font_size = 82
-	label.pixel_size = scale
-	label.modulate = CREAM
-	label.outline_modulate = NAVY
-	label.outline_size = 8
-	add_child(label)
-
-
-func _solid(center: Vector3, size: Vector3, tint: Color) -> void:
-	_collision(center, size)
-	_box(center, size, tint)
-
-
-func _collision(center: Vector3, size: Vector3) -> void:
-	var shape := BoxShape3D.new()
-	shape.size = size
-	var collider := CollisionShape3D.new()
-	collider.position = center
-	collider.shape = shape
-	add_child(collider)
-
-
-func _box(center: Vector3, size: Vector3, tint: Color, rotation_euler := Vector3.ZERO) -> void:
-	_boxes.append(Transform3D(Basis.from_euler(rotation_euler).scaled_local(size), center))
-	_colors.append(tint)
-
-
-func _batch(mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color]) -> void:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 0.82
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = mesh
-	batch.use_colors = true
-	batch.instance_count = transforms.size()
-	for i in transforms.size():
-		batch.set_instance_transform(i, transforms[i])
-		batch.set_instance_color(i, colors[i])
-	var instance := MultiMeshInstance3D.new()
-	instance.multimesh = batch
-	instance.material_override = material
-	add_child(instance)
+	_stack(Vector3(x, CURB if z < 1 else 0.0, z), count, fruit)

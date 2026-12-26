@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Sportowa Babcia"
 config/description="Część I – Warzywniak po zmroku"
-run/main_scene="res://course/course.tscn"
+run/main_scene="res://main/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.047, 0.063, 0.133, 1)
 
@@ -118,6 +118,11 @@ lock_on={
 interact={
 "deadzone": 0.18,
 "events": [Object(InputEventKey,"physical_keycode":69), Object(InputEventJoypadButton,"button_index":0)]
+}
+
+leave_course={
+"deadzone": 0.18,
+"events": [Object(InputEventKey,"physical_keycode":77), Object(InputEventJoypadButton,"button_index":4)]
 }
 
 [layer_names]

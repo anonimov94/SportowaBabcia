@@ -23,6 +23,8 @@ var cloth := RED
 var trim := DARK
 var stripe := CREAM
 var apron := false
+var kerchief := GOLD
+var accent := RED
 var number := true
 
 var _surface := SurfaceTool.new()
@@ -54,6 +56,13 @@ func dress(outfit: StringName) -> void:
 		trim = Color("2d5f66")
 		stripe = Color("4d8f8c")
 		apron = true
+		number = false
+	elif outfit == &"halina":
+		cloth = Color("8a5fb0")
+		trim = Color("5d3c80")
+		stripe = Color("8a5fb0")
+		kerchief = Color("e86a92")
+		accent = Color("4d8f8c")
 		number = false
 
 
@@ -128,10 +137,10 @@ func head(parent: Node3D) -> MeshInstance3D:
 	_ball(GREY, Vector3(0, 150, 179), Vector3(205, 194, 180))
 	_ball(SILVER, Vector3(0, 169, 190), Vector3(238, 210, 220))
 	# Kerchief with flowers, folded under the bun.
-	_ball(GOLD, Vector3(0, -64, 81), Vector3(356, 162, 265))
+	_ball(kerchief, Vector3(0, -64, 81), Vector3(356, 162, 265))
 	for side in [-1, 1]:
-		_ball(RED, Vector3(side * 67, -163, 169), Vector3(82, 178, 52), side * 0.47)
-		_ball(GOLD, Vector3(side * 84, -187, 170), Vector3(76, 80, 57), side * 0.47)
+		_ball(accent, Vector3(side * 67, -163, 169), Vector3(82, 178, 52), side * 0.47)
+		_ball(kerchief, Vector3(side * 84, -187, 170), Vector3(76, 80, 57), side * 0.47)
 		_flower(Vector3(side * 97, -68, 193))
 		_ball(SKIN, Vector3(side * 144, -59, -44), Vector3(61, 91, 56))
 		_ball(GOLD, Vector3(side * 152, -104, -49), Vector3(41, 46, 42))
@@ -141,7 +150,7 @@ func head(parent: Node3D) -> MeshInstance3D:
 		_ball(GREY, Vector3(side * 78 - 15, -3, -184), Vector3(14, 35, 7), -0.6)
 		_box(BLUE, Vector3(side * 154, -18, -95), Vector3(13, 21, 129))
 		_ball(DARK, Vector3(side * 20, -116, -133), Vector3(48, 10, 21), side * 0.28)
-	_ball(RED, Vector3(0, -97, 204), Vector3(117, 92, 81))
+	_ball(accent, Vector3(0, -97, 204), Vector3(117, 92, 81))
 	_flower(Vector3(0, -95, 244))
 	_box(BLUE, Vector3(0, -11, -168), Vector3(46, 18, 19))
 	_ball(SKIN, Vector3(0, -68, -162), Vector3(63, 56, 68))

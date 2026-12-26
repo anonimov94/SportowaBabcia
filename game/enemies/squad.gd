@@ -13,6 +13,8 @@ var attackers := 2
 var damage_scale := 1.0
 var health_scale := 1.0
 var alerted := false
+## Off while the mission decides when a fight begins.
+var watching := true
 
 var _player: CharacterBody3D
 var _region: NavigationRegion3D
@@ -21,6 +23,8 @@ var _turns: Array[Node3D] = []
 
 func prepare(geometry: Node3D, player: CharacterBody3D) -> void:
 	_player = player
+	if _region:
+		_region.queue_free()
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	mesh.agent_radius = 0.5
@@ -68,7 +72,7 @@ func alert() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if alerted or not _player:
+	if alerted or not _player or not watching:
 		return
 	for foe in members:
 		var offset := _player.global_position - foe.global_position
@@ -88,7 +92,7 @@ func grants(foe: Node3D) -> bool:
 	# A removed enemy still thinks until the end of the frame.
 	if foe not in members:
 		return false
-	if _turns.size() >= attackers:
+	if _turns.size() >= attackers or _player.combat.health <= 0.0:
 		return false
 	if foe.data.has("flanker") and _standing() > 1 and _turns.is_empty() and foe.clock < 4.0:
 		return false
