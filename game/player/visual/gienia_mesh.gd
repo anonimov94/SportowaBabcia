@@ -11,6 +11,19 @@ const BLUE := Color("19223b")
 const SKIN := Color("f5ac79")
 const SILVER := Color("f1e9db")
 const GREY := Color("a49cb3")
+const BROWN := Color("8a4a2b")
+const WOOD := Color("c07a3c")
+const WEAPON_LENGTH := {&"bag": 0.36, &"cane": 0.76}
+## How far each weapon slides along its axis in the hand, at rest and in a swing.
+const CARRY := {&"bag": 0.0, &"cane": 0.1}
+const EXTEND := {&"bag": 0.0, &"cane": -0.12}
+
+## Main fabric, its darker trim and the stripe along sleeves and legs.
+var cloth := RED
+var trim := DARK
+var stripe := CREAM
+var apron := false
+var number := true
 
 var _surface := SurfaceTool.new()
 var _material := StandardMaterial3D.new()
@@ -22,9 +35,26 @@ func _init() -> void:
 	_material.vertex_color_use_as_albedo = true
 	_material.vertex_color_is_srgb = true
 	_material.roughness = 0.8
+	# Comic outline: the same mesh, grown and turned inside out.
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = Color("0d1226")
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.grow = true
+	ink.grow_amount = 0.007
+	_material.next_pass = ink
 	_round.radial_segments = 12
 	_round.rings = 6
 	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+
+func dress(outfit: StringName) -> void:
+	if outfit == &"apron":
+		cloth = Color("4d8f8c")
+		trim = Color("2d5f66")
+		stripe = Color("4d8f8c")
+		apron = true
+		number = false
 
 
 func _piece(mesh: PrimitiveMesh, tint: Color, at: Vector3, size: Vector3, tilt: float) -> void:
@@ -58,18 +88,29 @@ func _joint(parent: Node3D, part: String, pivot := Vector3.ZERO) -> MeshInstance
 
 
 func hips(parent: Node3D) -> MeshInstance3D:
-	_ball(RED, Vector3.ZERO, Vector3(393, 177, 298))
+	_ball(cloth, Vector3.ZERO, Vector3(393, 177, 298))
+	if apron:
+		_ball(CREAM, Vector3(0, -36, -42), Vector3(372, 330, 268))
+		_box(Color("ff9d3c"), Vector3(0, -62, -172), Vector3(170, 96, 22))
 	return _joint(parent, "Hips")
 
 
 func jacket(parent: Node3D) -> MeshInstance3D:
-	_ball(RED, Vector3(0, 215, 0), Vector3(432, 549, 346))
-	_ball(DARK, Vector3(0, 26, 0), Vector3(425, 123, 332))
-	_ball(RED, Vector3(0, 96, 0), Vector3(457, 212, 356))
-	_ball(RED, Vector3(0, 317, 0), Vector3(489, 266, 327))
+	_ball(cloth, Vector3(0, 215, 0), Vector3(432, 549, 346))
+	_ball(trim, Vector3(0, 26, 0), Vector3(425, 123, 332))
+	_ball(cloth, Vector3(0, 96, 0), Vector3(457, 212, 356))
+	_ball(cloth, Vector3(0, 317, 0), Vector3(489, 266, 327))
 	_box(CREAM, Vector3(0, 221, -159), Vector3(12, 351, 43))
-	_ball(DARK, Vector3(0, 428, 0), Vector3(306, 97, 284))
+	_ball(trim, Vector3(0, 428, 0), Vector3(306, 97, 284))
 	_ball(SKIN, Vector3(0, 464, 0), Vector3(162, 112, 150))
+	if apron:
+		_ball(CREAM, Vector3(0, 205, -52), Vector3(344, 402, 262))
+		_box(CREAM, Vector3(0, 52, 164), Vector3(190, 34, 30))
+		for side in [-1, 1]:
+			_box(CREAM, Vector3(side * 96, 398, -92), Vector3(34, 150, 60), side * 0.2)
+			_box(CREAM, Vector3(side * 52, 4, 178), Vector3(36, 118, 18), side * 0.3)
+	if not number:
+		return _joint(parent, "Jacket")
 	# Embroidered 73 on the back of her tracksuit.
 	_box(CREAM, Vector3(-46, 316, 160), Vector3(75, 20, 15))
 	_box(CREAM, Vector3(-40, 258, 164), Vector3(23, 119, 17), -0.36)
@@ -115,23 +156,23 @@ func _flower(center: Vector3) -> void:
 
 
 func _tracksuit(side: int, length: float, top: float, bottom: float) -> void:
-	var cloth := CylinderMesh.new()
-	cloth.radial_segments = 12
-	cloth.top_radius = top
-	cloth.bottom_radius = bottom
-	cloth.height = length
-	_piece(cloth, RED, Vector3.DOWN * length * 0.5, Vector3.ONE, 0.0)
-	_ball(RED, Vector3.ZERO, Vector3.ONE * top * 2.0)
+	var sleeve := CylinderMesh.new()
+	sleeve.radial_segments = 12
+	sleeve.top_radius = top
+	sleeve.bottom_radius = bottom
+	sleeve.height = length
+	_piece(sleeve, cloth, Vector3.DOWN * length * 0.5, Vector3.ONE, 0.0)
+	_ball(cloth, Vector3.ZERO, Vector3.ONE * top * 2.0)
 	var slope := atan2(bottom - top, length) * side
 	var edge := (top + bottom) * 0.5
-	_box(CREAM, Vector3(side * edge * 0.94, -length * 0.5, 0), Vector3(16, length, 41), slope)
+	_box(stripe, Vector3(side * edge * 0.94, -length * 0.5, 0), Vector3(16, length, 41), slope)
 
 
 func arm(parent: Node3D, side: int) -> MeshInstance3D:
 	_tracksuit(side, 233, 86, 73)
 	var shoulder := _joint(parent, "Arm", Vector3(side * 222, 363, 0))
 	_tracksuit(side, 192, 74, 56)
-	_ball(DARK, Vector3(0, -201, 0), Vector3(124, 84, 121))
+	_ball(trim, Vector3(0, -201, 0), Vector3(124, 84, 121))
 	_ball(SKIN, Vector3(0, -270, -7), Vector3(108, 143, 119))
 	_ball(SKIN, Vector3(-side * 29, -254, -56), Vector3(54, 80, 64))
 	_joint(shoulder, "Elbow", Vector3(0, -233, 0))
@@ -142,7 +183,7 @@ func leg(parent: Node3D, side: int) -> MeshInstance3D:
 	_tracksuit(side, LEG_SEGMENT_MM, 110, 82)
 	var hip := _joint(parent, "Thigh", Vector3(side * 104, 0, 0))
 	_tracksuit(side, 250, 84, 69)
-	_ball(DARK, Vector3(0, -250, 0), Vector3(155, 110, 158))
+	_ball(trim, Vector3(0, -250, 0), Vector3(155, 110, 158))
 	_ball(CREAM, Vector3(0, -304, 0), Vector3(123, 165, 133))
 	var knee := _joint(hip, "Knee", Vector3.DOWN * LEG_SEGMENT_MM)
 	_ball(CREAM, Vector3(0, -25, -52), Vector3(180, 128, 306))
@@ -151,3 +192,29 @@ func leg(parent: Node3D, side: int) -> MeshInstance3D:
 	_box(BLUE, Vector3(0, -87, -53), Vector3(164, 18, 275))
 	_joint(knee, "Ankle", Vector3.DOWN * LEG_SEGMENT_MM)
 	return hip
+
+
+## Both weapons start at the hand and point down their own -Y axis.
+func weapons(parent: Node3D) -> Dictionary:
+	for side in [-1, 1]:
+		_box(BROWN.darkened(0.25), Vector3(side * 74, -118, 0), Vector3(17, 250, 20), side * 0.56)
+	_ball(BROWN, Vector3(0, -345, 0), Vector3(330, 262, 158))
+	_box(BROWN, Vector3(0, -372, 0), Vector3(290, 178, 128))
+	_ball(BROWN.darkened(0.22), Vector3(0, -304, -10), Vector3(322, 160, 166))
+	_ball(GOLD, Vector3(0, -352, -84), Vector3(58, 46, 30))
+	for side in [-1, 1]:
+		_ball(GOLD, Vector3(side * 138, -262, 0), Vector3(40, 40, 40))
+	var bag := _joint(parent, "Bag")
+	var shaft := CylinderMesh.new()
+	shaft.radial_segments = 8
+	shaft.height = 850
+	shaft.top_radius = 19
+	shaft.bottom_radius = 15
+	_piece(shaft, WOOD, Vector3(0, -325, 0), Vector3.ONE, 0.0)
+	_ball(BLUE, Vector3(0, -745, 0), Vector3(48, 58, 48))
+	_ball(GOLD, Vector3(0, 30, 0), Vector3(50, 34, 50))
+	for i in 9:
+		var angle := PI * i / 8.0
+		_ball(WOOD.darkened(0.1), Vector3(0, 100 + 62 * sin(angle), -62 + 62 * cos(angle)), Vector3.ONE * 47)
+	var cane := _joint(parent, "Cane")
+	return {&"bag": bag, &"cane": cane}

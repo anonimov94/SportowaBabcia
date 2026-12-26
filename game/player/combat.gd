@@ -1,0 +1,337 @@
+extends Node
+## Gienia's side of a fight. Buffers input, runs the attack timeline and keeps her
+## health and stamina. player.gd applies `drive` and `mobility` to her movement.
+
+signal struck(target: Node3D, hit: Dictionary, result: StringName)
+signal hurt(amount: float, result: StringName)
+signal weapon_changed
+signal defeated
+
+enum State { FREE, ATTACK, BLOCK, DODGE, STAGGER, DOWN }
+enum Phase { WINDUP, ACTIVE, RECOVER }
+
+const Weapons := preload("res://combat/weapons.gd")
+const Sound := preload("res://core/sound.gd")
+const MAX := 100.0
+const BUFFER := 0.24
+const DODGE_TIME := 0.44
+const DODGE_SAFE := 0.32
+const DODGE_COST := 20.0
+const DODGE_SPEED := 7.4
+const REGEN := 32.0
+const REGEN_DELAY := 0.65
+const COUNTER_WINDOW := 1.3
+const ASSIST_RANGE := 2.7
+
+var state := State.FREE
+var phase := Phase.WINDUP
+var clock := 0.0
+var combo := 0
+var weapon := Weapons.BAG
+var health := MAX
+var stamina := MAX
+var counter := 0.0
+var parry_window := 0.2
+var enabled := true
+## Horizontal velocity that replaces walking while attacking, dodging or reeling.
+var drive := Vector3.ZERO
+var focus: Node3D
+
+var _spec := {}
+var _hit: Array[Node] = []
+var _action := &""
+var _action_age := 0.0
+var _rested := 0.0
+var _guard_gap := 1.0
+var _mercy := 0.0
+var _segment := PackedVector3Array()
+var _query := PhysicsShapeQueryParameters3D.new()
+var _stagger_time := 0.0
+
+@onready var body: CharacterBody3D = get_parent()
+@onready var gienia := $"../Gienia"
+
+
+func _ready() -> void:
+	_query.shape = SphereShape3D.new()
+	_query.collision_mask = 4
+	_query.collide_with_areas = true
+	_query.collide_with_bodies = false
+	gienia.hold(weapon)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not enabled or not body.control:
+		return
+	for action in [&"attack_light", &"attack_heavy", &"dodge", &"switch_weapon"]:
+		if event.is_action_pressed(action):
+			_action = action
+			_action_age = 0.0
+	if event.is_action_pressed("lock_on"):
+		focus = null if is_instance_valid(focus) else nearest(14.0, 0.0)
+
+
+func busy() -> bool:
+	return state != State.FREE and state != State.BLOCK
+
+
+func reset(full := true) -> void:
+	state = State.FREE
+	drive = Vector3.ZERO
+	focus = null
+	counter = 0.0
+	_mercy = 0.0
+	_action = &""
+	if full:
+		health = MAX
+	stamina = MAX
+	gienia.relax()
+
+
+func step(delta: float, direction: Vector3) -> void:
+	clock += delta
+	_rested += delta
+	counter = maxf(0.0, counter - delta)
+	_mercy = maxf(0.0, _mercy - delta)
+	_action_age += delta
+	if _action_age > BUFFER:
+		_action = &""
+	if state != State.BLOCK:
+		_guard_gap += delta
+	if _rested > REGEN_DELAY:
+		stamina = minf(MAX, stamina + REGEN * delta * (0.3 if state == State.BLOCK else 1.0))
+	if focus and (not is_instance_valid(focus) or not focus.is_in_group("foes")):
+		focus = nearest(9.0, 0.0)
+
+	match state:
+		State.FREE:
+			_choose(direction)
+		State.BLOCK:
+			if not _choose(direction) and not _guarding():
+				_enter(State.FREE)
+		State.ATTACK:
+			_attack(delta, direction)
+		State.DODGE:
+			var left := 1.0 - clock / DODGE_TIME
+			drive = drive.normalized() * DODGE_SPEED * (0.35 + 0.65 * left)
+			gienia.somersault(clock / DODGE_TIME)
+			if clock >= DODGE_TIME:
+				_enter(State.FREE)
+		State.STAGGER:
+			drive = drive.move_toward(Vector3.ZERO, delta * 14.0)
+			if clock >= _stagger_time:
+				_enter(State.FREE)
+		State.DOWN:
+			drive = drive.move_toward(Vector3.ZERO, delta * 9.0)
+			gienia.fall(clock / 0.5)
+	gienia.guard(state == State.BLOCK)
+
+
+func _guarding() -> bool:
+	return enabled and body.control and Input.is_action_pressed("block")
+
+
+func _enter(next: State) -> void:
+	if state == State.BLOCK and next != State.BLOCK:
+		_guard_gap = 0.0
+	state = next
+	clock = 0.0
+	if next == State.FREE:
+		drive = Vector3.ZERO
+		combo = 0
+		gienia.relax()
+
+
+func _choose(direction: Vector3) -> bool:
+	match _action:
+		&"attack_light":
+			_begin(Weapons.DATA[weapon].light[0], 0)
+			return true
+		&"attack_heavy":
+			var heavy: Dictionary = Weapons.DATA[weapon].heavy
+			_action = &""
+			if _spend(heavy.stamina):
+				_begin(heavy, 0)
+				return true
+		&"dodge":
+			return _dodge(direction)
+		&"switch_weapon":
+			_action = &""
+			weapon = Weapons.other(weapon)
+			gienia.hold(weapon)
+			Sound.play(&"swap", null, -6)
+			weapon_changed.emit()
+	if state == State.FREE and _guarding():
+		_enter(State.BLOCK)
+		return true
+	return false
+
+
+func _spend(cost: float) -> bool:
+	if stamina < cost:
+		Sound.play(&"tired", null, -5)
+		return false
+	stamina -= cost
+	_rested = 0.0
+	return true
+
+
+func _dodge(direction: Vector3) -> bool:
+	_action = &""
+	if not _spend(DODGE_COST):
+		return false
+	_enter(State.DODGE)
+	var back: Vector3 = gienia.global_basis.z
+	drive = back if direction.is_zero_approx() else direction.normalized()
+	# Backwards she flips. In any other direction she turns and rolls.
+	gienia.flip_back = drive.dot(back) > 0.7
+	if not gienia.flip_back:
+		gienia.rotation.y = atan2(-drive.x, -drive.z)
+	Sound.play(&"dodge", null, -4)
+	return true
+
+
+func _begin(spec: Dictionary, step_index: int) -> void:
+	_action = &""
+	var speed := Vector2(body.velocity.x, body.velocity.z).length()
+	_enter(State.ATTACK)
+	combo = step_index
+	phase = Phase.WINDUP
+	_spec = spec
+	_hit.clear()
+	var target := focus if is_instance_valid(focus) else nearest(ASSIST_RANGE, 0.25)
+	var ahead: Vector3 = -gienia.global_basis.z
+	# Out of a run she carries her speed into the blow.
+	var reach: float = spec.lunge + maxf(0.0, speed - 2.0) * 0.3
+	if target:
+		var offset := target.global_position - body.global_position
+		offset.y = 0
+		ahead = offset.normalized()
+		reach = clampf(offset.length() - 0.95, 0.0, reach)
+	drive = ahead * reach / (spec.windup + spec.active)
+	_segment.clear()
+
+
+func _attack(delta: float, direction: Vector3) -> void:
+	var length: float = [_spec.windup, _spec.active, _spec.recover][phase]
+	if phase != Phase.RECOVER and not drive.is_zero_approx():
+		var heading := atan2(-drive.x, -drive.z)
+		gienia.rotation.y = rotate_toward(gienia.rotation.y, heading, delta * 26.0)
+	gienia.strike(_spec, phase, minf(1.0, clock / length))
+	if phase == Phase.ACTIVE:
+		_sweep()
+	if phase == Phase.RECOVER:
+		drive = Vector3.ZERO
+		if _action == &"dodge" and _dodge(direction):
+			return
+		var lights: Array = Weapons.DATA[weapon].light
+		if _action == &"attack_light" and not _spec.has("heavy") and combo + 1 < lights.size() and clock > length * 0.35:
+			_begin(lights[combo + 1], combo + 1)
+			return
+	if clock >= length:
+		clock = 0.0
+		if phase == Phase.RECOVER:
+			_enter(State.FREE)
+		else:
+			phase = (phase + 1) as Phase
+			if phase == Phase.ACTIVE:
+				Sound.play(&"whoosh_cane" if weapon == Weapons.CANE else &"whoosh_bag", null, -5)
+
+
+# Follow the weapon between physics frames, so a fast swing can't skip a target.
+func _sweep() -> void:
+	var now: PackedVector3Array = gienia.weapon_segment()
+	if _segment.is_empty():
+		_segment = now
+	var space := body.get_world_3d().direct_space_state
+	_query.shape.radius = Weapons.DATA[weapon].radius
+	for i in 3:
+		var t := (i + 1) / 3.0
+		var grip := _segment[0].lerp(now[0], t)
+		var head := _segment[1].lerp(now[1], t)
+		for along in [0.4, 0.7, 1.0]:
+			_query.transform.origin = grip.lerp(head, along)
+			for found in space.intersect_shape(_query, 8):
+				_land(found.collider.get_parent())
+	_segment = now
+
+
+func _land(target: Node) -> void:
+	if target == body or target in _hit or not target.has_method("take_hit"):
+		return
+	_hit.append(target)
+	var hit := {
+		"damage": _spec.damage * (2.0 if counter > 0.0 else 1.0),
+		"push": _spec.push,
+		"from": body.global_position,
+		"heavy": _spec.has("heavy"),
+		"finisher": combo == 2,
+		"weapon": weapon,
+		"counter": counter > 0.0,
+	}
+	var result: StringName = target.take_hit(hit)
+	if result == &"none":
+		return
+	counter = 0.0
+	struck.emit(target, hit, result)
+
+
+## Prefer the closest target, weighted by how far she'd have to turn.
+func nearest(reach: float, turn_cost: float) -> Node3D:
+	var best: Node3D
+	var score := reach
+	var facing: Vector3 = -gienia.global_basis.z
+	for foe: Node3D in get_tree().get_nodes_in_group("foes"):
+		var offset := foe.global_position - body.global_position
+		offset.y = 0
+		var cost := offset.length() + facing.angle_to(offset) * turn_cost
+		if offset.length() < reach and cost < score + turn_cost * PI:
+			if not best or cost < score:
+				best = foe
+				score = cost
+	return best
+
+
+## Returns what the blow did: hit, blocked, broken, parried, dodged or none.
+func take_hit(hit: Dictionary) -> StringName:
+	if state == State.DOWN or not enabled:
+		return &"none"
+	if state == State.DODGE and clock < DODGE_SAFE:
+		return &"dodged"
+	if _mercy > 0.0:
+		return &"none"
+	var away := body.global_position - (hit.from as Vector3)
+	away.y = 0
+	away = away.normalized()
+	var facing: Vector3 = -gienia.global_basis.z
+	if state == State.BLOCK and facing.dot(-away) > 0.1 and not hit.get("unblockable", false):
+		if clock < parry_window and _guard_gap > 0.25:
+			counter = COUNTER_WINDOW
+			stamina = minf(MAX, stamina + 15.0)
+			hurt.emit(0.0, &"parried")
+			return &"parried"
+		stamina = maxf(0.0, stamina - hit.damage * 0.9)
+		_rested = 0.0
+		if stamina > 0.0:
+			body.velocity += away * hit.push * 0.6
+			hurt.emit(0.0, &"blocked")
+			return &"blocked"
+		_wound(hit.damage * 0.5, away, 0.95, hit.push)
+		hurt.emit(hit.damage * 0.5, &"broken")
+		return &"broken"
+	_wound(hit.damage, away, 0.62 if hit.get("heavy", false) else 0.3, hit.push)
+	hurt.emit(hit.damage, &"hit")
+	return &"hit"
+
+
+func _wound(damage: float, away: Vector3, reel: float, push: float) -> void:
+	health = maxf(0.0, health - damage)
+	_action = &""
+	_enter(State.DOWN if health <= 0.0 else State.STAGGER)
+	gienia.relax()
+	_stagger_time = reel
+	_mercy = reel + 0.4
+	drive = away * push
+	gienia.flinch(1.0)
+	if state == State.DOWN:
+		defeated.emit()

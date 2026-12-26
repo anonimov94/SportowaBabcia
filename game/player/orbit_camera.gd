@@ -9,6 +9,7 @@ var yaw := 0.0
 var pitch := deg_to_rad(-12.0)
 var distance := DISTANCE
 var pivot: Vector3
+var _shake := 0.0
 var _probe := PhysicsShapeQueryParameters3D.new()
 
 
@@ -47,6 +48,19 @@ func _turn(offset: Vector2) -> void:
 	pitch = clampf(pitch - offset.y, deg_to_rad(-62), deg_to_rad(38))
 
 
+## Swing towards an enemy in focus. View from the side a little, so Gienia doesn't hide it.
+func track(feet: Vector3, target: Vector3, delta: float) -> void:
+	var offset := target - feet
+	var wanted := atan2(-offset.x, -offset.z) + 0.22
+	var ease_in := 1.0 - exp(-7.0 * delta)
+	yaw = lerp_angle(yaw, wanted, ease_in)
+	pitch = lerpf(pitch, -0.24, ease_in * 0.5)
+
+
+func shake(strength: float) -> void:
+	_shake = maxf(_shake, strength)
+
+
 func follow(feet: Vector3, delta: float) -> void:
 	pivot.x = feet.x
 	pivot.z = feet.z
@@ -58,3 +72,6 @@ func follow(feet: Vector3, delta: float) -> void:
 	# Retract immediately against an obstacle, ease back out when the view clears.
 	distance = minf(fraction * DISTANCE, move_toward(distance, DISTANCE, 7.5 * delta))
 	global_position = pivot + basis.z * distance
+	_shake = move_toward(_shake, 0.0, delta * 0.9)
+	h_offset = randf_range(-0.12, 0.12) * _shake
+	v_offset = randf_range(-0.12, 0.12) * _shake

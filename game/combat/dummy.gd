@@ -7,6 +7,15 @@ const CREAM := Color("fff3cf")
 const GOLD := Color("ffac2c")
 const RED := Color("e7253b")
 
+const Sound := preload("res://core/sound.gd")
+
+signal hit_taken(damage: float)
+
+var hits := 0
+var damage := 0.0
+var last := 0.0
+var _tilt := Vector2.ZERO
+var _tilt_speed := Vector2.ZERO
 var _surface := SurfaceTool.new()
 var _cylinder := CylinderMesh.new()
 var _sphere := SphereMesh.new()
@@ -25,6 +34,27 @@ func _ready() -> void:
 	_padding()
 	_beetroot()
 	_finish_mesh($Bag, "Padding")
+	add_to_group("foes")
+
+
+func take_hit(hit: Dictionary) -> StringName:
+	hits += 1
+	last = hit.damage
+	damage += hit.damage
+	var away: Vector3 = global_position - hit.from
+	away.y = 0
+	away = global_basis.inverse() * away.normalized()
+	_tilt_speed += Vector2(away.z, -away.x) * (2.6 + hit.push)
+	Sound.play(&"hit_cane" if hit.weapon == &"cane" else &"hit_bag", global_position)
+	hit_taken.emit(hit.damage)
+	return &"hit"
+
+
+# The padding sways on its spring and settles.
+func _physics_process(delta: float) -> void:
+	_tilt_speed += (-_tilt * 150.0 - _tilt_speed * 5.5) * delta
+	_tilt = (_tilt + _tilt_speed * delta).limit_length(0.65)
+	$Bag.rotation = Vector3(_tilt.x, 0, _tilt.y)
 
 
 func _stand() -> void:

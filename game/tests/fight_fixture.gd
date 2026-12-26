@@ -1,0 +1,135 @@
+extends SceneTree
+## A flat walled arena with Gienia, for tests of enemies and the boss.
+
+const Squad := preload("res://enemies/squad.gd")
+
+var arena := Node3D.new()
+var player: CharacterBody3D
+var combat: Node
+var squad: Node
+var failed := false
+var frames := 0
+
+
+func _initialize() -> void:
+	# Pass "-- 7" to try another sequence of enemy decisions.
+	var chosen := OS.get_cmdline_user_args()
+	seed(int(chosen[0]) if chosen else 73)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	push_error("Missing test")
+	quit(1)
+
+
+func _setup(crate := false) -> void:
+	var ground := StaticBody3D.new()
+	arena.add_child(ground)
+	_box(ground, Vector3(0, -0.5, 0), Vector3(24, 1, 24))
+	for side in [-1, 1]:
+		_box(ground, Vector3(side * 12, 1.5, 0), Vector3(0.5, 3, 24))
+		_box(ground, Vector3(0, 1.5, side * 12), Vector3(24, 3, 0.5))
+	if crate:
+		_box(ground, Vector3(0, 1, -3), Vector3(5, 2, 1))
+	player = load("res://player/player.tscn").instantiate()
+	arena.add_child(player)
+	squad = Squad.new()
+	arena.add_child(squad)
+	root.add_child(arena)
+	combat = player.get_node("Combat")
+	squad.prepare(ground, player)
+	await _ticks(4)
+
+
+func _box(body: StaticBody3D, center: Vector3, size: Vector3) -> void:
+	var collider := CollisionShape3D.new()
+	collider.shape = BoxShape3D.new()
+	collider.shape.size = size
+	collider.position = center
+	body.add_child(collider)
+
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+		frames += 1
+
+
+func _wait(limit: int, done: Callable) -> bool:
+	for i in limit:
+		if done.call():
+			return true
+		await _ticks(1)
+	return false
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _mouse(button: MouseButton, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _tap(code: Key) -> void:
+	_key(code, true)
+	await _ticks(2)
+	_key(code, false)
+	await _ticks(1)
+
+
+func _click(button := MOUSE_BUTTON_LEFT) -> void:
+	_mouse(button, true)
+	await _ticks(2)
+	_mouse(button, false)
+	await _ticks(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition and not failed:
+		failed = true
+		push_error("%s, klatka %d" % [message, frames])
+
+
+## Looks for the closest standing enemy, walks up, hits, and defends against
+## visible wind-ups. Uses input events only.
+func _fight(limit: int, done: Callable) -> bool:
+	var held := {}
+	for i in limit:
+		if done.call() or combat.health <= 0.0:
+			break
+		var foe: Node3D = combat.nearest(40.0, 0.0)
+		var threat := false
+		for other in get_nodes_in_group("foes"):
+			if other.get("threat") and other.threatens(player):
+				threat = true
+		if foe:
+			var offset := foe.global_position - player.global_position
+			player.camera.yaw = atan2(-offset.x, -offset.z)
+			var near := offset.length() < 1.5
+			_hold(held, KEY_W, not near and not threat)
+			_hold(held, MOUSE_BUTTON_RIGHT, threat)
+			var heavy: bool = foe.shielded() and combat.stamina > 45.0
+			_hold(held, KEY_F, near and not threat and heavy and i % 12 < 4)
+			_hold(held, MOUSE_BUTTON_LEFT, near and not threat and not heavy and i % 12 < 4)
+		await _ticks(1)
+	for input in held:
+		_hold(held, input, false)
+	return done.call()
+
+
+func _hold(held: Dictionary, input: int, down: bool) -> void:
+	if held.get(input, false) == down:
+		return
+	held[input] = down
+	if input < 16:
+		_mouse(input as MouseButton, down)
+	else:
+		_key(input as Key, down)

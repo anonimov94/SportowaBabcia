@@ -10,9 +10,9 @@ func _run() -> void:
 		if lap == 2:
 			# Walk along the curb, then go around the left side of the stack.
 			await _leg(0, 0.5)
-			_key(KEY_SPACE, true)
+			_key(KEY_C, true)
 			await _leg(PI / 2, -2.35)
-			_key(KEY_SPACE, false)
+			_key(KEY_C, false)
 		await _leg(0, -6.5)
 		_check(absf(player.position.y - 0.18) < 0.01, "Schodek")
 		await _leg(-PI / 2, 16)

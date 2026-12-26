@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://player/orbit_camera.gd" id="3"]
 [ext_resource type="PackedScene" path="res://player/visual/gienia.tscn" id="4"]
 
+[ext_resource type="Script" path="res://player/combat.gd" id="5"]
+
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.33
 height = 1.65
@@ -21,6 +23,9 @@ shape = SubResource("Capsule")
 script = ExtResource("2")
 
 [node name="Gienia" parent="." instance=ExtResource("4")]
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("5")
 
 [node name="Camera" type="Camera3D" parent="."]
 current = true

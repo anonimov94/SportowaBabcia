@@ -32,6 +32,17 @@ func move(body: CharacterBody3D, direction: Vector3, walking: bool, sprinting: b
 	horizontal = horizontal.move_toward(target, rate * delta)
 	body.velocity.x = horizontal.x
 	body.velocity.z = horizontal.z
+	_settle(body, delta)
+
+
+## Attacks, dodges and blows set the horizontal velocity directly.
+func glide(body: CharacterBody3D, drive: Vector3, delta: float) -> void:
+	body.velocity.x = drive.x
+	body.velocity.z = drive.z
+	_settle(body, delta)
+
+
+func _settle(body: CharacterBody3D, delta: float) -> void:
 	if not body.is_on_floor():
 		body.velocity.y -= gravity * delta
 	body.move_and_slide()
