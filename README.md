@@ -5,7 +5,17 @@ Pierwsza grywalna scena w Godot 4.7.2 to **rozgrzewka Gieni na ul. Sportowej**. 
 
 ![Gienia biegnie między skrzynkami w stronę warzywniaka](docs/tor.webp)
 
-To etap S01. Sklep jest zamknięty. Walka, misja i dźwięk są w [planie kolejnych etapów](PLAN.md).
+### Postępy i pozostałe prace
+
+| Etap | Stan |
+|---|---|
+| S01 · Ruch i kamera | Działają chód, bieg, sprint, kamera z wykrywaniem przeszkód, pauza i restart. Test automatyczny ukończył trzy przejścia w obie strony. Uruchomiono wersje na Linuksa i do przeglądarki. |
+| S01 · Do sprawdzenia | Ręczne przejście toru na klawiaturze z myszą i na fizycznym padzie. Eksport Windows czeka na próbę na tym systemie. |
+| S02 · Następna praca | Manekin za bramą, szkielet Gieni i ciosy torebką oraz laską. Pierwsza próba sprawdzi, czy pojedynczy zamach torebką trafia cel tylko raz. |
+| S03–S08 | Pojedynki i walka grupowa, otwarcie sklepu, sprzedaż, zapis i pierwsza misja z bossem. |
+| S09–S12 | Docelowe modele, oświetlenie, menu, ustawienia, dźwięk i odbiór na Windows oraz Linuksie. |
+
+[Pełny plan, kryteria odbioru i dziennik prób](PLAN.md)
 
 ### Uruchomienie
 
