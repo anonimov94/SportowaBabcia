@@ -1,0 +1,53 @@
+extends Camera3D
+
+const DISTANCE := 3.45
+const PIVOT_HEIGHT := 1.28
+const SENSITIVITY := 0.003
+const STICK_RATE := Vector2(3.2, 2.4)
+
+var yaw := 0.0
+var pitch := deg_to_rad(-12.0)
+var distance := DISTANCE
+var pivot: Vector3
+var _probe := PhysicsShapeQueryParameters3D.new()
+
+
+func _ready() -> void:
+	top_level = true
+	var sphere := SphereShape3D.new()
+	# Enclose the near plane, including its corners at 21:9.
+	sphere.radius = 0.18
+	_probe.shape = sphere
+	_probe.collision_mask = 1
+	pivot = get_parent().global_position + Vector3.UP * PIVOT_HEIGHT
+	follow(get_parent().global_position, 0.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if event is InputEventMouseMotion:
+		_turn(event.screen_relative * SENSITIVITY)
+
+
+func read_stick(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	_turn(stick * STICK_RATE * delta)
+
+
+func _turn(offset: Vector2) -> void:
+	yaw = wrapf(yaw - offset.x, -PI, PI)
+	pitch = clampf(pitch - offset.y, deg_to_rad(-62), deg_to_rad(38))
+
+
+func follow(feet: Vector3, delta: float) -> void:
+	pivot.x = feet.x
+	pivot.z = feet.z
+	pivot.y = lerpf(pivot.y, feet.y + PIVOT_HEIGHT, 1.0 - exp(-18.0 * delta))
+	rotation = Vector3(pitch, yaw, 0)
+	_probe.transform = Transform3D(Basis.IDENTITY, pivot)
+	_probe.motion = basis.z * DISTANCE
+	var fraction := get_world_3d().direct_space_state.cast_motion(_probe)[0]
+	# Retract immediately against an obstacle, ease back out when the view clears.
+	distance = minf(fraction * DISTANCE, move_toward(distance, DISTANCE, 7.5 * delta))
+	global_position = pivot + basis.z * distance

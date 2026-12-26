@@ -4,7 +4,9 @@
 
 ## Punkt wznowienia
 
-**Następna jest S01.** Pracujemy w repozytorium [anonimov94/SportowaBabcia](https://github.com/anonimov94/SportowaBabcia) na gałęzi `main`. Gra nie ma jeszcze kodu. Pierwsze zadanie to utworzenie projektu Godot w `game/` i uruchomienie sceny 3D, po której można samodzielnie przejść z kamerą za plecami Gieni.
+**Następna jest S02.** [Rozgrzewka z S01](README.md) działa w Godot 4.7.2. Uruchom `godot --path game` z katalogu repozytorium i powtórz oba testy z README. W S02 zacznij od ustawienia manekina za bramą i przygotowania mocowania torebki na szkielecie Gieni. Zachowaj możliwość przejścia toru.
+
+**Otwarta próba S01.** Na komputerze z fizycznym padem przejdź trzy razy trasę tam i z powrotem. Oddzielnie oceń ręcznie sterowanie klawiaturą i myszą. W tej sesji zdarzenia były generowane automatycznie. Wynik pełnego odbioru to **0/14**.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -66,7 +68,7 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - [ ] 03. Jedna grywalna dzielnica — S05, S09
 - [ ] 04. Dostępne wnętrze warzywniaka — S05
 - [ ] 05. Tajna piwnica z działającym treningiem — S05
-- [ ] 06. Sterowanie postacią i kamerą — S01
+- [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3, pozostała ocena ręczna i fizyczny pad.
 - [ ] 07. Walka torebką i laską — S02–S04
 - [ ] 08. Trzy typy przeciwników — S04
 - [ ] 09. Walka z bossem — S08
@@ -85,5 +87,13 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 **Do sprawdzenia w odpowiednich sesjach.** W rozmowie widać logo, w plikach roboczych jest tylko załącznik tekstowy. Przed S10 sprawdzić dostęp do oryginalnej grafiki. W obecnym środowisku nie wykryto pada, urządzenia GPU w `/dev/dri` ani szablonów eksportu. Testy sprzętowe i uruchomienie na Windows pozostają otwarte. Pierwszy krok S01 to utworzenie `game/project.godot` i sceny toru.
 
 **S00 · Repozytorium.** Przygotowano pierwszy zestaw dokumentów na gałęzi `main` w pustym repozytorium. Sprawdzono cztery pliki, odnośniki między nimi oraz kompletność 12 etapów i 14 kryteriów. Po pobraniu dokumenty można wyświetlić poleceniem `git ls-files`. Odbiór gry pozostaje na poziomie **0/14**. Następny krok to utworzenie `game/project.godot`.
+
+**S01 · Ruch i kamera TPP.** Powstał projekt Godot 4.7.2 w `game/`. Na torze są chodnik, schodek 18 cm, skrzynki, zakręt i otwarte drzwi bramy. Robocza Gienia ma animację proceduralną. Kamera sprawdza miejsce za plecami za pomocą przesuwanej kuli. Po trzecim powrocie do żółtego okręgu zatrzymuje się stoper. Sterowanie, trasa i eksporty są opisane w [README](README.md).
+
+- **Logika.** Z katalogu repozytorium uruchom `godot --headless --path game --fixed-fps 60 --script res://tests/locomotion_test.gd`. Wynik OK. Bieg prosto i po skosie osiągnął 3,6 m/s, chód 1,7 m/s, sprint 6 m/s. Przeszły też zwrot, hamowanie, stopień w obie strony i blokady przy skrzynce i pod niskim sufitem.
+- **Klawiatura i mysz.** Polecenie `godot --headless --path game --fixed-fps 60 --script res://tests/course_test.gd` zakończyło się wynikiem 3/3. Test wysyłał zdarzenia klawiszy i ruch myszy. W drugim przebiegu użył sprintu, w trzecim obszedł skrzynki z lewej. Przez 3027 klatek fizyki sprawdzał drogę między postacią a kamerą oraz wolne miejsce przy obiektywie. Sprawdził też cofanie pod ścianę, powrót kamery, limity pochylenia i pauzę.
+- **Pad.** Symulowane osie lewej i prawej gałki oraz RT przeszły test ruchu, obrotu i sprintu. Brak fizycznego kontrolera. Do oceny pozostają m.in. martwe strefy i wygoda sterowania.
+- **Obraz i uruchomienie.** Powtórzono test sceny w X11 i obejrzano klatki z trasy w 1280 × 720, w tym przejście przez bramę i widok przy ścianie. Uruchomiono eksport Linux x86-64 w 1050 × 450 oraz Web w Chromium. Sprawdzono reakcję na ruch, kamerę, pauzę i restart. Usunięto nieczytelne znaki strzałek w podpowiedzi Web. Przy ścianie kamera może na chwilę ukryć model. Renderowanie programowe jest wolne, szczególnie w WebGL. Nie zmierzono wydajności na sprzęcie docelowym. Eksport Windows x86-64 powstał bez błędów, lecz nie był uruchamiany na Windows. Brak dźwięku na tym etapie.
+- **Odbiór i następny krok.** Punkt 06 pozostaje otwarty. Model zastępczy nie spełnia punktu 02. Wynik **0/14**. Następny krok S02 to pierwsze uderzenie torebką w manekina z kontrolą pojedynczego trafienia.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.
