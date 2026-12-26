@@ -8,11 +8,21 @@ var player: CharacterBody3D
 var camera: Camera3D
 var failed := false
 var frames := 0
+var _idle := 0
 var near_plane := PhysicsShapeQueryParameters3D.new()
 
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+## A script error ends the test coroutine. Stop instead of idling forever.
+func _physics_process(_delta: float) -> bool:
+	_idle += 1
+	if _idle > 60:
+		push_error("Test przerwany w klatce %d" % frames)
+		quit(1)
+	return false
 
 
 func _run() -> void:
@@ -62,6 +72,7 @@ func _ticks(count: int) -> void:
 	for i in count:
 		await physics_frame
 		frames += 1
+		_idle = 0
 		var ray := PhysicsRayQueryParameters3D.create(camera.pivot, camera.global_position, 1)
 		ray.hit_from_inside = true
 		var space := player.get_world_3d().direct_space_state

@@ -11,12 +11,12 @@ const DASH := {"windup": 0.36, "active": 0.16, "recover": 0.42, "damage": 8.0, "
 	"from": Vector2(-1.3, 0.2), "to": Vector2(0.6, -0.1), "twist": 0.6, "bend": 0.2}
 
 const DATA := {
-	&"napastnik": {"name": "Napastnik", "health": 50.0, "speed": 3.1, "ring": 2.7, "size": 1.05,
+	&"napastnik": {"name": "Napastnik", "health": 46.0, "speed": 3.1, "ring": 2.7, "size": 1.05,
 		"cooldown": 1.1, "combo": [JAB, HOOK], "retreat": 0.75},
-	&"ochroniarz": {"name": "Ochroniarz", "health": 90.0, "speed": 2.2, "ring": 2.2, "size": 1.18,
+	&"ochroniarz": {"name": "Ochroniarz", "health": 80.0, "speed": 2.2, "ring": 2.2, "size": 1.18,
 		"cooldown": 1.5, "combo": [HAMMER], "retreat": 0.0, "shield": true, "sturdy": true},
-	&"biegacz": {"name": "Biegacz", "health": 38.0, "speed": 4.9, "ring": 3.5, "size": 0.97,
+	&"biegacz": {"name": "Biegacz", "health": 34.0, "speed": 4.9, "ring": 3.5, "size": 0.97,
 		"cooldown": 1.5, "combo": [DASH], "retreat": 0.9, "flanker": true},
-	&"janusz": {"name": "Janusz Beton", "health": 280.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
+	&"janusz": {"name": "Janusz Beton", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
 		"cooldown": 0.9, "combo": [], "retreat": 0.0, "sturdy": true},
 }

@@ -85,6 +85,9 @@ func _physics_process(_delta: float) -> void:
 func grants(foe: Node3D) -> bool:
 	if foe in _turns:
 		return true
+	# A removed enemy still thinks until the end of the frame.
+	if foe not in members:
+		return false
 	if _turns.size() >= attackers:
 		return false
 	if foe.data.has("flanker") and _standing() > 1 and _turns.is_empty() and foe.clock < 4.0:

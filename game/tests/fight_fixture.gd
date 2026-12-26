@@ -9,6 +9,7 @@ var combat: Node
 var squad: Node
 var failed := false
 var frames := 0
+var _idle := 0
 
 
 func _initialize() -> void:
@@ -16,6 +17,15 @@ func _initialize() -> void:
 	var chosen := OS.get_cmdline_user_args()
 	seed(int(chosen[0]) if chosen else 73)
 	_run.call_deferred()
+
+
+## A script error ends the test coroutine. Stop instead of idling forever.
+func _physics_process(_delta: float) -> bool:
+	_idle += 1
+	if _idle > 60:
+		push_error("Test przerwany w klatce %d" % frames)
+		quit(1)
+	return false
 
 
 func _run() -> void:
@@ -54,6 +64,7 @@ func _ticks(count: int) -> void:
 	for i in count:
 		await physics_frame
 		frames += 1
+		_idle = 0
 
 
 func _wait(limit: int, done: Callable) -> bool:
@@ -113,7 +124,17 @@ func _fight(limit: int, done: Callable) -> bool:
 		if foe:
 			var offset := foe.global_position - player.global_position
 			player.camera.yaw = atan2(-offset.x, -offset.z)
-			var near := offset.length() < 1.5
+			var near := offset.length() < 1.5 * maxf(1.0, foe.data.size * 0.9)
+			if foe.has_method("charge_eta") and foe.charge_eta(player) < 0.34:
+				# Roll sideways out of a charge.
+				_hold(held, KEY_W, false)
+				_hold(held, KEY_D, true)
+				_hold(held, KEY_SPACE, true)
+				await _ticks(3)
+				_hold(held, KEY_SPACE, false)
+				await _ticks(24)
+				_hold(held, KEY_D, false)
+				continue
 			_hold(held, KEY_W, not near and not threat)
 			_hold(held, MOUSE_BUTTON_RIGHT, threat)
 			var heavy: bool = foe.shielded() and combat.stamina > 45.0

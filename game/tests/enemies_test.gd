@@ -7,10 +7,14 @@ func _run() -> void:
 	await _telegraph()
 	await _parry()
 	await _kinds()
+	await _stale_turns()
 	await _obstacle()
 	await _teamwork()
+	# The bot may lose. A fight that never ends is a bug.
+	var wins := 0
 	for i in 3:
-		await _brawl(i)
+		wins += int(await _brawl(i))
+	_check(wins >= 2, "Wygrane walki: %d/3" % wins)
 	quit(1 if failed else 0)
 
 
@@ -94,6 +98,17 @@ func _kinds() -> void:
 		print("OK: trzy odporności i powalenie")
 
 
+## A removed enemy asks for a turn once more before it disappears. It must not keep one.
+func _stale_turns() -> void:
+	var old: Array[Node3D] = [await _alone(&"napastnik")]
+	old.append(squad.add(&"napastnik", Vector3.ZERO, PI))
+	squad.clear()
+	for foe in old:
+		squad.grants(foe)
+	var fresh: CharacterBody3D = squad.add(&"napastnik", Vector3(0, 0, 2), PI)
+	_check(squad.grants(fresh), "Nowa grupa dostaje swoją turę")
+
+
 func _obstacle() -> void:
 	# The crate between them is 5 m wide, so there's no straight way.
 	squad.clear()
@@ -143,7 +158,7 @@ func _teamwork() -> void:
 		print("OK: oskrzydlanie, najwięcej naraz atakujących: ", most)
 
 
-func _brawl(round_index: int) -> void:
+func _brawl(round_index: int) -> bool:
 	squad.clear()
 	await _ticks(2)
 	combat.reset()
@@ -156,11 +171,12 @@ func _brawl(round_index: int) -> void:
 	squad.cleared.connect(count)
 	squad.alert()
 	var start := frames
-	_check(await _fight(60 * 60, func(): return cleared[0] > 0), "Walka %d wygrana, zdrowie %.0f" % [round_index + 1, combat.health])
-	_check(cleared[0] == 1, "Koniec walki zgłoszony raz")
+	var won := await _fight(60 * 60, func(): return cleared[0] > 0)
+	_check(won or combat.health <= 0.0, "Walka %d bez rozstrzygnięcia" % [round_index + 1])
+	_check(cleared[0] == int(won), "Koniec walki zgłoszony raz")
 	squad.cleared.disconnect(count)
-	if not failed:
-		print("OK: walka %d, %.0f s, zdrowie %.0f" % [round_index + 1, (frames - start) / 60.0, combat.health])
+	print("Walka %d: %s, %.0f s, zdrowie %.0f" % [round_index + 1, "wygrana" if won else "przegrana", (frames - start) / 60.0, combat.health])
+	return won
 
 
 func _blow(from: Vector3) -> Dictionary:
