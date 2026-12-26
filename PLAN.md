@@ -4,7 +4,7 @@
 
 ## Punkt wznowienia
 
-**Następna jest S02.** [Rozgrzewka z S01](README.md) działa w Godot 4.7.2. Uruchom `godot --path game` z katalogu repozytorium i powtórz oba testy z README. W S02 zacznij od ustawienia manekina za bramą i przygotowania mocowania torebki na szkielecie Gieni. Zachowaj możliwość przejścia toru.
+**Następna jest S02.** [Rozgrzewka z S01](README.md) działa w Godot 4.7.2. Uruchom `godot --path game` z katalogu repozytorium i powtórz oba testy z README. W S02 zacznij od ustawienia manekina za bramą i przygotowania mocowania torebki na szkielecie Gieni. Zachowaj możliwość przejścia toru. [Dalsza kampania](docs/KAMPANIA.md) zaczyna się po S12.
 
 **Otwarta próba S01.** Na komputerze z fizycznym padem przejdź trzy razy trasę tam i z powrotem. Oddzielnie oceń ręcznie sterowanie klawiaturą i myszą. W tej sesji zdarzenia były generowane automatycznie. Wynik pełnego odbioru to **0/14**.
 
@@ -59,6 +59,17 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 | S11 | Dźwięki i oryginalna muzyka | Odsłuchać przejścia sklep → ulica → walka → boss → sklep. Sprawdzić różne odgłosy obu broni, osobne wyciszanie muzyki i efektów oraz wykaz źródeł i licencji. |
 | S12 | Odbiór wersji dla systemów Linux i Windows | Uruchomić oba eksporty na odpowiednich systemach. Na każdym przejść misję od nowej gry oraz z zapisu po porażce. Powtórzyć walkę i obsługę menu na padzie oraz klawiaturze z myszą. Sprawdzić poniższą listę i zapisać wyniki wydajności. |
 
+## Po odbiorze prototypu
+
+[Plan kampanii S13–S24](docs/KAMPANIA.md) zawiera propozycje kolejnych grywalnych etapów i prób. Nie zmienia kryteriów odbioru pierwszej misji.
+
+| Sesje | Cel |
+|---|---|
+| S13–S14 | Sprawdzić chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
+| S15–S17 | „Dwie w cenie jednej” na bazarze. Trzy drogi do budki kasjerki i walka z Siostrami Promocja. |
+| S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
+| S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście całej kampanii na jednym zapisie. |
+
 ## Odbiór prototypu
 
 Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga udanej próby w grze i wpisu w dzienniku. Po wykryciu regresji ponownie otwieramy odpowiedni punkt.
@@ -95,5 +106,7 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Pad.** Symulowane osie lewej i prawej gałki oraz RT przeszły test ruchu, obrotu i sprintu. Brak fizycznego kontrolera. Do oceny pozostają m.in. martwe strefy i wygoda sterowania.
 - **Obraz i uruchomienie.** Powtórzono test sceny w X11 i obejrzano klatki z trasy w 1280 × 720, w tym przejście przez bramę i widok przy ścianie. Uruchomiono eksport Linux x86-64 w 1050 × 450 oraz Web w Chromium. Sprawdzono reakcję na ruch, kamerę, pauzę i restart. Usunięto nieczytelne znaki strzałek w podpowiedzi Web. Przy ścianie kamera może na chwilę ukryć model. Renderowanie programowe jest wolne, szczególnie w WebGL. Nie zmierzono wydajności na sprzęcie docelowym. Eksport Windows x86-64 powstał bez błędów, lecz nie był uruchamiany na Windows. Brak dźwięku na tym etapie.
 - **Odbiór i następny krok.** Punkt 06 pozostaje otwarty. Model zastępczy nie spełnia punktu 02. Wynik **0/14**. Następny krok S02 to pierwsze uderzenie torebką w manekina z kontrolą pojedynczego trafienia.
+
+**Planowanie po S01 · Kampania.** Rozpisano w [planie kampanii](docs/KAMPANIA.md) etapy S13–S24, trzy nowe sprawy i cztery dalsze tropy. To propozycje do realizacji po odbiorze prototypu. Sprawdzono numerację etapów, odnośniki i oba testy z sekcji „Testy” w [README](README.md). Wyniki dla dotychczasowej gry to poprawny test ruchu i trasa 3/3. Bez zmian w kodzie i bez nowych prób sprzętowych. Odbiór pozostaje na poziomie **0/14**. Następna praca to S02, czyli pierwsze trafienie torebką w manekina.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

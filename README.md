@@ -15,7 +15,11 @@ Pierwsza grywalna scena w Godot 4.7.2 to **rozgrzewka Gieni na ul. Sportowej**. 
 | S03–S08 | Pojedynki i walka grupowa, otwarcie sklepu, sprzedaż, zapis i pierwsza misja z bossem. |
 | S09–S12 | Docelowe modele, oświetlenie, menu, ustawienia, dźwięk i odbiór na Windows oraz Linuksie. |
 
-[Pełny plan, kryteria odbioru i dziennik prób](PLAN.md)
+[Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
+
+### Co dalej po pierwszej misji?
+
+W [planie kampanii S13–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
 
 ### Uruchomienie
 

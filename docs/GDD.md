@@ -57,6 +57,8 @@ Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcin
 
 ## Rozwój po odbiorze prototypu
 
+[Plan kampanii po S12](KAMPANIA.md) rozwija poniższe kierunki w trzy kolejne sprawy. Ich wspólnym elementem jest zeszyt pod ladą, w którym gracz śledzi zobowiązania wobec sąsiadów i dowody przeciw Kartelowi.
+
 1. **Rozszerzyć walkę.** Dodać chwyty, rzuty, kopnięcia, parkour, użycie otoczenia i umiejętności specjalne z rozdziału 6 opisu. Sprawdzić je na znanym parkingu przed tworzeniem kolejnych aren.
 2. **Pogłębić podwójne życie.** Wprowadzać dostawy, ceny, posiłki, rozwój sklepu i wyposażenia. Pierwszą próbą będzie zakup ulepszenia za dzienny utarg i sprawdzenie jego działania nocą.
 3. **Rozbudowywać Żelazogród.** Dodawać dzielnice z własnymi misjami, bossami i mieszkańcami. Rozwijać cykl dobowy, pogodę, ruch uliczny, harmonogramy i losowe zdarzenia. Po każdej rozbudowie ponownie przejść pierwszą misję i porównać płynność.
