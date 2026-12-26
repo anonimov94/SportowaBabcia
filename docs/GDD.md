@@ -1,0 +1,62 @@
+# Sportowa Babcia — projekt pierwszej misji
+
+**Część I – Warzywniak po zmroku**
+
+*Wiek to tylko liczba. Torebka to argument.*
+
+[Plan sesji i postępy](../PLAN.md) · [Pełne wymagania](BRIEF.md)
+
+## Co ma poczuć gracz
+
+Za ladą 73-letnia Genowefa „Gienia” Pietruszka zna każdego sąsiada. Na parkingu ta sama wiedza pozwala jej zajść ludzi Kartelu Buraka od tyłu. Gracz ma poczuć, że prowadzenie warzywniaka pomaga Gieni wygrać nocne starcie. Najważniejsze są przyjemność poruszania się, czytelne animacje i szybka odpowiedź na polecenia.
+
+Zachowujemy historię Gieni z Koła Gospodyń Specjalnych, Żelazogród i zagrożenie ze strony Barona Buraka. **Robocze decyzje na potrzeby prototypu** obejmują wybór Janusza Betona na pierwszego bossa, skrót między garażami, zachowania trzech napastników i zasady walki opisane poniżej. Można je zmieniać na podstawie prób i uwag użytkownika.
+
+## „Awantura o pietruszkę”
+
+| Moment | Działanie gracza i widoczny skutek |
+|---|---|
+| Rano w sklepie | Gienia sprzedaje pietruszkę. Ubywa towaru i rośnie utarg. Jeśli gracz dopyta klientkę o dostawę, dowie się o otwartym przejściu między garażami. |
+| Wizyta Kartelu | Gang żąda haraczu. Gracz odmawia i zamyka sklep. Gienia rzuca „Ziemniaki po cztery złote, sprawiedliwość gratis”. |
+| Pod sklepem | W tajnej piwnicy gracz zmienia fartuch na czerwony dres, bierze torebkę i laskę. Może przećwiczyć kontrę na manekinie. Trening jest opcjonalny. |
+| Po zmroku | Tylne wyjście prowadzi na podwórko. Gracz idzie pod oświetloną bramę lub korzysta ze wskazówki i wchodzi z boku przez garaże. Obie drogi prowadzą do tego samego starcia, lecz zmieniają pozycję Gieni względem grupy. |
+| Parking | Po pokonaniu grupy Gienia mierzy się z Januszem Betonem, który pilnuje nielegalnego parkingu. Przed szarżą Janusz opuszcza bark. Jeśli minie Gienię i uderzy w szlaban, przez chwilę nie może się bronić. |
+| Następny poranek | Gracz wraca do warzywniaka. Klientka komentuje nocną awanturę. Zadanie zamyka się, a nagroda trafia do portfela dokładnie raz. |
+
+**Porażka i wznowienie.** Zapisać stan po obsłudze klientki, przy wyjściu z piwnicy, przed bossem i po rozliczeniu misji. Odczyt przywraca ostatni bezpieczny punkt, trasę dostępną dzięki rozmowie, stan sklepu, wyposażenie, zdrowie, porę dnia i cel. Porażka z bossem pozwala ponowić pojedynek bez powtarzania dnia. Wersjonować zapis i sprawdzić, czy uszkodzony plik nie powoduje utraty ostatniej poprawnej kopii.
+
+## Walka i przeciwnicy
+
+Torebka pozwala szybko połączyć ciosy w zwarciu. Laska sięga dalej, lecz po ciężkim zamachu Gienia dłużej wraca do gardy. Unik i ciężki atak zużywają wytrzymałość. Krótka przerwa ją odnawia. Dobrze wyczute parowanie otwiera okno na kontrę. Animacja sygnalizuje moment trafienia. Pomyłka gracza powinna być zrozumiała także bez wskaźników.
+
+| Przeciwnik | Zachowanie | Odpowiedź Gieni |
+|---|---|---|
+| Napastnik | Skraca dystans, wyprowadza serię i cofa się. | Blok, potem szybka kombinacja torebką. |
+| Ochroniarz | Osłania przód, naciska i przygotowuje ciężki cios. | Unik w bok lub parowanie i kontra. |
+| Biegacz | Obiega skrzynki i próbuje zaatakować z flanki, gdy Gienia walczy z innym wrogiem. | Zmiana celu i zatrzymanie go laską. |
+
+Przeciwnicy poruszają się równocześnie. Kamera powinna utrzymywać w kadrze bieżący cel i pokazywać nadchodzące zagrożenie. Powalenia mają bawić, bez drastycznych obrażeń.
+
+## Obraz i dźwięk
+
+Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska.
+
+Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcinają bohaterkę od granatowo-czarnego tła. Osiedle z wielkiej płyty, retro szyld, trzepak i mokry asfalt pod neonami budują klimat polskiego miasta przemysłowego. Za dnia spokojny funk, po zmroku hip-hopowy rytm, a w pojedynku z bossem mocniejszy rockowy akcent. Muzyka ma być oryginalna. Dla każdego zasobu odnotowujemy autora, pochodzenie i prawo do użycia.
+
+## Moduły Godot
+
+| Moduł | Odpowiedzialność |
+|---|---|
+| Sterowanie i kamera | Wspólne akcje dla klawiatury, myszy i pada. Ruch względem kamery, kolizje i wybór celu. |
+| Postacie i animacje | Osobne maszyny stanów Gieni i wrogów. Wspólny mechanizm odtwarzania ruchu, reakcji i upadków. |
+| Walka | Dane broni, czas aktywności ciosu, trafienia, obrona, zdrowie i wytrzymałość. HUD odczytuje wyniki walki. |
+| Przeciwnicy | Rozpoznawanie otoczenia, nawigacja, wybór zachowania i współpraca. Boss korzysta z tych samych reguł trafień. |
+| Osiedle i sklep | Osobne sceny miejsc, przejścia, pora dnia, zapas towarów, pieniądze i rozmowy. |
+| Misja i zapis | Reakcje na sprzedaż, rozmowę i walkę. Trwały stan zadania, bezpieczne punkty powrotu i jednokrotne nagrody. |
+| Menu, ustawienia i dźwięk | Interfejs skalowany do ekranu, ustawienia użytkownika niezależne od zapisu misji i muzyka reagująca na przebieg gry. |
+
+## Rozwój po odbiorze prototypu
+
+1. **Rozszerzyć walkę.** Dodać chwyty, rzuty, kopnięcia, parkour, użycie otoczenia i umiejętności specjalne z rozdziału 6 opisu. Sprawdzić je na znanym parkingu przed tworzeniem kolejnych aren.
+2. **Pogłębić podwójne życie.** Wprowadzać dostawy, ceny, posiłki, rozwój sklepu i wyposażenia. Pierwszą próbą będzie zakup ulepszenia za dzienny utarg i sprawdzenie jego działania nocą.
+3. **Rozbudowywać Żelazogród.** Dodawać dzielnice z własnymi misjami, bossami i mieszkańcami. Rozwijać cykl dobowy, pogodę, ruch uliczny, harmonogramy i losowe zdarzenia. Po każdej rozbudowie ponownie przejść pierwszą misję i porównać płynność.
