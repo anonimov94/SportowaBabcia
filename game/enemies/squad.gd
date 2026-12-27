@@ -9,6 +9,7 @@ const Enemy := preload("res://enemies/enemy.gd")
 const Boss := preload("res://enemies/boss.gd")
 const King := preload("res://enemies/king.gd")
 const Cutter := preload("res://enemies/cutter.gd")
+const Sebix := preload("res://enemies/sebix.gd")
 const SIGHT := 8.5
 
 var members: Array[Node3D] = []
@@ -63,6 +64,8 @@ func _create(kind: StringName) -> CharacterBody3D:
 			return Boss.new()
 		&"krol":
 			return King.new()
+		&"sebix":
+			return Sebix.new()
 		&"cwaniak", &"spryciarz", &"kierownik":
 			return Cutter.new()
 	return Enemy.new()

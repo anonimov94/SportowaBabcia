@@ -49,6 +49,7 @@ func _run() -> void:
 	await _sheet("moves_blows", [&"bag1", &"bag2", &"bag3", &"cane1", &"cane2", &"cane3"], func(): return _gienia(&"tracksuit"))
 	await _sheet("arsenal", [&"beater4", &"pin3", &"umbrella1", &"umbrella0", &"potatoes1", &"rack"], func(): return _gienia(&"tracksuit"))
 	await _sheet("krol", [&"front", &"quarter", &"back", &"face"], func(): return _thug(&"krol"))
+	await _sheet("sebix", [&"front", &"quarter", &"back", &"face"], func(): return _thug(&"sebix"))
 	for kind in [&"cwaniak", &"spryciarz", &"kierownik"]:
 		await _sheet(kind, [&"front", &"face"], func(): return _thug(kind))
 	for look in [&"coat", &"kolejka1", &"jadwiga", &"kierowniczka"]:

@@ -154,6 +154,8 @@ func _run() -> void:
 		await _plots()
 	if _wanted("queue"):
 		await _queue()
+	if _wanted("disco"):
+		await _disco()
 	if _wanted("bazaar"):
 		await _bazaar()
 	if _wanted("closed"):
@@ -355,6 +357,53 @@ func _queue() -> void:
 		main.hud.advance()
 		main.hud.advance()
 		await _frames(2)
+
+## Block B at night: story, strips, a loudspeaker, Sebix, his drop and the silence.
+func _disco() -> void:
+	await _stage(&"yard", true, {"respect": 125, "owned": ["bag", "cane", "beater", "umbrella"], "weapon": &"beater"})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.YARD.size():
+		await _shot("disco_story%d" % i, 90)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	main.player.place(Vector3(0, 0, 4.0), 0.0, Vector2(0.0, -0.24))
+	await _until(func(): return range(5).any(main.place.dancefloor.warned))
+	await _shot("disco_warn", 40)
+	await _until(func(): return main.place.dancefloor._hot.any(func(hot): return hot > 0.0))
+	await _shot("disco_boom", 3)
+	var speaker: Node3D = main.place.speakers[0]
+	main.player.place(speaker.global_position + Vector3(1.3, 0, 0), PI / 2, Vector2(PI / 2 + 0.5, -0.2))
+	main.player.combat._begin(main.player.combat.Weapons.DATA[&"beater"].light[0], 0)
+	await _shot("disco_speaker", 12)
+	await _stage(&"sebix", true, {"respect": 125, "weapon": &"cane"})
+	main.player.place(Vector3(0, 0, -1.4), 0.0, Vector2(0.0, -0.2))
+	await _until(func(): return main.mode == &"talk")
+	await _shot("disco_talk", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	var sebix: Node3D = main.chapter.sebix
+	main.player.combat.enabled = false
+	await _until(func(): return sebix.threat and sebix.clock > 0.3)
+	await _shot("disco_blow", 1)
+	sebix._until_drop = 0.0
+	await _until(func(): return sebix.calling and sebix.clock > 0.7)
+	await _shot("disco_slider", 1)
+	await _until(func(): return range(5).any(main.place.dancefloor.warned))
+	await _shot("disco_drop", 30)
+	sebix.health = 1.0
+	sebix.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
+	await _until(func(): return main.mode == &"talk")
+	await _shot("disco_beaten", 60)
+	main.hud._lines.clear()
+	main.hud.film = ""
+	main.mode = &"play"
+	main.place.lights_out()
+	main.chapter.tell(main.chapter.CAPTION, main.chapter.Story.YARD_END, func(_a): pass, [[Vector3(-3.0, 1.6, 3.0), Vector3(-2.4, 2.6, 4.4), Vector3(0, 2.4, -8)]])
+	await _shot("disco_end", 100)
+	await _stage(&"quiet", false, {"respect": 165, "money": 120, "outfit": &"apron"})
+	await _shot("disco_summary", 60)
 
 ## The square and every special moment of the duel.
 func _bazaar() -> void:

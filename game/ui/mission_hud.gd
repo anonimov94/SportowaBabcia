@@ -303,7 +303,7 @@ func _race() -> void:
 
 func _gauge() -> void:
 	var wide := 300.0
-	var at := Vector2(size.x - wide - MARGIN - 30, MARGIN)
+	var at := Vector2(size.x - wide - MARGIN - 30, MARGIN + (66 if is_instance_valid(boss) else 0))
 	_plate(at, wide + 20, 62, INK)
 	_text(at + Vector2(30, 25), gauge[0], 17, GOLD)
 	_bar(at + Vector2(24, 36), wide - 30, 13, clampf(gauge[1], 0.0, 1.0), gauge[2])

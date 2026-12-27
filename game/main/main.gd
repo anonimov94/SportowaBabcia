@@ -22,12 +22,14 @@ const PLACES := {
 	"stadium": preload("res://world/stadium.gd"),
 	"allotment": preload("res://world/allotment.gd"),
 	"queue": preload("res://world/queue.gd"),
+	"courtyard": preload("res://world/courtyard.gd"),
 }
 ## Places of the album direct themselves.
 const CHAPTERS := {
 	"stadium": preload("res://main/race.gd"),
 	"allotment": preload("res://main/plots.gd"),
 	"queue": preload("res://main/line.gd"),
+	"courtyard": preload("res://main/disco.gd"),
 }
 ## Clothes she can fight in.
 const ARMED: Array[StringName] = [&"tracksuit", &"coat"]

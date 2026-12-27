@@ -74,6 +74,11 @@ func _init(who: StringName) -> void:
 			girth = 1.1
 			shoe = Color("23202a")
 			shoe_line = Color("383c47")
+		&"sebix":
+			_wear(Color("2a2f7a"), Color("ff3f9a"), Color("45e0ff"))
+			trousers = Color("23264f")
+			shoe = WHITE
+			shoe_line = Color("ff3f9a")
 		&"trener":
 			_wear(Color("2f6a9a"), Color("1c4568"), CREAM)
 			shoe = CREAM
@@ -146,6 +151,18 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 				_ball(Color("2b2430"), Vector3(188 * cos(angle), 398, -26 + 150 * sin(angle)), Vector3(18, 34, 18))
 		_stroke(Color("3f9a4e"), body, range(11).map(func(i): return Vector2(-0.95 + 1.9 * i / 10.0, 350 - 28.0 * i)), 17, 28, 0.9)
 		_ball(GOLD, _spot(body, 0.95, 84, 34), Vector3(60, 60, 60))
+		return super(parent)
+	elif kind == &"sebix":
+		# A chain with a vinyl record and an equaliser across the chest.
+		for i in 15:
+			var angle := PI * i / 14.0
+			_ball(GOLD, Vector3(124 * cos(angle), 436 - 186 * sin(angle), -132 - 70 * sin(angle)), Vector3.ONE * 26)
+		_ball(Color("15121f"), Vector3(0, 236, -212), Vector3(118, 118, 20))
+		_ball(Color("ff3f9a"), Vector3(0, 236, -222), Vector3(40, 40, 14))
+		for side: float in [0.0, PI]:
+			for i in 7:
+				var high: float = [40, 84, 60, 110, 72, 96, 48][i]
+				_stroke([Color("45e0ff"), Color("ff3f9a"), Color("ffd23f")][i % 3], body, [Vector2(side - 0.42 + i * 0.14, 80), Vector2(side - 0.42 + i * 0.14, 80 + high * (1.6 if side else 0.7))], 11, 5, 0.5)
 		return super(parent)
 	elif kind == &"trener":
 		# A whistle on a cord.
@@ -255,6 +272,13 @@ func head(parent: Node3D) -> MeshInstance3D:
 			_ball(tone, Vector3(0, -166, -96), Vector3(176, 64, 110))
 			_office_glasses()
 			_comb_over()
+		&"sebix":
+			_nose(tone, 52, 0.0)
+			_shades()
+			_tube(Color("5b1a1a"), [Vector3(-46, -100, -138), Vector3(0, -118, -152), Vector3(50, -96, -138)], [4, 10, 4], Vector3(0, -100, 0), 0.6)
+			_box(HAIR, Vector3(0, -152, -134), Vector3(40, 30, 14))
+			_cap_backwards()
+			_headphones()
 		&"trener":
 			_eyes(0.1, 0.25)
 			_nose(tone, 70, 0.1)
@@ -394,6 +418,13 @@ func _shades() -> void:
 		_tube(BLUE, [Vector3(side * 142, 10, -122), Vector3(side * 162, 8, -60), Vector3(side * 158, 0, 10)], 9, Vector3.ZERO)
 
 
+func _headphones() -> void:
+	_tube(Color("ff3f9a"), range(13).map(func(i): return Vector3(192 * cos(PI * i / 12.0), 20 + 214 * sin(PI * i / 12.0), 6)), 19, Vector3(0, 20, 0), 0.7)
+	for side in [-1, 1]:
+		_ball(Color("15121f"), Vector3(side * 188, -14, 4), Vector3(74, 140, 132))
+		_ball(Color("45e0ff"), Vector3(side * 218, -14, 4), Vector3(30, 84, 80))
+
+
 ## A fur hat with the flaps down. It has seen every queue since 1974.
 func _ushanka() -> void:
 	var fur := Color("6e4f38")
@@ -466,6 +497,9 @@ func weapons(parent: Node3D) -> Dictionary:
 		&"krol":
 			_rake()
 			return {&"rake": _joint(parent, "Rake")}
+		&"sebix":
+			_mic()
+			return {&"mic": _joint(parent, "Mic")}
 		&"danka":
 			_tote()
 			return {&"tote": _joint(parent, "Tote")}
@@ -473,6 +507,12 @@ func weapons(parent: Node3D) -> Dictionary:
 			_handbell()
 			return {&"handbell": _joint(parent, "Handbell")}
 	return {}
+
+
+func _mic() -> void:
+	_tube(Color("23202f"), [Vector3(0, 60, 0), Vector3(0, -60, 0), Vector3(0, -190, 0)], [19, 23, 29])
+	_ball(STEEL_TOOL, Vector3(0, -236, 0), Vector3(104, 116, 104))
+	_tube(Color("ff3f9a"), range(9).map(func(i): return Vector3(50 * cos(TAU * i / 8.0), -204, 50 * sin(TAU * i / 8.0))), 9, Vector3(0, -204, 0), 1.0, 6, 2)
 
 
 func _rake() -> void:

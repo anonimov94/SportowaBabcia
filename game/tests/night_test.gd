@@ -4,7 +4,7 @@ extends SceneTree
 
 const Gienia := preload("res://player/visual/gienia.gd")
 const Neon := preload("res://world/neon.gd")
-const PLACES := ["shop", "basement", "parking", "basement+", "parking+", "bazaar", "stadium", "allotment", "queue"]
+const PLACES := ["shop", "basement", "parking", "basement+", "parking+", "bazaar", "stadium", "allotment", "queue", "courtyard"]
 
 var failed := false
 
