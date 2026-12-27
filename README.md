@@ -4,6 +4,8 @@
 
 ## Część I – Warzywniak po zmroku
 
+**[Zagraj w przeglądarce](https://anonimov94.github.io/SportowaBabcia/)** na komputerze z klawiaturą i myszą. Nic nie trzeba instalować.
+
 Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.7.2. Rano sprzedajesz pietruszkę i odmawiasz haraczu. W piwnicy wkładasz czerwony dres, a po zmroku idziesz na parking rozmówić się z ludźmi Kartelu i Januszem Betonem. Przejście trwa kilka minut.
 
 Po podsumowaniu wybierz **Następny dzień**. Zaczyna się wtedy próbny wieczór drugiej sprawy, **„Dwie w cenie jednej”**. Szewc odbiera ziemniaki, a od ceny zależy, jak Gienia dostanie się do budki na parkingu.
@@ -134,7 +136,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 
 **W przeglądarce.** Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Samo kliknięcie pliku `index.html` nie wystarczy. Potrzebna jest klawiatura z myszą, na ekranie dotykowym nie da się grać.
 
-- Do pobrania jest ok. 43 MB. Pierwsze uruchomienie trwa dodatkowo kilka sekund, bo przeglądarka przygotowuje grafikę.
+- Z publicznej strony pobiera się ok. 14 MB, lokalnie 43 MB bez kompresji. Pierwsze uruchomienie trwa dodatkowo kilka sekund, bo przeglądarka przygotowuje grafikę.
 - Esc oddaje mysz i włącza pauzę. Gdy kamera nie reaguje na mysz, kliknij w grę.
 - Zapis zostaje w tej przeglądarce. Znika po wyczyszczeniu danych strony.
 
@@ -150,6 +152,12 @@ Wersję w przeglądarce sprawdza drugi automat, w ok. dwie minuty. Sam eksportuj
 
 ```sh
 python tools/play_web.py ŚCIEŻKA_DO_GODOTA KATALOG
+```
+
+**Publiczna strona** nie odświeża się sama. Zatwierdź zmiany w `game`, a potem uruchom polecenie poniżej. Buduje ono grę, dokłada licencje silnika i podmienia całą gałąź `gh-pages`. Bez `--push` strona powstaje tylko w `build/strona`.
+
+```sh
+python tools/publish_web.py ŚCIEŻKA_DO_GODOTA --push
 ```
 
 ### Zasoby

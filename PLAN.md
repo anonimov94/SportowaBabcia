@@ -6,7 +6,7 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni. Wersji przeglądarkowej nie ma jeszcze pod publicznym adresem. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
+**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Po zmianach w grze stronę odświeża `tools/publish_web.py`. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
 **Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), plac bazaru w szarych bryłach i walka z Danką i Baśką.** Zacznij od testu, w którym przerwany dzwonek odwołuje wspólny atak, a ostatnia siostra już nie dzwoni. Trzy drogi dochodzą w S16, brama, patrol i krata działają już na parkingu. Autor chce najpierw zagrać, więc S15 czeka na jego opinię o walce, rzucie i skradaniu.
 
@@ -201,5 +201,12 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Obejrzano.** Stronę startową, menu, sklep, piwnicę, parking, patrol z kręgiem kroków, pauzę i podpowiedź o kliknięciu.
 - **Plik dla Windows.** Zbudowany ponownie po zmianie kodu. `play_export.py` przeszedł oba dni i trzy warianty. Przeszły też wszystkie testy z README razem z półgodzinną próbą stabilności.
 - **Nie sprawdzono.** Firefoksa, Safari, słabszego komputera, dźwięku na słuch i fizycznego pada w przeglądarce. Po wejściu do sklepu obraz staje na ok. 1,3 s. Wynik pozostaje **11/14**. Następny krok to opinia autora po zagraniu, a potem S15.
+
+**S12 · Publiczna strona z grą.** Za zgodą autora gra jest dostępna dla każdego pod adresem [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/).
+
+- **Zmiany.** `tools/publish_web.py` buduje stronę, dokłada licencje silnika (`licencje.txt`, odnośnik na stronie startowej) i wysyła ją na gałąź `gh-pages`. Gałąź ma zawsze jeden commit, bo każda wersja waży ponad 40 MB. GitHub Pages pobiera pliki z tej gałęzi, `main` się nie zmienił.
+- **Próba.** Publiczne pliki mają te same sumy SHA-256 co zbudowane lokalnie. Chrome z pustym profilem pokazał menu po 9,7 s, razem z pobraniem. Nowa gra, obrót kamery myszą, ruch i pauza po oddaniu myszy działają, konsola bez błędów. Po zamknięciu i ponownym otwarciu przeglądarki menu pojawia się po 2,5 s, a na górze jest „Kontynuuj”.
+- **Prywatność.** W plikach nie ma testów, ścieżek z komputera ani adresu e-mail.
+- **Nie sprawdzono.** Całych dwóch dni pod publicznym adresem, przeszła je ta sama wersja gry uruchomiona lokalnie. Otwarte są też Firefox, Safari i słabszy komputer. Wynik pozostaje **11/14**. Następny krok to opinia autora po zagraniu, a potem S15.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.
