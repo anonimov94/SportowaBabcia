@@ -152,6 +152,8 @@ func _run() -> void:
 		await _race()
 	if _wanted("plots"):
 		await _plots()
+	if _wanted("queue"):
+		await _queue()
 	if _wanted("bazaar"):
 		await _bazaar()
 	if _wanted("closed"):
@@ -323,6 +325,36 @@ func _plots() -> void:
 	main.chapter._open_water()
 	await _until(func(): return main.mode == &"talk")
 	await _shot("plots_end", 110)
+
+## 1981: the story, the first jumpers, a fight and the invitation to the Circle.
+func _queue() -> void:
+	await _stage(&"queue", false, {"outfit": &"coat", "respect": 125})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.QUEUE.size():
+		await _shot("queue_story%d" % i, 90)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _until(func(): return main.squad.members.size() > 0)
+	await _shot("queue_first", 50)
+	main.player.camera.yaw = PI * 0.75
+	await _shot("queue_come", 60)
+	var foe: Node3D = main.squad.members[0]
+	main.player.place(foe.global_position + Vector3(0.9, 0, -0.9), PI * 0.75, Vector2(PI * 0.75, -0.2))
+	main.player.combat._begin(main.player.combat.Weapons.DATA[&"potatoes"].light[0], 0)
+	await _shot("queue_fight", 15)
+	main.chapter._lost_a_roll(foe)
+	main.player.place(Vector3(-0.6, 0, 1.5), 0.0, Vector2(0.0, -0.2))
+	await _shot("queue_lost", 25)
+	main.chapter.over = true
+	main.squad.clear()
+	main.chapter._held()
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.QUEUE_WON.size():
+		await _shot("queue_won%d" % i, 80)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
 
 ## The square and every special moment of the duel.
 func _bazaar() -> void:

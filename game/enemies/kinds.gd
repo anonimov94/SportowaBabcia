@@ -20,6 +20,13 @@ const DATA := {
 		"cooldown": 1.5, "combo": [DASH], "retreat": 0.9, "flanker": true},
 	&"janusz": {"name": "Janusz Beton", "title": "król strzeżonego parkingu", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
 		"cooldown": 0.9, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true},
+	# Queue-jumpers of 1981. They want the door, see cutter.gd.
+	&"cwaniak": {"name": "Cwaniak", "health": 26.0, "speed": 2.3, "ring": 2.4, "size": 1.04,
+		"cooldown": 1.2, "combo": [JAB], "retreat": 0.6, "quarrelsome": true},
+	&"spryciarz": {"name": "Spryciarz", "health": 16.0, "speed": 3.5, "ring": 3.0, "size": 0.96,
+		"cooldown": 1.4, "combo": [DASH], "retreat": 0.8},
+	&"kierownik": {"name": "Pan kierownik", "health": 58.0, "speed": 1.7, "ring": 2.2, "size": 1.14,
+		"cooldown": 1.3, "combo": [HAMMER], "retreat": 0.0, "sturdy": true, "quarrelsome": true},
 	# Blows of the king of the allotments are in king.gd.
 	&"krol": {"name": "Zygmunt III Wąż", "title": "król działkowców", "tint": Color("ffc93a"), "health": 210.0, "speed": 2.5, "ring": 2.6, "size": 1.24,
 		"cooldown": 1.0, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true, "prop": &"rake"},

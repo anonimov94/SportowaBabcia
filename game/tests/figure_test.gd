@@ -36,7 +36,7 @@ func _run() -> void:
 	_check_parts(gienia, "Gienia w fartuchu")
 	gienia.wear(&"tracksuit")
 	_check(_mesh(gienia, "Hips/Jacket") == before, "Powrót do dresu")
-	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc", &"danka", &"baska", &"krol", &"trener", &"skarbnik"]:
+	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc", &"danka", &"baska", &"krol", &"trener", &"skarbnik", &"cwaniak", &"spryciarz", &"kierownik"]:
 		var thug := Thug.new()
 		thug.kind = kind
 		_check_parts(_figure(thug), kind)
