@@ -26,14 +26,16 @@ var spots := {}
 var entries := {
 	"start": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)],
 	"gate": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)],
-	"back": [Vector3(-7.1, 0, -1.0), -0.63, Vector2(-0.63, -0.16)],
-	"tracks": [Vector3(10.9, 0, -5.0), PI / 2 - 0.2, Vector2(PI / 2 - 0.2, -0.16)],
+	"back": [Vector3(-7.1, 0, -2.4), -0.72, Vector2(-0.72, -0.16)],
+	"tracks": [Vector3(9.7, 0, -5.0), PI / 2 - 0.2, Vector2(PI / 2 - 0.2, -0.16)],
 }
 var awning: Node3D
 var charges := CHARGES
 ## Stalls behind the gate as [middle, width], and what closes the row between them.
 var _row := [[-9.6, 4.2], [-4.6, 4.8], [8.0, 7.2]]
 var _posts := [[-7.25, 0.5], [-1.95, 0.6], [0.25, 3.4], [3.95, 0.5], [11.85, 0.5]]
+## How far the lamps of the square shine.
+var _shine := 7.5
 var _shelves: Array[Node3D] = []
 var _fighting := false
 var _spilled: Node3D
@@ -114,7 +116,7 @@ func _light_up() -> void:
 	add_child(moon)
 	for lamp in [[Vector3(-7.6, 3.4, -9.6), 2.6], [Vector3(7.6, 3.4, -9.6), 2.6], [Vector3(0, 3.0, -8.9), 2.8],
 			[Vector3(-7.6, 3.4, -2.4), 2.8], [Vector3(7.6, 3.4, -2.4), 2.8], [Vector3(0.6, 3.6, -4.2), 2.2]]:
-		_light(lamp[0], Color("ffbf7d"), lamp[1], 7.5)
+		_light(lamp[0], Color("ffbf7d"), lamp[1], _shine)
 
 
 func _ground() -> void:

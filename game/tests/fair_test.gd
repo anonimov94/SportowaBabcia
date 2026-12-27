@@ -38,13 +38,18 @@ func _run() -> void:
 		"sebix": func(): return squad._standing() == 0,
 		"boss": func(): return squad._standing() == 0,
 		"plots": func(): return main.state.stage == &"king",
-		"yard": func(): return chapter._wave == 3}
+		"yard": func(): return chapter._wave == 3,
+		"market": func(): return main.place.gate_open}
 	var won := false
 	while frames - from < 60 * 150 and combat.health > 0.0 and main.mode in [&"play", &"talk"]:
 		if done[part].call():
 			won = true
 			break
 		if await _evade():
+			continue
+		if part == "market" and not squad.alerted:
+			# Straight to the guards at the gate, the loudest of the three ways.
+			await _walk_to(Vector3(2.6, 0, 12.4) if player.global_position.x < 1.5 else Vector3(2.8, 0, 5.0), 0.6)
 			continue
 		if squad._standing() == 0 or not squad.alerted:
 			await _walk_to(Vector3(0, 0, player.global_position.z - 2.0 if player.global_position.z > -5.0 else -5.0), 0.5)
@@ -57,7 +62,7 @@ func _run() -> void:
 
 
 func _danger() -> bool:
-	if main.place_name == "parking":
+	if main.place_name in ["parking", "market"]:
 		return false
 	if main.place_name == "courtyard":
 		var strip: int = main.place.dancefloor.strip_at(player.global_position)

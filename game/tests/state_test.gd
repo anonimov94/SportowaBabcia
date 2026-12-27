@@ -69,6 +69,18 @@ func _initialize() -> void:
 	old.save()
 	old = State.read()
 	_check(old.ferrule and old.money == 123 and old.potatoes == 3 and old.order == &"full" and not old.soles, "Zakupy po odczycie")
+
+	# Saturday's order is settled once. A save from before it knows nothing about it.
+	_check(old.stew == &"" and old.way == &"" and not old.card and not old.crate, "Zapis sprzed soboty")
+	_check(old.sell_stew(true) and not old.sell_stew(false) and old.money == 151 and old.parsley == 10, "Uczciwy rosół: %d zł" % old.money)
+	old.save()
+	old = State.read()
+	_check(old.card and not old.crate and old.stew == &"honest" and not old.sell_stew(false), "Karta po odczycie")
+	old = State.new()
+	_check(old.sell_stew(false) and old.crate and not old.card and old.money == 27 + 35, "Większa siatka: %d zł" % old.money)
+	old.stage = &"closed"
+	old.next_day()
+	_check(old.stage == &"saturday" and old.outfit == &"apron", "Po kwicie przychodzi sobota")
 	State.erase()
 	State.erase()
 	_check(State.read() == null and not FileAccess.file_exists(FILE + ".bak"), "Skasowanie zapisu")

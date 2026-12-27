@@ -41,6 +41,7 @@ var _soup: Node3D
 
 func _ready() -> void:
 	entries = {"start": [Vector3(-10.5, 0, 12.3), 0.0, Vector2(0.0, -0.16)]}
+	_shine = 6.0
 	_row = [[-9.9, 3.6], [-4.4, 4.4], [8.0, 7.2]]
 	_posts.pop_front()
 	_square()
@@ -116,7 +117,7 @@ func _light_up() -> void:
 	super()
 	for lamp in [[Vector3(-10.6, 3.5, 5.6), 2.6], [Vector3(-4.6, 3.3, 7.0), 2.4], [Vector3(1.4, 3.6, 4.6), 2.8], [Vector3(-7.6, 3.3, 12.4), 2.4],
 			[Vector3(3.4, 3.3, 11.8), 2.4], [Vector3(7.4, 3.3, 7.0), 2.2], [Vector3(10.8, 3.2, 11.4), 2.4], [Vector3(9.6, 3.2, 2.4), 2.2]]:
-		_light(lamp[0], Color("ffbf7d"), lamp[1], 6.2)
+		_light(lamp[0], Color("ffbf7d"), lamp[1], 5.8)
 	_light(GAP_AT + Vector3(0, 2.5, 1.2), Color("ffb060"), 1.6, 3.2)
 	_light(Vector3(12.9, 2.9, 7.4), Color("9fc4ff"), 2.0, 5.5)
 	_light(Vector3(12.9, 2.9, -1.4), Color("9fc4ff"), 2.0, 5.5)
@@ -156,15 +157,12 @@ func _market_ground() -> void:
 					var tint := Color("4c5166").darkened(_rng.randf_range(0.0, 0.1) + 0.07 * ((i + j) % 2))
 					_box(center + Vector3(i * 3.0 - 1.5, 0, j * 3.0 - 1.5), Vector3(2.97, 0.1, 2.97), tint)
 			_box(center + Vector3.DOWN * 0.02, Vector3(6, 0.1, 6), DARK)
+			# Leaves, wrappers and a trampled cardboard box: what every market leaves behind.
+			for i in 6:
+				var at := Vector3(center.x + _rng.randf_range(-2.7, 2.7), 0.008, maxf(1.6, center.z + _rng.randf_range(-2.7, 2.7)))
+				_box(at, Vector3(_rng.randf_range(0.1, 0.4), 0.012, _rng.randf_range(0.08, 0.26)),
+						[Color("6f8a4c"), Color("c9bfa4"), Color("9a7148"), Color("a2504c")][i % 4].darkened(0.2), Vector3(0, i * 1.3, 0))
 			_flush(0.6)
-	# Leaves, wrappers and a trampled cardboard box: what every market leaves behind.
-	for i in 46:
-		var at := Vector3(_rng.randf_range(-11.6, 11.6), 0.012, _rng.randf_range(1.6, 13.8))
-		_box(at, Vector3(_rng.randf_range(0.1, 0.4), 0.012, _rng.randf_range(0.08, 0.26)),
-				[Color("6f8a4c"), Color("c9bfa4"), Color("9a7148"), Color("a2504c")][i % 4].darkened(0.2), Vector3(0, i * 1.3, 0))
-		if i % 12 == 11:
-			_flush()
-	_flush()
 
 
 func _market_walls() -> void:
@@ -233,7 +231,7 @@ func _caravan() -> void:
 		_box(at + Vector3(0.3, 1.24, side * 0.94), Vector3(1.7, 0.06, 0.3), WOOD)
 		_box(at + Vector3(0.3, 2.12, side * 1.02), Vector3(1.8, 0.05, 0.5), Color("c8573a"), Vector3(side * 0.35, 0, 0))
 		_sign("ZAPIEKANKI", at + Vector3(0, 2.62, side * 0.7), 0.0044, 0.0 if side > 0 else PI, Color("ffd98a"))
-	_sign("dziś bez pieczarek", at + Vector3(-0.95, 1.55, 0.83), 0.0019, 0.0, Color("5a2f28"))
+	_sign("dziś bez pieczarek", at + Vector3(-0.95, 1.55, 0.83), 0.0013, 0.0, Color("5a2f28"))
 	# The rest of the gap is full of empty crates.
 	_collision(Vector3(-1.15, 1.0, 9.2), Vector3(0.52, 2.0, 1.2))
 	for i in 4:
@@ -302,5 +300,5 @@ func _bulbs() -> void:
 			if i:
 				var before := from.lerp(to, (i - 1) / float(count)) + Vector3.DOWN * 0.42 * sin(PI * fmod((i - 1) / float(count) * 3.0, 1.0))
 				var way := at - before
-				_box((at + before) / 2 + Vector3.UP * 0.07, Vector3(way.length(), 0.015, 0.015), DARK, Vector3(0, 0, atan2(way.y, way.x)))
+				_lit((at + before) / 2 + Vector3.UP * 0.07, Vector3(way.length(), 0.015, 0.015), Color("171b2b"), Vector3(0, 0, atan2(way.y, way.x)))
 	_flush()

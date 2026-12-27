@@ -1,4 +1,4 @@
-extends "res://tests/evening_test.gd"
+extends "res://tests/market_test.gd"
 ## S15 in the real game: from the summary of the second case to the square, a lost and a won
 ## duel, the rack, the awning and two keys. Everything goes through keys and mouse.
 ## Pass "-- 73 sprzet", "-- 73 walka" or "-- 73 bez" (without the rack) to run one part.
@@ -21,18 +21,6 @@ func _run() -> void:
 		await _duel(false)
 	_clean()
 	quit(1 if failed else 0)
-
-
-func _closed_case() -> void:
-	var saved := State.new()
-	saved.stage = &"closed"
-	saved.order = &"full"
-	saved.clue = true
-	saved.rewarded = true
-	saved.money = 133
-	saved.save()
-	await _reload()
-	_check(await _wait(200, func(): return main.menu.page == &"over"), "Podsumowanie drugiej sprawy")
 
 
 ## Straight to the square, as after "Spróbuj jeszcze raz".
@@ -134,16 +122,15 @@ func _duel(rack: bool) -> void:
 	await _market(rack)
 
 
-## The whole way from the summary to both keys, with one defeat on purpose.
+## The whole way from the summary to both keys, with one defeat on purpose. Once along the
+## tracks with the card, once through the gate.
 func _market(rack: bool) -> void:
+	await _saturday(0 if rack else 1)
+	if rack:
+		await _by_tracks()
+	else:
+		await _by_gate()
 	var money: int = main.state.money
-	await _press("Następny dzień")
-	await _arrive("shop")
-	_check(main.state.stage == &"saturday" and main.state.money == money, "Sobota po drugiej sprawie")
-	# The way to the square has its own test. An older save stands there already.
-	await _square(false)
-	money = main.state.money
-	_check(main.state.stage == &"bazaar" and main.state.outfit == &"tracksuit", "Wieczór na bazarze")
 	await _challenge()
 	_check(main.hud.rivals.size() == 2, "Dwa paski zdrowia")
 

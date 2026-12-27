@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TESTS = ["watch", "fight_fixture", "mission_test", "evening_test", "bazaar_test", "album_test"]
+TESTS = ["watch", "fight_fixture", "mission_test", "evening_test", "market_test", "bazaar_test", "album_test"]
 # The tests are main loops. In a finished build they have to be a node instead.
 AS_NODE = '''extends Node
 var root: Window:
@@ -110,7 +110,7 @@ func _run() -> void:
 			await _picture()
 			print("Po drugim dniu: %d zł, etap %s, alarm %s" % [main.state.money, main.state.stage, main.state.alarm])
 		"bazar":
-			# Again a new process. One defeat, then both keys.
+			# Again a new process. Saturday in the shop, the tracks, one defeat, then both keys.
 			await _open()
 			await _press("Kontynuuj")
 			_check(await _wait(400, func(): return main.menu.page == &"over"), "Podsumowanie drugiego dnia")
@@ -130,6 +130,10 @@ func _run() -> void:
 			await _picture()
 		"warianty":
 			await _variants()
+		"drogi":
+			for way in ["alarm", "patrol", "skrzynka"]:
+				if not failed:
+					await call("_part_" + way)
 		"mysz":
 			await _browser_mouse()
 	if not failed:
@@ -266,9 +270,9 @@ def main() -> None:
                     break
             return results
 
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(4) as pool:
             jobs = [pool.submit(every_day), pool.submit(lambda: [play(game, folder / "b", "dzien1_tip")]),
-                    pool.submit(lambda: [play(game, folder / "c", "warianty")])]
+                    pool.submit(lambda: [play(game, folder / "c", "warianty")]), pool.submit(lambda: [play(game, folder / "d", "drogi")])]
             results = [result for job in jobs for result in job.result()]
     for _, text in results:
         print(text)

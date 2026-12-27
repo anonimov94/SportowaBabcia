@@ -3,11 +3,11 @@ extends "res://tests/mission_test.gd"
 ## restless player who presses anything in every part of the story, with returns to the
 ## menu, saves and retries. Pass "-- 73 5" for five minutes.
 
-const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"bazaar", &"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
+const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"saturday", &"market", &"bazaar", &"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
 const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_G, KEY_ESCAPE]
 const RESTLESS := 1200
 ## How far from the middle of each place Gienia can get: x, z to the north, z to the south.
-const BOUNDS := {"stadium": Vector3(14, 54, 4), "allotment": Vector3(10, 27, 16), "queue": Vector3(11.5, 5.5, 11), "courtyard": Vector3(9.5, 9, 11.5)}
+const BOUNDS := {"market": Vector3(17, 8, 15), "stadium": Vector3(14, 54, 4), "allotment": Vector3(10, 27, 16), "queue": Vector3(11.5, 5.5, 11), "courtyard": Vector3(9.5, 9, 11.5)}
 
 var _dice := RandomNumberGenerator.new()
 var _seen := {}
@@ -65,11 +65,14 @@ func _restless(stage: StringName) -> void:
 	saved.ferrule = _dice.randf() < 0.5
 	if stage in [&"evening", &"dusk", &"patrol"]:
 		saved.order = &"full" if saved.ferrule or _dice.randf() < 0.5 else &"discount"
+	elif stage in [&"market", &"bazaar"]:
+		saved.stew = [&"", &"honest", &"crate"][_dice.randi() % 3]
+		saved.way = [&"", &"gate", &"back", &"tracks"][_dice.randi() % 4]
 	if stage == &"race":
 		saved.outfit = &"young"
 	elif stage == &"queue":
 		saved.outfit = &"coat"
-	elif stage in [&"plots", &"king", &"yard", &"sebix"] or stage not in [&"morning", &"gang", &"basement", &"order", &"evening", &"dusk"] and not State.new().NEXT.has(stage) and stage not in [&"errand", &"noise", &"quiet"]:
+	elif stage in [&"plots", &"king", &"yard", &"sebix"] or stage not in [&"morning", &"gang", &"basement", &"order", &"evening", &"dusk", &"saturday"] and not State.new().NEXT.has(stage) and stage not in [&"errand", &"noise", &"quiet"]:
 		saved.outfit = &"tracksuit"
 	if STAGES.find(stage) > STAGES.find(&"bazaar"):
 		# Somebody who has been shopping, with half of the walker in use.
