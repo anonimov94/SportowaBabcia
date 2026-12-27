@@ -18,8 +18,8 @@ const WOOD := Color("c9782f")
 const LEAF := Color("7d7a2c")
 const WEAPON_LENGTH := {&"bag": 0.36, &"cane": 0.76}
 ## How far each weapon slides along its axis in the hand, at rest and in a swing.
-const CARRY := {&"bag": 0.0, &"cane": 0.1}
-const EXTEND := {&"bag": 0.0, &"cane": -0.12}
+const CARRY := {&"bag": 0.0, &"cane": 0.1, &"tote": 0.0, &"handbell": 0.0}
+const EXTEND := {&"bag": 0.0, &"cane": -0.12, &"tote": 0.0, &"handbell": 0.0}
 
 ## Cross-sections of the body, from the hem of the jacket to the collar.
 const TORSO := [[-30, 196, 150], [6, 214, 166], [50, 216, 168], [120, 226, 174], [215, 240, 180],

@@ -20,4 +20,9 @@ const DATA := {
 		"cooldown": 1.5, "combo": [DASH], "retreat": 0.9, "flanker": true},
 	&"janusz": {"name": "Janusz Beton", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
 		"cooldown": 0.9, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true},
+	# The Promocja sisters. Their blows are in sister.gd.
+	&"danka": {"name": "Danka Rabat", "health": 200.0, "speed": 2.5, "ring": 2.4, "size": 1.14,
+		"cooldown": 1.3, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true, "prop": &"tote"},
+	&"baska": {"name": "Baśka Gratis", "health": 140.0, "speed": 4.6, "ring": 3.3, "size": 0.98,
+		"cooldown": 1.3, "combo": [], "retreat": 0.7, "prop": &"handbell"},
 }

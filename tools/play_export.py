@@ -1,11 +1,11 @@
-"""Plays both days in a finished build, the way a player gets it.
+"""Plays both days and the evening at the market in a finished build, the way a player gets it.
 
     python tools/play_export.py build/windows/SportowaBabcia.exe [folder for pictures]
 
 A release build takes no scripts from the command line and holds no tests. So a copy of the
 file gets a neighbour: override.cfg, which loads an automatic player from outside. The game
 itself stays byte for byte the same. Saves go to a temporary folder, never to the player's own.
-The first day and the second one run in separate processes, like after closing the program.
+The days run in separate processes, like after closing the program.
 """
 import hashlib
 import os
@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TESTS = ["watch", "fight_fixture", "mission_test", "evening_test"]
+TESTS = ["watch", "fight_fixture", "mission_test", "evening_test", "bazaar_test"]
 # The tests are main loops. In a finished build they have to be a node instead.
 AS_NODE = '''extends Node
 var root: Window:
@@ -42,7 +42,7 @@ func quit(code := 0) -> void:
 	print("KONIEC %d" % code)
 	get_tree().quit(code)
 '''
-PLAYER = '''extends "TESTS/evening_test.gd"
+PLAYER = '''extends "TESTS/bazaar_test.gd"
 ## Uses the scene the build has opened by itself, and its usual save files.
 
 const SHOTS := "PICTURES"
@@ -109,9 +109,17 @@ func _run() -> void:
 			await _take_the_receipt()
 			await _picture()
 			print("Po drugim dniu: %d zł, etap %s, alarm %s" % [main.state.money, main.state.stage, main.state.alarm])
+		"bazar":
+			# Again a new process. One defeat, then both keys.
+			await _open()
+			await _press("Kontynuuj")
+			_check(await _wait(400, func(): return main.menu.page == &"over"), "Podsumowanie drugiego dnia")
+			await _market(true)
+			await _wait(200, func(): return main.menu.page == &"over")
+			await _picture()
+			print("Po bazarze: %d zł, etap %s, upadki %d" % [main.state.money, main.state.stage, main.state.falls])
 		"warianty":
-			await super()
-			return
+			await _variants()
 		"mysz":
 			await _browser_mouse()
 	if not failed:
@@ -123,6 +131,12 @@ func _arrive(where: String) -> void:
 	await super(where)
 	await _wait(60, func(): return main.hud.fade <= 0.0)
 	await _picture()
+
+
+func _challenge() -> void:
+	await super()
+	await _picture()
+	main.squad.rang.connect(_picture)
 
 
 func _picture() -> void:
@@ -234,12 +248,16 @@ def main() -> None:
         folder = Path(name).resolve()
         game = prepare(build, folder, pictures)
 
-        def both_days() -> list:
-            first = play(game, folder / "a", "dzien1")
-            return [first, play(game, folder / "a", "dzien2")] if first[0] else [first]
+        def every_day() -> list:
+            results = []
+            for part in ["dzien1", "dzien2", "bazar"]:
+                results.append(play(game, folder / "a", part))
+                if not results[-1][0]:
+                    break
+            return results
 
         with ThreadPoolExecutor(3) as pool:
-            jobs = [pool.submit(both_days), pool.submit(lambda: [play(game, folder / "b", "dzien1_tip")]),
+            jobs = [pool.submit(every_day), pool.submit(lambda: [play(game, folder / "b", "dzien1_tip")]),
                     pool.submit(lambda: [play(game, folder / "c", "warianty")])]
             results = [result for job in jobs for result in job.result()]
     for _, text in results:

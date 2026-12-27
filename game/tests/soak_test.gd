@@ -3,7 +3,7 @@ extends "res://tests/mission_test.gd"
 ## restless player who presses anything in every part of the story, with returns to the
 ## menu, saves and retries. Pass "-- 73 5" for five minutes.
 
-const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol"]
+const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"bazaar"]
 const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_ESCAPE]
 const RESTLESS := 1200
 

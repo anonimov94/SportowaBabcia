@@ -7,6 +7,10 @@ const STUBBLE := Color("c98a62")
 const STEEL_TOOL := Color("b9c3cf")
 const ORANGE_TOOL := Color("ff902e")
 const WHISKERS := Color("c9ccd2")
+const FUCHSIA := Color("d42c7c")
+const SUN := Color("ffcf33")
+const PERM := Color("c2502c")
+const BLONDE := Color("f2d27a")
 
 var kind: StringName
 var bare_arms := false
@@ -46,7 +50,22 @@ func _init(who: StringName) -> void:
 			trousers = Color("5a4a3c")
 			shoe = Color("6b3f22")
 			shoe_line = CREAM
+		&"danka":
+			# The Promocja sisters wear the same tracksuit with the colours swapped.
+			_wear(FUCHSIA, FUCHSIA.darkened(0.4), SUN)
+			girth = 1.17
+			shoe = SUN
+			shoe_line = FUCHSIA
+		&"baska":
+			_wear(SUN, SUN.darkened(0.35), FUCHSIA)
+			girth = 0.86
+			shoe = FUCHSIA
+			shoe_line = SUN
 	_begin(kind)
+
+
+func _sister() -> bool:
+	return kind == &"danka" or kind == &"baska"
 
 
 func _wear(main: Color, dark: Color, line: Color) -> void:
@@ -84,6 +103,16 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 		for i in 3:
 			_box([STEEL_TOOL, ORANGE_TOOL, CREAM][i], pocket + Vector3(-28 + 28 * i, 46, 0), Vector3(12, 60, 12), 0.1 * (i - 1))
 		return super(parent)
+	elif _sister():
+		# A percent sign on the back and on the chest: everything is on offer.
+		for side: float in [0.0, PI]:
+			var big := 1.0 if side else 0.55
+			var middle: float = 262.0 if side else 290.0
+			var off := side - (0.0 if side else 0.45)
+			_stroke(stripe, body, range(7).map(func(i): return Vector2(off, middle) + Vector2(0.3, 72) * big * (i / 3.0 - 1.0)), 15 * big, 2, 0.6)
+			for end in [-1, 1]:
+				_ball(stripe, _spot(body, off + end * -0.26 * big, middle + end * 48 * big, 4), Vector3(66, 66, 30) * big)
+		return super(parent)
 	# Cartel badge: a beetroot with two leaves.
 	var at := _spot(body, -0.42, badge, 16 if kind != &"janusz" else 46)
 	_ball(BEET, at, Vector3(82, 76, 40))
@@ -93,7 +122,7 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 
 
 func head(parent: Node3D) -> MeshInstance3D:
-	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0}[kind]
+	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0, &"danka": 1.1, &"baska": 0.88}[kind]
 	var tone: Color = SKIN if kind != &"janusz" else Color("ee9668")
 	var face := FACE.map(func(row): return [row[0], row[1] * (jaw if row[0] < 30 else 1.0), row[2] * (lerpf(1.0, jaw, 0.6) if row[0] < 30 else 1.0), 0, row[4]])
 	_skin(tone, face)
@@ -136,16 +165,64 @@ func head(parent: Node3D) -> MeshInstance3D:
 				_tube(HAIR, [Vector3(side * 96, -104, -136), Vector3(side * 112, -140, -126), Vector3(side * 104, -178, -112)], [26, 24, 8], Vector3.ZERO, 0.7)
 			_box(GOLD, Vector3(18, -128, -166), Vector3(20, 16, 10))
 			_mullet()
+		&"danka":
+			_eyes(-0.12, 0.2, 15.0)
+			_nose(tone, 62, 0.0)
+			_lipstick(74)
+			_perm()
+		&"baska":
+			_eyes(0.12, 0.12)
+			_nose(tone, 46, 0.0)
+			_lipstick(58)
+			_ponytail()
 	return _joint(parent, "Head", Vector3(0, 618, -18))
 
 
-## Small eyes under heavy brows. `anger` tilts the brows, `lid` closes the eyes.
-func _eyes(anger: float, lid: float) -> void:
+## A wide red smile, eye shadow and earrings the size of price tags.
+func _lipstick(wide: float) -> void:
+	var smile := [Vector3(-wide, -92, -134), Vector3(-wide * 0.4, -112, -154), Vector3(wide * 0.4, -112, -154), Vector3(wide, -92, -134)]
+	_tube(BEET.lightened(0.1), smile, [5, 16, 16, 5], Vector3(0, -106, 0), 0.6)
+	_tube(WHITE, smile.slice(1, 3).map(func(at): return at + Vector3(0, 1, -6)), [7, 7], Vector3(0, -106, 0), 0.6)
 	for side in [-1, 1]:
-		_ball(WHITE, Vector3(side * 58, 2, -134), Vector3(66, 54, 38))
-		_ball(BLUE, Vector3(side * 52, -2, -152), Vector3(26, 28, 14))
-		_ball(BLUSH, Vector3(side * 58, 26 - 14 * lid, -136), Vector3(76, 34, 42), side * anger * 0.5)
-		_tube(HAIR, [Vector3(side * 20, 44 + anger * 34, -158), Vector3(side * 62, 52, -156), Vector3(side * 108, 48 - anger * 30, -132)], [10, 14, 6], Vector3.ZERO, 0.7)
+		_ball(Color("4aa8c9") if kind == &"danka" else FUCHSIA, Vector3(side * 58, 27, -138 - (15 if kind == &"danka" else 0)), Vector3(74, 24, 42), -side * 0.2)
+		_tube(GOLD, range(9).map(func(i): return Vector3(side * 168, -112 + 36 * cos(TAU * i / 8.0), -8 + 36 * sin(TAU * i / 8.0))), 7, Vector3(side * 400, -112, 0), 1.0, 6, 2)
+
+
+## Danka's perm has not moved since 1988.
+func _perm() -> void:
+	_skin(PERM.darkened(0.3), FACE.map(func(row): return [row[0] + 10, row[1] + 16, row[2] + 18, 0, row[4] + 10]).slice(0, 8), Vector2(0.95, 1.6), Vector2(TAU - 0.95, TAU - 1.6))
+	for row in [[206, 60, 5, 0.0, TAU], [170, 128, 9, 0.2, TAU], [112, 176, 12, 0.0, TAU], [48, 192, 9, 1.0, TAU - 1.0], [-20, 192, 8, 1.25, TAU - 1.25], [-84, 176, 7, 1.5, TAU - 1.5]]:
+		for i in row[2]:
+			var turn: float = lerpf(row[3], row[4], i / float(row[2] if row[4] == TAU else row[2] - 1))
+			var at := Vector3(-sin(turn) * row[1], row[0], -cos(turn) * row[1] * 0.98 + 14)
+			_ball(PERM if i % 2 else PERM.lightened(0.14), at, Vector3(106, 98, 104))
+
+
+## Baśka's hair stands up in one fountain and flies behind her.
+func _ponytail() -> void:
+	var scalp := FACE.map(func(row): return [row[0], row[1] + 12, row[2] + 14, 0, row[4] + 6])
+	_skin(BLONDE, scalp.slice(0, 7), Vector2(0.75, 1.6), Vector2(TAU - 0.75, TAU - 1.6))
+	_skin(BLONDE, scalp.slice(0, 4), Vector2.ZERO, Vector2(TAU, TAU), 3)
+	for i in 11:
+		var turn := TAU * i / 11.0
+		_stroke(BLONDE.darkened(0.18), scalp, [Vector2(turn, 96), Vector2(turn, 140), Vector2(turn, 172)], [3, 8, 4], 2, 0.5)
+	var band := [[62, 160, 164], [70, 170, 176], [98, 166, 172], [106, 154, 160]]
+	_skin(FUCHSIA, band)
+	_ball(FUCHSIA, Vector3(0, 206, 52), Vector3(92, 60, 92))
+	for i in 6:
+		var turn := TAU * i / 6.0
+		var out := Vector3(sin(turn) * 46, 0, cos(turn) * 40)
+		_tube(BLONDE if i % 2 else BLONDE.darkened(0.14), [Vector3(0, 210, 54) + out * 0.3, Vector3(0, 304, 96) + out, Vector3(0, 272, 208) + out * 1.3, Vector3(0, 130, 268) + out * 1.1, Vector3(0, 24, 262) + out * 0.4],
+				[22, 40, 44, 34, 5], Vector3(0, 150, 100), 0.7, 7, 4)
+
+
+## Small eyes under heavy brows. `anger` tilts the brows, `lid` closes the eyes.
+func _eyes(anger: float, lid: float, out := 0.0) -> void:
+	for side in [-1, 1]:
+		_ball(WHITE, Vector3(side * 58, 2, -134 - out), Vector3(66, 54, 38))
+		_ball(BLUE, Vector3(side * 52, -2, -152 - out), Vector3(26, 28, 14))
+		_ball(BLUSH, Vector3(side * 58, 26 - 14 * lid, -136 - out), Vector3(76, 34, 42), side * anger * 0.5)
+		_tube(HAIR, [Vector3(side * 20, 44 + anger * 34, -158 - out), Vector3(side * 62, 52, -156 - out), Vector3(side * 108, 48 - anger * 30, -132 - out)], [10, 14, 6], Vector3.ZERO, 0.7)
 
 
 func _nose(tone: Color, size: float, bent: float) -> void:
@@ -245,5 +322,32 @@ func arm(parent: Node3D, side: int) -> MeshInstance3D:
 	return limb
 
 
-func weapons(_parent: Node3D) -> Dictionary:
+func weapons(parent: Node3D) -> Dictionary:
+	match kind:
+		&"danka":
+			_tote()
+			return {&"tote": _joint(parent, "Tote")}
+		&"baska":
+			_handbell()
+			return {&"handbell": _joint(parent, "Handbell")}
 	return {}
+
+
+## The checked market bag every family has in the cellar. Size XXL.
+func _tote() -> void:
+	var blue := Color("2f5fb0")
+	_box(WHITE, Vector3(0, -400, 0), Vector3(460, 340, 210))
+	for x in [-168, -56, 56, 168]:
+		_box(blue if x in [-168, 56] else RED, Vector3(x, -400, 0), Vector3(40, 344, 214))
+	for y in [-520, -440, -360, -280]:
+		_box(RED if y in [-520, -360] else blue, Vector3(0, y, 0), Vector3(464, 26, 216))
+	for side in [-1, 1]:
+		var z: float = side * 60.0
+		_tube(blue.darkened(0.3), [Vector3(-110, -236, z), Vector3(-90, -110, z * 0.7), Vector3(0, -14, z * 0.2), Vector3(90, -110, z * 0.7), Vector3(110, -236, z)], 13)
+
+
+## A brass bell with a wooden handle. It hangs mouth down and is raised over her head.
+func _handbell() -> void:
+	_tube(WOOD, [Vector3(0, 50, 0), Vector3(0, -40, 0), Vector3(0, -110, 0)], [17, 21, 15])
+	_skin(GOLD, [[-104, 24, 24], [-126, 52, 52], [-180, 66, 66], [-232, 84, 84], [-256, 108, 108], [-266, 108, 108], [-262, 88, 88], [-200, 2, 2]])
+	_ball(Color("8a5a18"), Vector3(0, -262, 0), Vector3(48, 48, 48))

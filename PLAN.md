@@ -4,13 +4,13 @@
 
 ## Punkt wznowienia
 
-**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
+**Pierwsza misja, drugi dzień i walka na bazarze są grywalne.** Uruchom `godot --path game` i wybierz „Nowa gra”. Kto skończył już drugi dzień, wchodzi na bazar z podsumowania przyciskiem „Następny wieczór”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **12/14**.
 
-**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Po zmianach w grze stronę odświeża `tools/publish_web.py`. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
+**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni oraz bazar. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Jest tam wersja sprzed S15. Stronę odświeża `tools/publish_web.py`, po zgodzie autora. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
-**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), plac bazaru w szarych bryłach i walka z Danką i Baśką.** Zacznij od testu, w którym przerwany dzwonek odwołuje wspólny atak, a ostatnia siostra już nie dzwoni. Trzy drogi dochodzą w S16, brama, patrol i krata działają już na parkingu. Autor chce najpierw zagrać, więc S15 czeka na jego opinię o walce, rzucie i skradaniu.
+**Następny krok: S16 z [planu kampanii](docs/KAMPANIA.md), trzy drogi na plac bazaru.** Zacznij od testu, w którym patrol na bazarze wykrywa Gienię, a misję nadal da się skończyć przez bramę. Zasady bramy, patrolu i kraty działają już na parkingu (`evening_test`), plac i walka stoją w `bazaar.gd` i `duet.gd`.
 
-**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem. Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
+**Otwarte sprawy.** Potrzebne są opinia autora o walce z siostrami, fizyczny pad (06) i odsłuch (12). Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -70,7 +70,7 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 | Sesje | Cel |
 |---|---|
 | S13–S14 | Gotowe: chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
-| S15–S17 | „Dwie w cenie jednej” na bazarze. Najpierw walka z Siostrami Promocja, potem trzy drogi do budki kasjerki. |
+| S15–S17 | „Dwie w cenie jednej” na bazarze. Walka z Siostrami Promocja jest gotowa, następne są trzy drogi do budki kasjerki. |
 | S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
 | S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście czterech spraw na jednym zapisie. |
 | S25–S37 | Stare miasto, sanatorium, dworzec i przetwórnia. Osobisty wątek Gieni, Zenona i Barona oraz pomoc sąsiadów w finale. |
@@ -84,8 +84,8 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Oprawa nocna powstała w S09.
 - [x] 04. Dostępne wnętrze warzywniaka — S05
 - [x] 05. Tajna piwnica z działającym treningiem — S05
-- [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3 i walka z symulowanego pada. Pozostała ocena ręczna i fizyczny pad.
-- [ ] 07. Walka torebką i laską — S02–S04. Testy przechodzą, pozostała ręczna ocena wyczucia ciosów.
+- [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3 i walka z symulowanego pada. Autor ocenił grę dobrze. Pozostał fizyczny pad.
+- [x] 07. Walka torebką i laską — S02–S04. Testy przechodzą, autor zagrał oba dni i ocenił: „Gra się dobrze”.
 - [x] 08. Trzy typy przeciwników — S04
 - [x] 09. Walka z bossem — S08
 - [x] 10. Ukończona misja „Awantura o pietruszkę” — S06–S08
@@ -208,5 +208,23 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Próba.** Publiczne pliki mają te same sumy SHA-256 co zbudowane lokalnie. Chrome z pustym profilem pokazał menu po 9,7 s, razem z pobraniem. Nowa gra, obrót kamery myszą, ruch i pauza po oddaniu myszy działają, konsola bez błędów. Po zamknięciu i ponownym otwarciu przeglądarki menu pojawia się po 2,5 s, a na górze jest „Kontynuuj”.
 - **Prywatność.** W plikach nie ma testów, ścieżek z komputera ani adresu e-mail.
 - **Nie sprawdzono.** Całych dwóch dni pod publicznym adresem, przeszła je ta sama wersja gry uruchomiona lokalnie. Otwarte są też Firefox, Safari i słabszy komputer. Wynik pozostaje **11/14**. Następny krok to opinia autora po zagraniu, a potem S15.
+
+**Opinia autora po zagraniu.** „Gra się dobrze”, bez uwag szczegółowych. Zapis na jego komputerze pokazuje oba dni ukończone ręcznie: ok. 7 min gry, 120 celnych ciosów, 2 kontry, 3 upadki, rabat dla szewca i jeden alarm u patrolu. Punkt 07 jest zaliczony, wynik to **12/14**. Autor wybrał, żeby bazar zacząć od walki z siostrami, a dotychczasowej walki nie zmieniać.
+
+**S15 · Siostry Promocja.** Z podsumowania drugiego dnia przycisk „Następny wieczór” prowadzi na plac bazaru w prostych bryłach. Po rozmowie zaczyna się walka z Danką i Baśką, a wygrana daje dwa klucze, zapis i podsumowanie.
+
+- **Zmiany.** Obie siostry z własnymi modelami i pięcioma ciosami, wspólny dzwonek i atak z dwóch stron (`sister.gd`, `duet.gd`), stojak z koszykami, markiza na korbę, dwa paski zdrowia, strzałka do dzwoniącej Baśki i wpis w zeszycie. Liczby ciosów są z planu kampanii.
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/duet_test.gd` i to samo z `bazaar_test.gd`. Automat z refleksem 0,25 s wygrywa od Danki, od Baśki, z koszykami i samą gardą, zwykle w 15–35 s. Przerwanie dzwonka udaje mu się w 4–6 próbach na 6. Danka traci na koszykach ok. 6 s, w planie było 5 s. Ostatnia siostra nie dzwoni przez 25 s walki.
+- **Poziomy trudności.** Sama garda, po cztery walki: na najłatwiejszym zostaje 78–94 zdrowia, na średnim 27–53, na najtrudniejszym 0–28.
+- **Dawna walka bez zmian.** Testy `boss`, `enemies`, `counter`, `defense`, `throw`, `training` i `strike` dały na tej gałęzi i na czystej kopii `main` identyczne dzienniki.
+- **Zapis gracza.** Kopia prawdziwego zapisu autora po drugim dniu wczytuje się, prowadzi na bazar i dochodzi do dwóch kluczy z tą samą kasą.
+- **Czy test umie zawieść.** Oblewa go dziewięć podłożonych błędów, m.in. trafienie, które nie odwołuje ataku, ostatnia siostra z dzwonkiem, za krótka zapowiedź, koszyki bez blokady i klucze bez zapisu.
+- **Gotowe wersje.** Plik dla Windows i Chrome przechodzą oba dni, bazar z jedną porażką i trzy warianty sprzedaży, każdy etap w osobnym procesie.
+- **Obejrzano.** Rozmowę, wszystkie zapowiedzi, dzwonek, koszyki, markizę i podsumowanie w 1280 × 720. Kręgi dzwonka wisiały wysoko nad głową, więc je obniżono. Poprawiono też nieczytelny szyld budki i koszyki.
+- **Płynność.** Walka z siostrami w 2560 × 1061 na RTX 5060 Ti: średnio 721 FPS, 95. percentyl 1,70 ms. Nocny parking w tym samym pomiarze: 541 FPS i 2,20 ms.
+- **Problemy.** Ostatni cios nie trafiał do zapisu, więc po restarcie podsumowanie pokazywało o jeden mniej. Poprawione, pilnuje tego test. Skrócona do 12 minut próba stabilności raz zgłosiła wzrost zasobów. Dziesięć wejść i wyjść z bazaru w pięciu wariantach nie zostawia niczego, a pełne pół godziny przeszło na ziarnach 73 i 8. Podsumowanie nadal liczy ciosy i upadki ze wszystkich dni łącznie, rozdzieli je S17.
+- **Testy.** Wszystkie testy z README przeszły.
+- **Nie sprawdzono.** Czy walka z siostrami jest ciekawa i czytelna dla człowieka, dźwięków na słuch, fizycznego pada i słabszego komputera. Plac to szare bryły, dekoracje przyjdą po trzech drogach. Przy korbie markizy lada zasłania dół postaci.
+- **Odbiór i następny krok.** Wynik **12/14**. Następny krok to S16, trzy drogi na plac.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

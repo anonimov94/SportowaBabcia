@@ -83,6 +83,19 @@ const RECEIPT := [
 	["Gienia", "Oryginał idzie do zeszytu. A na budce zostawię przepis na rosół."],
 ]
 
+const SISTERS := [
+	["Danka Rabat", "Kasa zamknięta, złotko. Chyba że na promocję..."],
+	["Baśka Gratis", "...dwie w cenie jednej! Siostra przytrzyma..."],
+	["Danka Rabat", "...a siostra skasuje."],
+	["Gienia", "Dwie za jedną? Ja nawet jednej nie zamawiałam!"],
+	["Baśka Gratis", "Danka, ona chyba nie ma karty stałego klienta!"],
+]
+const SISTERS_BEATEN := [
+	["Danka Rabat", "Klucze od budki mamy..."],
+	["Baśka Gratis", "...po jednym. Żeby żadna nie podbierała."],
+	["Gienia", "No. I teraz poproszę o paragon. Oryginał, nie kopię!"],
+]
+
 const BARKS := {
 	&"counter": ["Szybciej, bo mi się rosół gotuje!", "Refleks jak w siedemdziesiątym pierwszym.", "Za wolno, młody."],
 	&"beaten": ["Emerytura mała, ale ambicje duże.", "Następny do kasy proszę.", "Reklamacji nie uwzględniam.", "Myślałeś, że to zwykły warzywniak?"],
@@ -90,5 +103,8 @@ const BARKS := {
 	&"surprise": ["Dobry wieczór. Paragonik?"],
 	&"crash": ["Szlaban był pierwszy.", "Beton na beton. Ładnie."],
 	&"throw": ["Zwrot towaru!", "Makulatura w środy.", "W siedemdziesiątym trzecim rzucałam oszczepem.", "Proszę nie blokować alejki."],
+	&"bell": ["Dzwonisz po posiłki czy po rozum?"],
+	&"danka_alone": ["Baśka! Nie zostawiaj mnie z pełną ceną!"],
+	&"baska_alone": ["Danka! A kto teraz dokończy za mnie..."],
 	&"soup": ["Rosół. Jedyny legalny doping."],
 }

@@ -2,7 +2,7 @@
 
 [Stan gry i sesje S01–S12](../PLAN.md) · [Pierwsza misja](GDD.md) · [Opis gry](BRIEF.md)
 
-**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13 i S14 są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S15.
+**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13, S14 i S15 są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S16.
 
 Pomysły na broń, umiejętności, bazar i rozdziały S25–S37 pochodzą z rozmowy z ChatGPT z 27.12.2026. Wybór i dopasowanie do działającej gry są nasze. Na końcu jest lista tego, co odrzuciliśmy.
 

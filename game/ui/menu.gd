@@ -25,6 +25,7 @@ var summary: Array = []
 var verdict := "SPRAWA ZAŁATWIONA"
 ## Set when another day follows this case.
 var next_day := false
+var next_label := "Następny dzień"
 ## Pages of the notebook under the counter. Offers are [label, what].
 var notes: Array[String] = []
 var offers: Array = []
@@ -104,7 +105,7 @@ func open(which: StringName) -> void:
 			for line in summary:
 				_label(line, 21)
 			if next_day:
-				_add("Następny dzień", &"next")
+				_add(next_label, &"next")
 			if notes:
 				_add("Zajrzyj do zeszytu", &"notebook")
 			_add("Wróć do menu", &"title")

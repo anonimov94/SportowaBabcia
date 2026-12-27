@@ -9,7 +9,7 @@ const ORDER_PRICE := 30
 const DISCOUNT := 10
 const FERRULE_PRICE := 10
 const STAGES: Array[StringName] = [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"done",
-		&"order", &"evening", &"dusk", &"patrol", &"closed"]
+		&"order", &"evening", &"dusk", &"patrol", &"closed", &"bazaar", &"keys"]
 const FIELDS := ["stage", "parsley", "money", "tip", "outfit", "weapon", "health", "soup", "rewarded", "seconds", "hits", "counters", "falls",
 		"potatoes", "order", "ferrule", "clue", "alarm"]
 
@@ -53,8 +53,10 @@ func second_case() -> bool:
 
 
 func next_day() -> void:
-	stage = &"order"
-	outfit = &"apron"
+	# The third day has no morning yet: the evening at the market comes at once.
+	var market := stage == &"closed"
+	stage = &"bazaar" if market else &"order"
+	outfit = &"tracksuit" if market else &"apron"
 	health = 100.0
 	soup = false
 

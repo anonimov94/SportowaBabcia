@@ -11,6 +11,8 @@ var failed := false
 var frames := 0
 ## The automatic player lifts and throws whoever he counters.
 var throws := false
+## Whom the automatic player goes for first. Otherwise it takes the closest one.
+var prey: Node3D
 var _idle := 0
 
 
@@ -122,7 +124,7 @@ func _fight(limit: int, done: Callable, reflex := 0.0) -> bool:
 	for i in limit:
 		if done.call() or combat.health <= 0.0:
 			break
-		var foe: Node3D = combat.nearest(40.0, 0.0)
+		var foe: Node3D = prey if is_instance_valid(prey) and prey.is_in_group("foes") else combat.nearest(40.0, 0.0)
 		var threat := false
 		var flash := false
 		for other in get_nodes_in_group("foes"):

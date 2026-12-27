@@ -7,7 +7,7 @@ signal wounded(foe: Node3D, amount: float, result: StringName)
 ## The end of a throw: against the floor, a wall or cartons.
 signal landed(foe: Node3D, on: StringName)
 
-enum State { IDLE, APPROACH, WINDUP, STRIKE, RECOVER, RETREAT, STAGGER, DOWN, RISE, OUT, CHARGE_WINDUP, CHARGE, DAZED, HELD, THROWN }
+enum State { IDLE, APPROACH, WINDUP, STRIKE, RECOVER, RETREAT, STAGGER, DOWN, RISE, OUT, CHARGE_WINDUP, CHARGE, DAZED, HELD, THROWN, RING, GATHER }
 
 const Kinds := preload("res://enemies/kinds.gd")
 const Thug := preload("res://enemies/thug.gd")
@@ -46,6 +46,8 @@ var _cooldown := 0.0
 var _step_index := 0
 var _spec := {}
 var _done := false
+## What the last blow did to Gienia, empty if it met nobody.
+var _outcome := &""
 var _reel := 0.0
 var _guard_time := 0.0
 var _seen_attack := false
@@ -246,6 +248,7 @@ func _wind_up(index: int) -> void:
 	_step_index = index
 	_spec = data.combo[index]
 	_done = false
+	_outcome = &""
 	_enter(State.WINDUP)
 	tell.rest()
 	Sound.play(&"warn", global_position, -9)
@@ -301,6 +304,7 @@ func _try_hit(offset: Vector3, forward: Vector3) -> bool:
 		"heavy": _spec.has("heavy"),
 		"unblockable": _spec.has("unblockable"),
 	})
+	_outcome = result
 	if result == &"parried":
 		_push = -forward * 2.5
 		_stagger(1.35)

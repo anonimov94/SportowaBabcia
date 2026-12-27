@@ -10,6 +10,12 @@ const GIVE_BACK := "Oddaj okucie · 10 zł"
 
 func _run() -> void:
 	_sandbox()
+	await _variants()
+	_clean()
+	quit(1 if failed else 0)
+
+
+func _variants() -> void:
 	await _open()
 	await _follows_the_first_case()
 	await _discount()
@@ -18,8 +24,6 @@ func _run() -> void:
 	_report("okucie: 20 zł po restarcie, krata otwarta, na trasie patrolu słychać kroki")
 	await _plain()
 	_report("pełna cena: 30 zł, bez ulepszenia, zostaje brama")
-	_clean()
-	quit(1 if failed else 0)
 
 
 func _report(what: String) -> void:

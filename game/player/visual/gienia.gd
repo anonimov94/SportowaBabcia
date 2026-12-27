@@ -165,7 +165,7 @@ func update_motion(speed: float, delta: float) -> void:
 		_lead = move_toward(_lead, 1.0 if _blow.get("twist", 0.0) >= 0.0 else -1.0, delta * 14.0)
 		lean = lerpf(-0.07, 0.09, _sweep()) * brace
 	var stance_width := maxf(maxf(brace, 0.42 * _guard), 0.6 * _lifted)
-	_hips.position.y = 0.78 - 0.025 * stride - 0.05 * contact * contact - CROUCH * brace - 0.035 * _guard * (1.0 - brace) - 0.05 * _lifted
+	_hips.position.y = 0.78 - 0.025 * stride - 0.05 * contact * contact - (CROUCH + _blow.get("crouch", 0.0) * (1.0 - _sweep())) * brace - 0.035 * _guard * (1.0 - brace) - 0.05 * _lifted
 	_hips.position.z = -lean
 	_chest.position.y = sin(_breath) * 0.006 * (1.0 - stride)
 	_chest.rotation.x = -0.035 - 0.24 * pace
@@ -260,7 +260,13 @@ func _swing() -> void:
 	_chest.rotation.x -= _blow.get("bend", 0.0) * sweep * weight
 	var folded: float = 2.1 if _blow.has("thrust") else _blow.get("folded", 0.75)
 	_aim(1, from.lerp(to, sweep), lerpf(folded, 0.06, minf(1.0, sweep * 2.2)), weight)
-	_aim(0, Vector2(-0.25 - 0.5 * sweep, -0.75), 1.5, weight * 0.8)
+	if _blow.has("both"):
+		# The left arm mirrors the right one.
+		_aim(0, from.lerp(to, sweep) * Vector2(-1, 1), lerpf(folded, 0.06, minf(1.0, sweep * 2.2)), weight)
+	else:
+		_aim(0, Vector2(-0.25 - 0.5 * sweep, -0.75), 1.5, weight * 0.8)
+	_chest.rotation.x -= _blow.get("stoop", 0.0) * (1.0 - sweep) * weight
+	_chest.rotation.z += _blow.get("tilt", 0.0) * (1.0 - sweep) * weight
 	if _blow.has("spin"):
 		var turned := 0.45 * weight if _blow_phase == 0 else lerpf(0.45, 1.0, sweep)
 		_body.rotation.y = TAU * turned if _blow_phase < 2 else 0.0

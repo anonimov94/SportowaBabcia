@@ -8,6 +8,7 @@ const Sound := preload("res://core/sound.gd")
 const Lines := preload("res://main/dialogue.gd")
 const Player := preload("res://player/player.tscn")
 const Squad := preload("res://enemies/squad.gd")
+const Duet := preload("res://enemies/duet.gd")
 const Actor := preload("res://world/actor.gd")
 const Gienia := preload("res://player/visual/gienia.gd")
 const Patrol := preload("res://enemies/patrol.gd")
@@ -16,6 +17,7 @@ const PLACES := {
 	"shop": preload("res://world/shop.gd"),
 	"basement": preload("res://world/basement.gd"),
 	"parking": preload("res://world/parking.gd"),
+	"bazaar": preload("res://world/bazaar.gd"),
 }
 ## Where each saved stage starts.
 const STARTS := {
@@ -24,6 +26,7 @@ const STARTS := {
 	&"epilogue": ["shop", "start"], &"done": ["shop", "start"],
 	&"order": ["shop", "start"], &"evening": ["shop", "start"], &"dusk": ["basement", "start"],
 	&"patrol": ["parking", "start"], &"closed": ["shop", "start"],
+	&"bazaar": ["bazaar", "start"], &"keys": ["shop", "start"],
 }
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
@@ -139,7 +142,8 @@ func _physics_process(delta: float) -> void:
 		if spot.enabled and away < spot.radius and away < best:
 			best = away
 			nearby = spot
-	if nearby and not (squad.alerted and not squad.members.is_empty() and squad._standing() > 0):
+	hud.effort = place.awning.progress() if place_name == "bazaar" else 0.0
+	if nearby and (nearby.in_fight or not (squad.alerted and not squad.members.is_empty() and squad._standing() > 0)):
 		hud.prompt = nearby.label
 	if is_instance_valid(boss) and not boss.awake and player.global_position.distance_to(boss.global_position) < BOSS_TALK:
 		_meet_boss()
@@ -219,6 +223,10 @@ func _write_notes() -> void:
 		menu.notes.append("Dowód: oryginał kwitu numer 73, moje pismo, dwa razy skasowany.")
 	else:
 		menu.notes.append("Trop: oryginał kwitu numer 73 wisi na budce na parkingu.")
+	if state.stage == &"bazaar":
+		menu.notes.append("Trop: drugi raz kasują na bazarze pod wiaduktem. Budka kasjerki ma dwa zamki, a klucze noszą Siostry Promocja.")
+	elif state.stage == &"keys":
+		menu.notes.append("Dwa klucze od budki kasjerki na bazarze. Zdobyte w promocji.")
 	if state.can_buy_ferrule():
 		menu.notes.append("Oferta: ślusarz Zenek okuje laskę metalem. Do zamknięcia sklepu przyjmie zwrot.")
 		menu.offers.append(["Kup okucie laski · %d zł" % State.FERRULE_PRICE, &"ferrule"])
@@ -315,6 +323,8 @@ func _resume() -> void:
 func _clear() -> void:
 	hud.hush()
 	hud.boss = null
+	hud.rivals.clear()
+	hud.effort = 0.0
 	hud.player = null
 	hud.squad = null
 	hud.hints = false
@@ -353,7 +363,7 @@ func _build(where: String, entry: String) -> void:
 		place.trial = state.second_case()
 	place_name = where
 	world.add_child(place)
-	squad = Squad.new()
+	squad = Duet.new() if where == "bazaar" else Squad.new()
 	squad.joined.connect(_on_joined)
 	squad.cleared.connect(_on_cleared)
 	squad.alarmed.connect(func():
@@ -380,7 +390,7 @@ func _build(where: String, entry: String) -> void:
 	_apply_settings()
 	hud.player = player
 	hud.squad = squad
-	if state.second_case() and where != "shop":
+	if state.second_case() and where in ["basement", "parking"]:
 		world.add_child(Steps.new(player, state.soles))
 	for spot in place.spots:
 		place.spots[spot].used.connect(_on_used.bind(spot))
@@ -391,6 +401,8 @@ func _build(where: String, entry: String) -> void:
 			_enter_basement()
 		"parking":
 			_enter_parking()
+		"bazaar":
+			_enter_bazaar()
 
 
 func _dress() -> void:
@@ -521,6 +533,10 @@ func _enter_shop() -> void:
 			Sound.music(&"day")
 			_goal("Następny poranek · Warzywniak", "Kwit w zeszycie")
 			_finish()
+		&"keys":
+			Sound.music(&"day")
+			_goal("Następny poranek · Warzywniak", "Dwa klucze od budki")
+			_finish()
 
 
 func _on_used(spot: String) -> void:
@@ -590,6 +606,10 @@ func _on_used(spot: String) -> void:
 			_talk(Lines.RECEIPT, _after_receipt)
 		"soup":
 			_drink_soup()
+		"rack":
+			place.tip_rack(squad, player)
+		"crank":
+			place.awning.crank(player, squad)
 		"home":
 			player.combat.health = 100.0
 			state.outfit = &"apron"
@@ -664,7 +684,8 @@ func _after_reward(_answer: int) -> void:
 func _finish() -> void:
 	mode = &"over"
 	_write_notes()
-	menu.next_day = state.stage == &"done"
+	menu.next_day = state.stage == &"done" or state.stage == &"closed"
+	menu.next_label = "Następny wieczór" if state.stage == &"closed" else "Następny dzień"
 	menu.verdict = "KWIT ODZYSKANY" if state.clue else "SPRAWA ZAŁATWIONA"
 	menu.summary = [
 		"„Dwie w cenie jednej” · pierwszy wieczór",
@@ -677,6 +698,14 @@ func _finish() -> void:
 		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
 		"W kasie: %d zł     Trop: faktura numer 73" % state.money,
 	]
+	if state.stage == &"keys":
+		menu.verdict = "DWA KLUCZE"
+		menu.summary = [
+			"„Dwie w cenie jednej” · wieczór na bazarze",
+			"Siostry Promocja: wyprzedane. Oba klucze od budki kasjerki są u Gieni.",
+			"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
+			"W kasie: %d zł     Ciąg dalszy: co leży w budce" % state.money,
+		]
 	menu.open(&"over")
 	_grab_mouse(false)
 
@@ -786,6 +815,17 @@ func _on_cleared() -> void:
 		_later(1.0, _wait_for_boss)
 	elif state.stage == &"patrol":
 		_goal("Noc · Parking", "Zdejmij kwit z budki")
+	elif state.stage == &"bazaar":
+		Sound.music(&"night")
+		place.fight_on(false)
+		player.combat.health = 100.0
+		state.outfit = &"apron"
+		_save(&"keys")
+		_later(1.7, func():
+			_talk(Lines.SISTERS_BEATEN, func(_answer):
+				# The first save came before the last blow was counted.
+				_save(&"keys")
+				_go("shop", "start"), boss))
 	elif state.stage == &"boss":
 		Sound.music(&"night")
 		_save(&"return")
@@ -806,6 +846,9 @@ func _wait_for_boss() -> void:
 
 func _meet_boss() -> void:
 	player.combat.focus = null
+	if place_name == "bazaar":
+		_talk(Lines.SISTERS, _promotion, boss)
+		return
 	_talk(Lines.BOSS, func(_answer):
 		Sound.music(&"boss")
 		_goal("Noc · Parking", "Pokonaj Janusza Betona")
@@ -822,6 +865,37 @@ func _drink_soup() -> void:
 	hud.popup(player.global_position + Vector3.UP * 1.9, "Moc rosołu!", GOLD, 30)
 	_say_something(&"soup", 1.0)
 	_save(state.stage)
+
+
+# --- The market ------------------------------------------------------------------------
+
+func _enter_bazaar() -> void:
+	Sound.music(&"night")
+	_show_till(false)
+	hud.hints = true
+	_goal("Wieczór · Bazar pod wiaduktem", "Podejdź do budki kasjerki")
+	squad.watching = false
+	squad.awning = place.awning
+	squad.add(&"danka", place.DANKA_AT, PI)
+	squad.add(&"baska", place.BASKA_AT, PI)
+	squad.rang.connect(_on_rang)
+	squad.called_off.connect(func(): hud.popup(squad.baska.global_position + Vector3.UP * 2.3, "ODWOŁANE!", GOLD, 28))
+	squad.left_alone.connect(func(foe): hud.bark(Lines.BARKS[StringName(foe.kind + "_alone")][0], foe.data.name.get_slice(" ", 0)))
+	boss = squad.danka
+	hud.rivals = [squad.danka, squad.baska]
+
+
+func _promotion(_answer: int) -> void:
+	Sound.music(&"boss")
+	_goal("Wieczór · Bazar pod wiaduktem", "Zdobądź oba klucze od Sióstr Promocja")
+	hud.toast("Baśka podnosi dzwonek? Traf ją, zanim skończy.")
+	place.fight_on(true)
+	squad.alert()
+
+
+func _on_rang() -> void:
+	hud.toast("Dzwonek! Traf Baśkę albo szykuj dwie gardy.")
+	_say_something(&"bell", 0.6)
 
 
 # --- Feedback ----------------------------------------------------------------------
