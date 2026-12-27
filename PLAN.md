@@ -6,7 +6,7 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **9/14**.
 
-**Następny krok: ręczne przejście misji na klawiaturze z myszą.** Zapisz, gdzie walka jest za trudna lub nieczytelna, i oceń głośność nowej muzyki. Potem zacznij S09 od docelowego modelu Gieni.
+**Następny krok: poprawić walkę według uwag z pierwszego przejścia bez automatu.** Zacznij od kontry, bo w tym przejściu nie udała się ani razu. Zapytaj użytkownika o czytelność ciosów i nową muzykę. Potem zacznij S09 od docelowego modelu Gieni.
 
 **Otwarte sprawy.** Potrzebne są plik z logotypem (punkt 01), docelowy model (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
 
@@ -122,5 +122,7 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Muzyka po uwadze użytkownika.** Pierwsza wersja była za głośna i się nie spodobała. Pomiar potwierdził, że grała prawie tak głośno jak ciosy. Napisano nowe, spokojne utwory i ściszono je o ok. 18 dB. Test pilnuje, żeby domyślnie były co najmniej 15 dB cichsze od ciosu. Nowej wersji nikt jeszcze nie odsłuchał.
 - **Nie sprawdzono.** Ręcznego przejścia misji, fizycznego pada, odsłuchu, eksportów po dodaniu misji i 30 minut ciągłej gry. Przy zamykaniu testów silnik zgłasza pojedyncze niezwolnione obiekty, głównie od grającego dźwięku.
 - **Odbiór i następny krok.** Wynik **9/14**. Następny krok to ręczne przejście misji na klawiaturze z myszą.
+
+**Pierwsze przejście bez automatu.** Grę uruchomiono w oknie poleceniem `godot --path game --maximized`. Zapis `user://zapis.json` pokazuje ukończoną misję na trudności „Osiedlowa”: 148 s gry, 72 celne ciosy, 0 kontr, 3 upadki, droga bez wskazówki od klientki. W kasie są 103 zł, więc nagroda wpłynęła raz. Program zamknął się kodem 0, bez błędów w dzienniku. Nie zapisano, czy użyto klawiatury, czy pada. Bez opinii gracza punkty 06, 07 i 12 pozostają otwarte, a wynik to **9/14**. Kod gry się nie zmienił. Następny krok to uwagi gracza i sprawdzenie, czy okno kontry (0,2 s) jest dość długie i czytelne.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.
