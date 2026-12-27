@@ -4,11 +4,11 @@
 
 ## Punkt wznowienia
 
-**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **10/14**.
+**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Następny krok: S09, docelowy model Gieni według logotypu.** Kontra jest poprawiona i sprawdzona testem, ale nie oceniał jej jeszcze człowiek. Przy okazji zapytaj użytkownika o czytelność ciosów i nową muzykę.
+**Następny krok: S12, eksport dla Windows i przejście misji z gotowego pliku.** Wymaga zgody użytkownika na pobranie szablonów. Przy okazji zapytaj o wyczucie kontry, wygląd postaci i nową muzykę, bo nie oceniał ich jeszcze człowiek.
 
-**Otwarte sprawy.** Potrzebne są docelowy model według logotypu z `game/ui/logo.webp` (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
+**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania i walki, fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -77,8 +77,8 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga udanej próby w grze i wpisu w dzienniku. Po wykryciu regresji ponownie otwieramy odpowiedni punkt.
 
 - [x] 01. Menu główne z dostarczonym logotypem — S10
-- [ ] 02. Model i animacje Sportowej Babci — S02, S09
-- [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Docelowa oprawa pozostaje w S09.
+- [x] 02. Model i animacje Sportowej Babci — S02, S09
+- [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Oprawa nocna powstała w S09.
 - [x] 04. Dostępne wnętrze warzywniaka — S05
 - [x] 05. Tajna piwnica z działającym treningiem — S05
 - [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3 i walka z symulowanego pada. Pozostała ocena ręczna i fizyczny pad.
@@ -134,5 +134,15 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Boss.** Pięć ziaren po trzy pojedynki. Automat z kontrami wygrał 15/15 w 14–26 s ze zdrowiem 76–100. Automat z samą gardą wygrał 12/15. Wcześniej wygrywał 14/15, bo spóźniona garda czasem parowała przypadkiem.
 - **Testy.** Błąd skryptu w zagnieżdżonej próbie kończył się kodem 0. Teraz każdy błąd skryptu oblewa test. Wszystkie testy z README przeszły. Obejrzano zrzuty zapowiedzi, błysku, kontry i treningu w 1280 × 720.
 - **Nie sprawdzono.** Wyczucia kontry przez człowieka, głośności dzwonka na słuch i fizycznego pada. Wynik pozostaje **10/14**. Następny krok to model Gieni.
+
+**S09 · Gienia według logo i nocny parking.** Model powstał od nowa w kodzie, bez cudzych plików.
+
+- **Postacie.** Gienia ma chustę w kwiaty z powiewającymi końcami, kocie okulary z błyskawicą, rozpiętą bluzę na białej koszulce, podwinięte rękawy, trampki i torebkę z ramką. Każdy z ludzi Kartelu dostał własną twarz i nakrycie głowy. Cios wychodzi z wykroku, a stopy zostają na ziemi. W menu Gienia stoi w pozie z logo.
+- **Noc.** Neony z ramką i poświatą, burak Kartelu nad wyjazdem, stożki światła pod latarniami, gwiazdy oraz odbicia w kałużach i na asfalcie. Jeden szyld lekko przygasa, najwyżej trzy razy na sekundę.
+- **Próba.** `figure_test.gd` i `night_test.gd`, polecenia w README. Test nocy znalazł obiekty z 9–11 lampami, a silnik rysuje najwyżej osiem, więc część światła przepadała. Podzielono je na mniejsze siatki. Celowe zepsucie migania i odbić oblewa test.
+- **Obejrzano.** Chód, sprint, oba stroje, obie bronie, unik i powalenie w podglądzie postaci (`figures.gd`). Walkę, błysk pięści, kontrę, szarżę, sklep i piwnicę na zrzutach z gry w 1280 × 720, podwórko i bossa także w 2560 × 1080.
+- **Płynność.** Nocna walka z trzema wrogami, Windows 11, Ryzen 7 5800X3D, RTX 5060 Ti, grafika wysoka: średnio 574 FPS i 2,09 ms w 95. percentylu w 2560 × 1061. Przed zmianą światła było 635 FPS.
+- **Testy.** Wszystkie testy z README przeszły. Punkt 02 jest zaliczony, wynik to **11/14**.
+- **Nie sprawdzono.** Opinii gracza o wyglądzie, słabszego sprzętu i fizycznego pada. Następny krok to eksport dla Windows.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

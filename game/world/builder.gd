@@ -135,11 +135,16 @@ func _batch(mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color], ro
 	batch.mesh = mesh
 	batch.use_colors = true
 	batch.instance_count = transforms.size()
+	# Known bounds let the engine cull at once and the tests count lamps without a screen.
+	var bounds := transforms[0] * mesh.get_aabb()
+	for spot in transforms:
+		bounds = bounds.merge(spot * mesh.get_aabb())
 	for i in transforms.size():
 		batch.set_instance_transform(i, transforms[i])
 		batch.set_instance_color(i, colors[i])
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = batch
+	instance.custom_aabb = bounds
 	instance.material_override = material
 	if unlit:
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

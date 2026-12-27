@@ -3,6 +3,7 @@ extends "res://world/builder.gd"
 ## Gienia comes out on +Z. The gate is on her right, the narrow passage on her left.
 
 const Spot := preload("res://world/spot.gd")
+const Neon := preload("res://world/neon.gd")
 const WALL := Color("66718c")
 const NEON := Color("ff3f8e")
 const CYAN := Color("45e0ff")
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_flush()
 	_passage_gate()
 	_thermos()
+	_mirror(Vector3(0, 2.4, 4.6), Vector3(18.6, 9, 13.6))
+	_mirror(Vector3(0, 2.4, -15.0), Vector3(24.6, 9, 22.4))
 	spots = {
 		"passage": Spot.create(self, "Pchnij furtkę między garażami", Vector3(-5.9, 0, 0.7), 1.3),
 		"soup": Spot.create(self, "Wypij rosół z termosu", Vector3(2.3, 0, -6.4), 1.5),
@@ -66,6 +69,8 @@ func _light_up() -> void:
 	sky.ground_horizon_color = Color("3a2c5e")
 	sky.ground_bottom_color = Color("0a0d1d")
 	sky.sun_angle_max = 0.0
+	sky.sky_cover = _stars()
+	sky.sky_cover_modulate = Color("c9d6ff")
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
@@ -94,7 +99,6 @@ func _light_up() -> void:
 		[Vector3(0, 2.9, 10.2), Color("ffb765"), 2.6, 6.5], [Vector3(-7.2, 3.6, 4.4), Color("ffbb7a"), 2.6, 8.0],
 		[Vector3(6.6, 3.0, 0.3), Color("ffab55"), 3.0, 7.0], [Vector3(6.6, 3.0, -5.0), Color("ffab55"), 2.6, 7.0],
 		[Vector3(-9.6, 4.0, -12), Color("ffbb7a"), 3.2, 10.0], [Vector3(9.8, 4.0, -12.5), CYAN, 2.4, 9.0],
-		[Vector3(7.6, 3.2, -20.6), NEON, 4.0, 10.0], [Vector3(-4, 3.6, -24.2), CYAN, 2.8, 10.0],
 		[Vector3(-5.9, 2.2, -2.0), Color("ff7a45"), 1.0, 3.5],
 	]
 	for lamp in lamps:
@@ -109,18 +113,51 @@ func _ground() -> void:
 			var center := Vector3(-10.125 + x * 6.75, -0.05, -24.2 + z * 6.6)
 			_box(center, Vector3(6.75, 0.1, 6.6), Color("2b3145").darkened(_rng.randf_range(0.0, 0.12)))
 			_flush(0.24)
-	for i in 13:
+	# Puddles, one mesh for the yard and one for the car park: each has its own mirror.
+	var puddles: Array[Vector3] = []
+	for i in 15:
 		var at := Vector3(_rng.randf_range(-9, 9), 0.004, _rng.randf_range(-23, 9))
 		if at.z > -5 and at.z < 1:
 			at.z -= 7
-		for j in 3:
-			_ball(at + Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.4, 0.4)),
-					Vector3(_rng.randf_range(0.9, 2.0), 0.012, _rng.randf_range(0.6, 1.2)), Color("34427c"))
-	_flush(0.06)
+		puddles.append(at)
+	puddles.sort_custom(func(a, b): return a.z > b.z)
+	_water(puddles.filter(func(at): return at.z > -4.0))
+	_water(puddles.filter(func(at): return at.z <= -4.0))
 	for i in 6:
 		_box(Vector3(-11.2 + 2.3, 0.006, -7.2 - i * 2.9), Vector3(4.6, 0.012, 0.1), Color("aab0c0"))
+	_flush()
 	for i in 9:
 		_box(Vector3(6.6, 0.007, 1.2 - i * 0.62), Vector3(1.2 if i % 2 else 0.5, 0.012, 0.16), ORANGE.darkened(0.3))
+	_flush()
+
+
+## Flat puddles with uneven banks. They lie a hair above the asphalt and mirror the lights.
+func _water(spots_of_water: Array[Vector3]) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	for i in spots_of_water.size():
+		var at := spots_of_water[i] + Vector3.UP * 0.0005 * i
+		var size := Vector2(_rng.randf_range(0.8, 1.7), _rng.randf_range(0.5, 1.0))
+		var wave := Vector2(_rng.randf_range(0, TAU), _rng.randf_range(0, TAU))
+		var bank := range(29).map(func(k):
+			var angle: float = TAU * k / 28.0
+			var reach: float = 1.0 + 0.2 * sin(2.0 * angle + wave.x) + 0.13 * sin(3.0 * angle + wave.y)
+			return at + Vector3(cos(angle) * size.x * reach, 0, sin(angle) * size.y * reach))
+		for k in 28:
+			for point in [at, bank[k], bank[k + 1]]:
+				tool.add_vertex(point)
+	var water := MeshInstance3D.new()
+	water.mesh = tool.commit()
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color("1b2448")
+	paint.roughness = 0.03
+	paint.metallic = 0.55
+	paint.metallic_specular = 1.0
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	water.material_override = paint
+	add_child(water)
 
 
 func _yard() -> void:
@@ -129,7 +166,7 @@ func _yard() -> void:
 	_box(Vector3(0, 4.1, 11.5), Vector3(19, 0.22, 1.5), NAVY)
 	_box(Vector3(0, 1.08, 11.06), Vector3(1.25, 2.16, 0.1), STEEL)
 	_lit(Vector3(0, 2.52, 10.98), Vector3(0.9, 0.12, 0.16), Color("fff0c4"))
-	_sign("WARZYWNIAK · ZAPLECZE", Vector3(0, 2.95, 11.05), 0.0042, PI)
+	Neon.create(self, Vector3(0, 3.1, 11.0), PI, Vector2(4.4, 0.7), Color("6dff9c"), [["WARZYWNIAK · ZAPLECZE", 0.0, 0.0038, Color("c9ffd9")]], 1.2)
 	for x in [-5.6, 5.6]:
 		_box(Vector3(x, 1.9, 11.08), Vector3(1.6, 1.1, 0.06), Color("1c2744"))
 		for i in 5:
@@ -160,7 +197,44 @@ func _yard() -> void:
 func _lamp_post(foot: Vector3, side: float, tint := Color("ffdca6")) -> void:
 	_solid(foot + Vector3.UP * 2.1, Vector3(0.14, 4.2, 0.14), NAVY)
 	_box(foot + Vector3(side * 0.5, 4.2, 0), Vector3(1.1, 0.1, 0.2), NAVY)
-	_lit(foot + Vector3(side * 0.95, 4.12, 0), Vector3(0.6, 0.08, 0.3), tint)
+	var bulb := foot + Vector3(side * 0.95, 4.12, 0)
+	_lit(bulb, Vector3(0.6, 0.08, 0.3), tint)
+	var beam: Node3D = Neon.beam(4.0, 2.1, Color(tint, 0.16))
+	beam.position = bulb
+	add_child(beam)
+	_patch(Vector3(bulb.x, 0.02, bulb.z), Vector2(6.4, 6.4), Color(tint, 0.3), true)
+	var halo := _patch(bulb, Vector2(1.9, 1.9), Color(tint, 0.6))
+	halo.material_override.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+
+
+func _patch(at: Vector3, size: Vector2, tint: Color, flat := false) -> MeshInstance3D:
+	var patch: MeshInstance3D = Neon.glow(size, tint, flat)
+	patch.position = at
+	add_child(patch)
+	return patch
+
+
+## What wet ground reflects. Taken once, without the characters: they are on layer two.
+func _mirror(at: Vector3, size: Vector3) -> void:
+	var probe := ReflectionProbe.new()
+	probe.position = at
+	probe.size = size
+	probe.box_projection = true
+	probe.origin_offset = Vector3(0, -1.2, 0)
+	probe.max_distance = 60.0
+	probe.cull_mask = 1
+	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	probe.intensity = 0.9
+	add_child(probe)
+
+
+## A few hundred stars, drawn once. The city drowns most of them.
+func _stars() -> ImageTexture:
+	var image := Image.create(1024, 512, false, Image.FORMAT_RGBA8)
+	for i in 420:
+		var shine := _rng.randf_range(0.25, 0.9)
+		image.set_pixel(_rng.randi_range(0, 1023), _rng.randi_range(0, 230), Color(shine, shine, shine, 1))
+	return ImageTexture.create_from_image(image)
 
 
 func _garages() -> void:
@@ -181,9 +255,7 @@ func _garages() -> void:
 				for j in 4:
 					_box(Vector3(x, 0.4 + j * 0.5, z + front * 0.05), Vector3(span - 0.6, 0.04, 0.03), tint.darkened(0.35))
 				_sign(str(70 + i + int(part[2]) * 2), Vector3(x + span * 0.28, 2.42, z + front * 0.02), 0.003, 0.0 if front > 0 else PI)
-	_box(Vector3(1.4, 3.27, 0.02), Vector3(4.0, 0.62, 0.1), NAVY)
-	_box(Vector3(1.4, 2.98, 0.04), Vector3(4.0, 0.04, 0.12), ORANGE)
-	_sign("PARKING STRZEŻONY", Vector3(1.4, 3.27, 0.09), 0.0046, 0, Color("ffba4a"))
+	Neon.create(self, Vector3(1.0, 3.42, -0.1), 0, Vector2(4.6, 0.84), Color("ff9a2e"), [["PARKING STRZEŻONY", 0.0, 0.0046, Color("ffd58a")]], 2.0)
 	for x in [4.75, 8.8]:
 		_solid(Vector3(x, 1.7, -2.0), Vector3(0.34, 3.4, 0.6), Color("a64f43"))
 	_solid(Vector3(8.9, 1.4, -2.0), Vector3(0.4, 2.8, 4.0), WALL)
@@ -204,6 +276,7 @@ func _fence() -> void:
 		_solid(wall[0], size, WALL.darkened(0.12))
 		_box(wall[0] + Vector3.UP * 1.42, size * Vector3(1, 0, 1) + Vector3(0.12, 0.12, 0.12), NAVY)
 		_box(wall[0] + Vector3.DOWN * 0.95, size * Vector3(1, 0.32, 1) + Vector3(0.03, 0, 0.03), BLUE.darkened(0.3))
+		_flush()
 	_sign("BURAK RZĄDZI", Vector3(-11.96, 1.6, -18.5), 0.009, PI / 2, NEON)
 	_sign("ul. Sportowa 73", Vector3(-8.96, 1.8, 2.2), 0.005, PI / 2)
 	# The barrier across the exit, on concrete blocks.
@@ -261,14 +334,35 @@ func _booth() -> void:
 	_lit(Vector3(8.8, 1.6, -21.08), Vector3(1.9, 0.9, 0.04), Color("ffc66e").darkened(0.15))
 	for i in 3:
 		_box(Vector3(8.0 + i * 0.8, 1.6, -21.05), Vector3(0.06, 0.95, 0.05), NAVY)
-	_box(Vector3(8.8, 3.5, -21.6), Vector3(3.9, 1.15, 0.16), Color("151a30"))
-	for y in [2.96, 4.04]:
-		_lit(Vector3(8.8, y, -21.5), Vector3(3.8, 0.05, 0.05), NEON)
-	_sign("PARKING 24H", Vector3(8.8, 3.66, -21.48), 0.0062, 0, Color("ff7ab5"))
-	_sign("ochrona: J. Beton", Vector3(8.8, 3.2, -21.48), 0.0034, 0, CYAN)
-	_lit(Vector3(-4, 4.0, -26), Vector3(3.6, 0.06, 0.06), CYAN)
-	_box(Vector3(-4, 3.5, -26), Vector3(3.8, 0.9, 0.14), Color("151a30"))
-	_sign("BURAK-PARK", Vector3(-4, 3.5, -25.9), 0.0062, 0, CYAN)
+	Neon.create(self, Vector3(8.8, 3.56, -21.6), 0, Vector2(3.9, 1.3), NEON,
+			[["PARKING 24H", 0.17, 0.0062, Color("ffb3d5")], ["ochrona: J. Beton", -0.36, 0.0036, Color("a8f1ff")]], 4.0)
+	Neon.create(self, Vector3(-3.4, 3.7, -25.8), 0, Vector2(4.0, 1.1), CYAN, [["BURAK-PARK", 0.0, 0.0064, Color("c4f6ff")]], 3.4, true)
+	_beet(Vector3(-6.4, 3.75, -25.75), 0.95)
+
+
+## The Cartel's mark in neon tubes: a beetroot with three leaves.
+func _beet(at: Vector3, size: float) -> void:
+	var root: Array[Vector2] = []
+	for i in 21:
+		var angle := TAU * i / 20.0 - PI / 2
+		root.append(Vector2(cos(angle) * 0.62, sin(angle) * (0.5 if sin(angle) > 0.0 else 0.62) - (0.34 if i % 20 == 0 else 0.0)))
+	_outline(at, root, size, NEON)
+	for lean in [-0.55, 0.0, 0.55]:
+		var leaf: Array[Vector2] = []
+		for point in [Vector2(0, 0.5), Vector2(-0.14, 0.86), Vector2(0, 1.24), Vector2(0.14, 0.86), Vector2(0, 0.5)]:
+			leaf.append(Vector2(0, 0.44) + (point - Vector2(0, 0.44)).rotated(-lean))
+		_outline(at, leaf, size, Color("5dff8f"))
+	for x in [-0.3, 0.3]:
+		_box(at + Vector3(x * size, -1.0 * size, -0.08), Vector3(0.05, 1.2 * size, 0.05), NAVY)
+	_patch(at + Vector3(0, 0.15, -0.03), Vector2(3.4, 3.4) * size, Color(NEON, 0.35))
+
+
+func _outline(at: Vector3, points: Array[Vector2], size: float, tint: Color) -> void:
+	for i in points.size() - 1:
+		var from := points[i] * size
+		var to := points[i + 1] * size
+		var middle := (from + to) / 2.0
+		_lit(at + Vector3(middle.x, middle.y, 0), Vector3(from.distance_to(to) + 0.03, 0.055, 0.055), tint.lightened(0.25), Vector3(0, 0, (to - from).angle()))
 
 
 ## The estate around the yard. Only decoration beyond the fence.
@@ -291,6 +385,7 @@ func _blocks() -> void:
 					_lit(spot, pane, [Color("ffcc88"), Color("ffc49d"), Color("9fc4ff")][_rng.randi_range(0, 2)].darkened(0.25))
 				else:
 					_box(spot, pane, Color("1c2648"))
+		_flush()
 
 
 func _passage_gate() -> void:

@@ -271,7 +271,7 @@ func _hairdo() -> void:
 
 ## A round bun. Its strands twist from one pole to the other like a wound ball of wool.
 func _bun(at: Vector3, radius: float) -> void:
-	_blob(hair_shade, at, Vector3.ONE * radius * 1.8, Basis.IDENTITY)
+	_blob(hair.lerp(hair_shade, 0.3), at, Vector3.ONE * radius * 1.66, Basis.IDENTITY)
 	var tilt := Basis(Vector3.RIGHT, 0.75) * Basis(Vector3.BACK, 0.35)
 	for strand in 7:
 		var path := []
@@ -281,7 +281,7 @@ func _bun(at: Vector3, radius: float) -> void:
 			var up := lerpf(-1.35, 1.5, t)
 			var turn := TAU * strand / 7.0 + t * t * 2.6
 			path.append(at + tilt * (Vector3(cos(up) * sin(turn), sin(up) * 0.92, cos(up) * cos(turn)) * radius * 0.84))
-			thick.append(lerpf(10, 39, pow(cos(up), 0.8)))
+			thick.append(lerpf(10 if up < 0.0 else 20, 39, pow(cos(up), 0.8)))
 		_tube(hair if strand % 2 else hair.lerp(hair_shade, 0.3), path, thick, at, 0.6, 7, 3)
 
 

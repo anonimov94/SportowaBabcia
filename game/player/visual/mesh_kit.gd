@@ -68,6 +68,8 @@ func _joint(parent: Node3D, part: String, pivot := Vector3.ZERO) -> MeshInstance
 	joint.position = pivot * 0.001
 	joint.mesh = _shelf[_taken]
 	joint.material_override = _material
+	# Layer two keeps characters out of the reflections, which are taken only once.
+	joint.layers = 2
 	_taken += 1
 	parent.add_child(joint, true)
 	return joint

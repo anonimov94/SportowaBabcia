@@ -39,7 +39,7 @@ Przeciwnicy poruszają się równocześnie. Kamera powinna utrzymywać w kadrze 
 
 ## Obraz i dźwięk
 
-Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska.
+Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska. Końce chusty powiewają w biegu, a cios wychodzi z wykroku. W menu Gienia stoi w pozie z logo.
 
 Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcinają bohaterkę od granatowo-czarnego tła. Osiedle z wielkiej płyty, retro szyld, trzepak i mokry asfalt pod neonami budują klimat polskiego miasta przemysłowego. Muzyka to cichy, spokojny jazz w tle: rano bossa nova, po zmroku wolny motyw detektywistyczny, a przy bossie ten sam skład w szybszym tempie. Nie może przykrywać odgłosów walki. Muzyka ma być oryginalna. Dla każdego zasobu odnotowujemy autora, pochodzenie i prawo do użycia.
 

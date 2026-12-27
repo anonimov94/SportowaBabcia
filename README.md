@@ -49,7 +49,7 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S01 · Ruch i kamera | Działa. Trasa w teście ukończona 3/3. |
 | S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, trzy typy przeciwników i kontra po błysku pięści, z treningiem w piwnicy. |
 | S05–S08 · Misja | Sklep, piwnica, podwórko, parking, dwie drogi, boss, zapis i jednorazowa nagroda. |
-| S09 · Docelowa oprawa | Otwarte. Gienia i reszta postaci to robocze modele zbudowane w kodzie. |
+| S09 · Docelowa oprawa | Gienia według logo, nowe twarze Kartelu, ciosy z wykroku, neony, latarnie i odbicia w kałużach. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
 | S12 · Odbiór | Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
@@ -78,6 +78,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
 | `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
+| `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
 | `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |
 | `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
 | `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
@@ -113,6 +114,6 @@ Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000).
 
 ### Zasoby
 
-Modele robocze, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Logotyp [game/ui/logo.webp](game/ui/logo.webp) dostarczył autor projektu. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
+Modele postaci, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Logotyp [game/ui/logo.webp](game/ui/logo.webp) dostarczył autor projektu. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
 
 [Projekt misji](docs/GDD.md) · [Oryginalny opis](docs/BRIEF.md) · [Wyniki prób i kolejne zadania](PLAN.md)

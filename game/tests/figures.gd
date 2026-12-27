@@ -134,10 +134,12 @@ func _strike_pose(figure: Node3D, view: StringName) -> void:
 			turn = -PI / 2
 			figure.flip_back = view.begins_with("flip")
 			figure.somersault(0.28 + 0.3 * (step - 1))
+			reach = 7.0
 			figure.update_motion(0.0, 0.01)
 		"down":
 			turn = -PI / 2 + 0.4
 			figure.fall(1.0)
+			reach = 7.0
 			figure.update_motion(0.0, 0.01)
 		"bag", "cane":
 			turn = 0.5
