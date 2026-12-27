@@ -52,6 +52,9 @@ var _title_camera: Camera3D
 var _figure: Node3D
 var _talk_camera := Camera3D.new()
 var _clock := 0.0
+var _wants_mouse := false
+var _had_mouse := false
+var _lost_mouse := false
 
 @onready var world := $World
 @onready var hud := $Overlay/HUD
@@ -79,6 +82,8 @@ func _input(event: InputEvent) -> void:
 		hud.gamepad = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		hud.gamepad = false
+	if hud.loose_mouse and event is InputEventMouseButton and event.pressed:
+		_grab_mouse(true)
 	if moving:
 		return
 	if event.is_action_pressed("pause") or (menu.visible and event.is_action_pressed("ui_cancel")):
@@ -105,6 +110,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if OS.has_feature("web"):
+		_watch_mouse()
 	if _slow > 0.0:
 		_slow -= delta / Engine.time_scale
 		if _slow <= 0.0:
@@ -228,7 +235,23 @@ func _open_notebook() -> void:
 
 
 func _grab_mouse(captured: bool) -> void:
+	_wants_mouse = captured
+	_lost_mouse = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+
+
+## A browser takes the mouse back on Esc or when its window loses focus. The game gets no key
+## press then, so a lost mouse means pause. A browser can also refuse to hand the mouse over.
+func _watch_mouse() -> void:
+	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if _had_mouse and not held and _wants_mouse:
+		_lost_mouse = true
+	_had_mouse = held
+	if _lost_mouse and not moving:
+		_lost_mouse = false
+		if not menu.visible and (mode == &"play" or mode == &"talk"):
+			_pause(true)
+	hud.loose_mouse = _wants_mouse and not held and not hud.gamepad
 
 
 func _apply_settings() -> void:

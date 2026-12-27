@@ -52,7 +52,8 @@ var _taken := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	root.mouse_passthrough = true
+	if not OS.has_feature("web"):
+		root.mouse_passthrough = true
 	get_tree().physics_frame.connect(func(): _watchdog(0.0))
 	_initialize()
 
@@ -111,6 +112,8 @@ func _run() -> void:
 		"warianty":
 			await super()
 			return
+		"mysz":
+			await _browser_mouse()
 	if not failed:
 		print("OK: %s, %d s gry" % [part, frames / 60])
 	quit(1 if failed else 0)
@@ -123,22 +126,66 @@ func _arrive(where: String) -> void:
 
 
 func _picture() -> void:
+	if OS.has_feature("web"):
+		# These would cost seconds of start time, so the page cuts them out of the shaders.
+		for kind in ["SpotLight3D", "AreaLight3D", "LightmapGI"]:
+			_check(root.find_children("*", kind, true, false).is_empty(), "Strona wycina z grafiki %s, a gra go używa" % kind)
 	if SHOTS == "" or DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw
 	_taken += 1
+	if OS.has_feature("web"):
+		await _ask("zdjecie %s_%02d" % [OS.get_cmdline_user_args()[1], _taken])
+		return
 	root.get_texture().get_image().save_png("%s/%s_%02d.png" % [SHOTS, OS.get_cmdline_user_args()[1], _taken])
+
+
+## Only in a browser: something that has to happen outside the game. See play_web.mjs.
+func _ask(what: String) -> void:
+	JavaScriptBridge.eval("window.prosba = '%s'" % what)
+	await _wait(3600, func(): return JavaScriptBridge.eval("window.prosba") == null)
+	await _ticks(20)
+
+
+func _held() -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+## A browser takes the mouse away on Esc without telling the game, and may refuse to give it.
+func _browser_mouse() -> void:
+	await _open()
+	await _ask("klawisz Enter")
+	await _wait(600, func(): return main.mode == &"play" and not main.moving)
+	_check(_held(), "Mysz należy do gry po wyborze w menu")
+	player = main.player
+	var yaw: float = player.camera.yaw
+	await _ask("ruch 160")
+	_check(absf(player.camera.yaw - yaw) > 0.1, "Mysz obraca kamerę")
+	await _ask("zwolnij mysz")
+	_check(main.menu.visible and main.menu.page == &"pause" and paused, "Esc w przeglądarce włącza pauzę")
+	await _picture()
+	await _ask("klawisz Enter")
+	_check(not paused and _held(), "Powrót z pauzy oddaje mysz grze")
+	await _tap(KEY_E)
+	await _wait(120, func(): return main.mode == &"talk")
+	await _ask("zwolnij mysz")
+	_check(main.mode == &"talk" and paused, "Pauza działa też w rozmowie")
+	await _ask("zabron mysz")
+	await _ask("klawisz Enter")
+	_check(not paused and not _held() and main.hud.loose_mouse, "Bez myszy gra działa dalej i mówi, co zrobić")
+	await _picture()
+	await _ask("pozwol mysz")
+	await _ask("klik 640 200")
+	_check(_held() and not main.hud.loose_mouse, "Kliknięcie oddaje mysz grze")
 '''
 
 
-def prepare(build: Path, folder: Path, pictures: str) -> Path:
-    game = folder / build.name
-    shutil.copy2(build, game)
-    tests = folder / "automat"  # Not "tests": next to the build res:// would find it.
+def write_player(tests: Path, address: str, pictures: str) -> None:
+    """Puts the automatic player into a folder which the game sees at this address."""
     tests.mkdir()
     for name in TESTS:
         code = (ROOT / "game/tests" / f"{name}.gd").read_text(encoding="utf-8")
-        code = code.replace("res://tests/", tests.as_posix() + "/")
+        code = code.replace("res://tests/", address + "/")
         if name == "fight_fixture":
             assert code.startswith("extends SceneTree\n")
             code = AS_NODE + code.removeprefix("extends SceneTree\n")
@@ -147,7 +194,14 @@ def prepare(build: Path, folder: Path, pictures: str) -> Path:
         if name == "watch":
             code = code.replace("test: SceneTree", "test: Node")
         (tests / f"{name}.gd").write_text(code, encoding="utf-8", newline="\n")
-    (tests / "player.gd").write_text(PLAYER.replace("TESTS/", tests.as_posix() + "/").replace("PICTURES", pictures), encoding="utf-8", newline="\n")
+    (tests / "player.gd").write_text(PLAYER.replace("TESTS/", address + "/").replace("PICTURES", pictures), encoding="utf-8", newline="\n")
+
+
+def prepare(build: Path, folder: Path, pictures: str) -> Path:
+    game = folder / build.name
+    shutil.copy2(build, game)
+    tests = folder / "automat"  # Not "tests": next to the build res:// would find it.
+    write_player(tests, tests.as_posix(), pictures)
     # Silent, never focused: somebody may be using this computer.
     (folder / "override.cfg").write_text(
         f'[autoload]\nPlayer="*{tests.as_posix()}/player.gd"\n'

@@ -22,6 +22,8 @@ var prompt := ""
 var money := -1
 var stock := ""
 var hints := false
+## Only in a browser: the mouse doesn't turn the camera until the player clicks.
+var loose_mouse := false
 ## Darkness over the whole screen while changing places.
 var fade := 0.0
 var choices: Array = []
@@ -336,6 +338,11 @@ func _remark() -> void:
 
 
 func _notice() -> void:
+	if loose_mouse and not _lines:
+		var ask := "Kliknij w grę, aby obracać kamerę"
+		var span := _width(ask, 19) + 48
+		_plate(Vector2((size.x - span) / 2, 168), span, 39, INK)
+		draw_string(_bold, Vector2(0, 194), ask, HORIZONTAL_ALIGNMENT_CENTER, size.x, 19, GOLD)
 	if _toast_age < 2.8:
 		var alpha := clampf(minf(_toast_age * 5.0, (2.8 - _toast_age) * 3.0), 0, 1)
 		var width := _width(_toast, 20) + 60

@@ -6,9 +6,9 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Gotowy plik dla Windows** powstaje poleceniem z rozdziału „Eksport” w [README](README.md) i przechodzi oba dni. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
+**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni. Wersji przeglądarkowej nie ma jeszcze pod publicznym adresem. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
-**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), plac bazaru w szarych bryłach i walka z Danką i Baśką.** Zacznij od testu, w którym przerwany dzwonek odwołuje wspólny atak, a ostatnia siostra już nie dzwoni. Trzy drogi dochodzą w S16, brama, patrol i krata działają już na parkingu.
+**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), plac bazaru w szarych bryłach i walka z Danką i Baśką.** Zacznij od testu, w którym przerwany dzwonek odwołuje wspólny atak, a ostatnia siostra już nie dzwoni. Trzy drogi dochodzą w S16, brama, patrol i krata działają już na parkingu. Autor chce najpierw zagrać, więc S15 czeka na jego opinię o walce, rzucie i skradaniu.
 
 **Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem. Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
@@ -191,5 +191,15 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Zmiana kolejności.** Walka z siostrami wchodzi w S15, trzy drogi w S16. Walka z duetem jest większą niewiadomą, a drogi powtarzają sprawdzony parking.
 - **Próba.** To sam plan, kod gry się nie zmienił. Sprawdzono numerację etapów, odnośniki, szerokość szkicu i zapowiedzi ataków dłuższe niż 0,4 s z `tell.gd`.
 - **Nie sprawdzono.** Żadnego z tych pomysłów w grze. Następny krok to S15.
+
+**S12 · Wersja w przeglądarce.** Cała gra działa w Chrome, z zapisem po ponownym otwarciu.
+
+- **Zmiany.** Własna strona startowa po polsku z paskiem pobierania (`game/web/strona.html`). Utrata myszy w przeglądarce włącza pauzę, a gdy przeglądarka nie odda myszy, gra prosi o kliknięcie. W pliku dla Windows gra działa jak dotąd.
+- **Pierwsze uruchomienie.** Skrócone z 18 do 7 s, następne trwają 2 s. Silnik przygotowywał każdy materiał także dla reflektorów, lamp powierzchniowych i map światła, których gra nie używa. Strona wycina je przełącznikami silnika. **Kto doda `SpotLight3D`, `AreaLight3D` albo `LightmapGI`, musi usunąć odpowiedni przełącznik ze strony.** Automat pilnuje tego w każdym miejscu, w którym robi zrzut.
+- **Próba.** `python tools/play_web.py ŚCIEŻKA_DO_GODOTA KATALOG`. Pierwszy dzień obiema drogami kończy się z 103 zł. Chrome zamknięty i otwarty ponownie wczytuje zapis i kończy drugi dzień z 123 zł bez alarmu. Trzy warianty wieczoru i próba myszy przechodzą. Windows 11, RTX 5060 Ti, 1280 × 720.
+- **Czy próba umie zawieść.** Próba myszy oblała przed poprawką, bo gra po Esc biegła dalej bez pauzy. Oblewa ją też reflektor podłożony w sklepie.
+- **Obejrzano.** Stronę startową, menu, sklep, piwnicę, parking, patrol z kręgiem kroków, pauzę i podpowiedź o kliknięciu.
+- **Plik dla Windows.** Zbudowany ponownie po zmianie kodu. `play_export.py` przeszedł oba dni i trzy warianty. Przeszły też wszystkie testy z README razem z półgodzinną próbą stabilności.
+- **Nie sprawdzono.** Firefoksa, Safari, słabszego komputera, dźwięku na słuch i fizycznego pada w przeglądarce. Po wejściu do sklepu obraz staje na ok. 1,3 s. Wynik pozostaje **11/14**. Następny krok to opinia autora po zagraniu, a potem S15.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

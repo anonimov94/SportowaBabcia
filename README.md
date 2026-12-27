@@ -69,7 +69,7 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S09 · Docelowa oprawa | Gienia według logo, nowe twarze Kartelu, ciosy z wykroku, neony, latarnie i odbicia w kałużach. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
-| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows przechodzi oba dni. Otwarte: ręczne przejście, fizyczny pad i eksport Linux. |
+| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą oba dni. Otwarte: ręczne przejście, fizyczny pad i eksport Linux. |
 | S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
 | S14 · Zamówienie i ulepszenie | Drugi dzień z zeszytem, ceną, dwoma ulepszeniami, patrolem i kratą. |
 
@@ -132,12 +132,24 @@ godot --headless --path game --export-release "Web"
 python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 ```
 
-Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Wersja Web korzysta z jednego wątku i nie była uruchamiana od czasu dodania misji. Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64. Do uruchomienia `SportowaBabcia.exe` nie potrzeba Godota ani innych plików. Plik nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie na innym komputerze.
+**W przeglądarce.** Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Samo kliknięcie pliku `index.html` nie wystarczy. Potrzebna jest klawiatura z myszą, na ekranie dotykowym nie da się grać.
+
+- Do pobrania jest ok. 43 MB. Pierwsze uruchomienie trwa dodatkowo kilka sekund, bo przeglądarka przygotowuje grafikę.
+- Esc oddaje mysz i włącza pauzę. Gdy kamera nie reaguje na mysz, kliknij w grę.
+- Zapis zostaje w tej przeglądarce. Znika po wyczyszczeniu danych strony.
+
+Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64. Do uruchomienia `SportowaBabcia.exe` nie potrzeba Godota ani innych plików. Plik nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie na innym komputerze.
 
 Gotowy plik sprawdzisz automatem. Przechodzi oba dni i trzy warianty wieczoru w ok. minutę, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
 
 ```sh
 python tools/play_export.py build/windows/SportowaBabcia.exe KATALOG
+```
+
+Wersję w przeglądarce sprawdza drugi automat, w ok. dwie minuty. Sam eksportuje grę, otwiera ją w osobnym Chrome bez okna i dodatkowo pilnuje przejmowania myszy. Wymaga Node 22 i Chrome.
+
+```sh
+python tools/play_web.py ŚCIEŻKA_DO_GODOTA KATALOG
 ```
 
 ### Zasoby
