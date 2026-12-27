@@ -1,6 +1,6 @@
 extends SceneTree
 ## Frame times during a night fight with three enemies. Run in a window, without vsync:
-## godot --path game --disable-vsync --script res://tests/perf_probe.gd
+## godot --path game --disable-vsync --script res://tests/perf_probe.gd -- [seconds]
 
 const State := preload("res://core/state.gd")
 
@@ -26,7 +26,8 @@ func _run() -> void:
 	main.squad.alert()
 	var times: PackedFloat32Array = []
 	var last := Time.get_ticks_usec()
-	var end := Time.get_ticks_msec() + 20000
+	var args := OS.get_cmdline_user_args()
+	var end := Time.get_ticks_msec() + (int(args[0]) * 1000 if args else 20000)
 	while Time.get_ticks_msec() < end:
 		await process_frame
 		main.player.combat.health = 100.0

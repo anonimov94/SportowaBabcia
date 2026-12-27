@@ -4,11 +4,13 @@
 
 ## Punkt wznowienia
 
-**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **10/14**.
+**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Następny krok: poprawić walkę według uwag z pierwszego przejścia bez automatu.** Zacznij od kontry, bo w tym przejściu nie udała się ani razu. Zapytaj użytkownika o czytelność ciosów i nową muzykę. Potem zacznij S09 od docelowego modelu Gieni.
+**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Po zmianach w grze stronę odświeża `tools/publish_web.py`. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
-**Otwarte sprawy.** Potrzebne są docelowy model według logotypu z `game/ui/logo.webp` (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
+**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), plac bazaru w szarych bryłach i walka z Danką i Baśką.** Zacznij od testu, w którym przerwany dzwonek odwołuje wspólny atak, a ostatnia siostra już nie dzwoni. Trzy drogi dochodzą w S16, brama, patrol i krata działają już na parkingu. Autor chce najpierw zagrać, więc S15 czeka na jego opinię o walce, rzucie i skradaniu.
+
+**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem. Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -63,22 +65,23 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 
 ## Po odbiorze prototypu
 
-[Plan kampanii S13–S24](docs/KAMPANIA.md) zawiera propozycje kolejnych grywalnych etapów i prób. Nie zmienia kryteriów odbioru pierwszej misji.
+[Plan kampanii S13–S37](docs/KAMPANIA.md) zawiera propozycje kolejnych grywalnych etapów i prób. Nie zmienia kryteriów odbioru pierwszej misji.
 
 | Sesje | Cel |
 |---|---|
-| S13–S14 | Sprawdzić chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
-| S15–S17 | „Dwie w cenie jednej” na bazarze. Trzy drogi do budki kasjerki i walka z Siostrami Promocja. |
+| S13–S14 | Gotowe: chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
+| S15–S17 | „Dwie w cenie jednej” na bazarze. Najpierw walka z Siostrami Promocja, potem trzy drogi do budki kasjerki. |
 | S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
-| S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście całej kampanii na jednym zapisie. |
+| S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście czterech spraw na jednym zapisie. |
+| S25–S37 | Stare miasto, sanatorium, dworzec i przetwórnia. Osobisty wątek Gieni, Zenona i Barona oraz pomoc sąsiadów w finale. |
 
 ## Odbiór prototypu
 
 Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga udanej próby w grze i wpisu w dzienniku. Po wykryciu regresji ponownie otwieramy odpowiedni punkt.
 
 - [x] 01. Menu główne z dostarczonym logotypem — S10
-- [ ] 02. Model i animacje Sportowej Babci — S02, S09
-- [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Docelowa oprawa pozostaje w S09.
+- [x] 02. Model i animacje Sportowej Babci — S02, S09
+- [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Oprawa nocna powstała w S09.
 - [x] 04. Dostępne wnętrze warzywniaka — S05
 - [x] 05. Tajna piwnica z działającym treningiem — S05
 - [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3 i walka z symulowanego pada. Pozostała ocena ręczna i fizyczny pad.
@@ -126,5 +129,84 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 **Pierwsze przejście bez automatu.** Grę uruchomiono w oknie poleceniem `godot --path game --maximized`. Zapis `user://zapis.json` pokazuje ukończoną misję na trudności „Osiedlowa”: 148 s gry, 72 celne ciosy, 0 kontr, 3 upadki, droga bez wskazówki od klientki. W kasie są 103 zł, więc nagroda wpłynęła raz. Program zamknął się kodem 0, bez błędów w dzienniku. Nie zapisano, czy użyto klawiatury, czy pada. Bez opinii gracza punkty 06, 07 i 12 pozostają otwarte, a wynik to **9/14**. Kod gry się nie zmienił. Następny krok to uwagi gracza i sprawdzenie, czy okno kontry (0,2 s) jest dość długie i czytelne.
 
 **S10 · Logotyp w menu.** Użytkownik dostarczył plik WebP 1752 × 897 z przezroczystym tłem. Leży bez zmian w `game/ui/logo.webp` i zastąpił tytuł z liter w menu oraz otwiera README. Próba: `godot --headless --path game --script res://tests/menu_test.gd`. Test najpierw nie przeszedł bez logo, a po zmianie potwierdził, że logo zachowuje proporcje, mieści się w oknie i nie zasłania przycisków w 1280 × 720, 2560 × 1080, 1024 × 768 i 1050 × 450. Obejrzano menu w 16:9 i 21:9. Pozostałe testy z README przeszły. Punkt 01 jest zaliczony, wynik to **10/14**. Logotyp jest też wzorem dla modelu w S09: chusta w kwiaty, okulary „kocie oczy”, rozpięta bluza na białej koszulce i trampki w paski. Następny krok to kontra i uwagi gracza o walce.
+
+**S04 · Czytelna kontra.** W pierwszym przejściu nie udała się żadna kontra. Test udający człowieka pokazał powód: wykrzyknik zapalał się 0,34–0,95 s przed ciosem, a parowanie działało tylko w ostatnich 0,2 s. Przy refleksie 0,18 i 0,25 s nie dało się skontrować Napastnika, Ochroniarza ani Janusza, bo garda szła w górę za wcześnie.
+
+- **Zmiany.** Błysk pięści i krótki dzwonek 0,4 s przed trafieniem. Okno kontry 0,36 / 0,28 / 0,2 s zależnie od trudności. Garda przerywa własny zamach i odwraca Gienię do atakującego. Napis „Za wcześnie”, strzałki do ciosów spoza kadru i podpowiedź, kiedy oddać. W piwnicy manekin oddaje ciosy, dopóki Gienia nie zaliczy trzech kontr. Druga pięść Napastnika i cios Biegacza trwają 0,42 s, wcześniej 0,34 i 0,36 s.
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/counter_test.gd`. Kontra udaje się 72/72 razy przy refleksie 0,16, 0,25 i 0,36 s, a klepanie gardy na ślepo paruje najwyżej 40% ciosów. Dopisek `-- 73 threat` sprawdza reakcję na sam wykrzyknik.
+- **Boss.** Pięć ziaren po trzy pojedynki. Automat z kontrami wygrał 15/15 w 14–26 s ze zdrowiem 76–100. Automat z samą gardą wygrał 12/15. Wcześniej wygrywał 14/15, bo spóźniona garda czasem parowała przypadkiem.
+- **Testy.** Błąd skryptu w zagnieżdżonej próbie kończył się kodem 0. Teraz każdy błąd skryptu oblewa test. Wszystkie testy z README przeszły. Obejrzano zrzuty zapowiedzi, błysku, kontry i treningu w 1280 × 720.
+- **Nie sprawdzono.** Wyczucia kontry przez człowieka, głośności dzwonka na słuch i fizycznego pada. Wynik pozostaje **10/14**. Następny krok to model Gieni.
+
+**S09 · Gienia według logo i nocny parking.** Model powstał od nowa w kodzie, bez cudzych plików.
+
+- **Postacie.** Gienia ma chustę w kwiaty z powiewającymi końcami, kocie okulary z błyskawicą, rozpiętą bluzę na białej koszulce, podwinięte rękawy, trampki i torebkę z ramką. Każdy z ludzi Kartelu dostał własną twarz i nakrycie głowy. Cios wychodzi z wykroku, a stopy zostają na ziemi. W menu Gienia stoi w pozie z logo.
+- **Noc.** Neony z ramką i poświatą, burak Kartelu nad wyjazdem, stożki światła pod latarniami, gwiazdy oraz odbicia w kałużach i na asfalcie. Jeden szyld lekko przygasa, najwyżej trzy razy na sekundę.
+- **Próba.** `figure_test.gd` i `night_test.gd`, polecenia w README. Test nocy znalazł obiekty z 9–11 lampami, a silnik rysuje najwyżej osiem, więc część światła przepadała. Podzielono je na mniejsze siatki. Celowe zepsucie migania i odbić oblewa test.
+- **Obejrzano.** Chód, sprint, oba stroje, obie bronie, unik i powalenie w podglądzie postaci (`figures.gd`). Walkę, błysk pięści, kontrę, szarżę, sklep i piwnicę na zrzutach z gry w 1280 × 720, podwórko i bossa także w 2560 × 1080.
+- **Płynność.** Nocna walka z trzema wrogami, Windows 11, Ryzen 7 5800X3D, RTX 5060 Ti, grafika wysoka: średnio 574 FPS i 2,09 ms w 95. percentylu w 2560 × 1061. Przed zmianą światła było 635 FPS.
+- **Testy.** Wszystkie testy z README przeszły. Punkt 02 jest zaliczony, wynik to **11/14**.
+- **Nie sprawdzono.** Opinii gracza o wyglądzie, słabszego sprzętu i fizycznego pada. Następny krok to eksport dla Windows.
+
+**S12 · Automatyczna próba stabilności.** `soak_test.gd` gra pół godziny czasu gry: całe misje obiema drogami, losowe klawisze w każdym z siedmiu etapów oraz powroty do menu i kontynuacje.
+
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/soak_test.gd -- 73 30`. Ziarna 73 i 5 przeszły. Liczba obiektów i pamięć nie rosną, a celowo dodany wyciek oblewa test.
+- **Otwarte.** To nie zastępuje 30 minut gry z człowiekiem ani prób z gotowego pliku. Wynik **11/14**.
+
+**S13 · Chwyt i rzut.** Po kontrze klawisz E (na padzie A) podnosi odsłoniętego wroga. Po 0,6 s Gienia rzuca nim tam, dokąd gracz ją obrócił, z lekką pomocą w stronę kompana lub kartonów. Na parkingu stoją cztery sterty pustych kartonów. Podpowiedź „Rzuć: E” świeci tylko wtedy, gdy chwyt jest możliwy.
+
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/throw_test.gd`. Pięć rzutów przy ścianie: obrażenia dokładnie raz. Pięć chwytów przerwanych ciosem drugiego wroga: zero obrażeń od rzutu, obie postacie wracają do walki. Do tego trzy bójki z trzema wrogami i 40 rzutów z losowych miejsc na prawdziwym parkingu. Sześć ziaren, łącznie 240 rzutów, nikt nie utknął.
+- **Czy test umie zawieść.** Oblewają go trzy podłożone błędy: chwyt, który nie puszcza, podwójne obrażenia i lądowanie w ścianie.
+- **Obejrzano.** Podpowiedź, uniesienie, lot, rozsypane kartony i wstawanie na zrzutach z gry w 1280 × 720. Trzymany wróg wisiał za wysoko nad dłońmi, więc go obniżono.
+- **Płynność.** Nocna walka w 1280 × 720 na RTX 5060 Ti: średnio ok. 540 FPS, 95. percentyl 2,25 ms. Przed dodaniem kartonów było 579 FPS.
+- **Testy.** Wszystkie testy z README przeszły, razem z próbą stabilności.
+- **Nie sprawdzono.** Wyczucia rzutu przez człowieka, odgłosu kartonów na słuch i fizycznego pada. Wynik pozostaje **11/14**. Następny krok to S14.
+
+**S14 · Zamówienie, cena i pierwsze ulepszenie.** Po podsumowaniu pierwszej sprawy przycisk „Następny dzień” zaczyna próbny wieczór „Dwie w cenie jednej”.
+
+- **Zmiany.** Szewc Mietek z własnym modelem, wybór ceny, worki ziemniaków, zeszyt pod ladą z ofertą i zwrotem, próbna krata w piwnicy. Nocą patrol z latarką, który słucha i patrzy, krąg zasięgu kroków, krata przy śmietnikach z zaułkiem i kwit na budce. Po jego zdjęciu gra wraca do sklepu z podsumowaniem.
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/evening_test.gd`. Trzy warianty z zapisu z pustą kasą kończą sprzedaż z 20, 20 i 30 zł, zawsze o jedną partię mniej i tak samo po restarcie. Z filcem cichy chód mija patrol bez alarmu, a sprint go wywołuje. Bez filcu patrol słyszy kroki na tej samej trasie. Okucie otwiera kratę. Bez ulepszenia zostaje brama. Pięć ziaren przeszło.
+- **Czy test umie zawieść.** Oblewają go dwa podłożone błędy: patrol głuchy na zwykłe kroki i zakup bez zapisu.
+- **Zapis.** Stary zapis bez nowych pól wczytuje się z czterema partiami ziemniaków, sprawdza to `state_test`.
+- **Obejrzano.** Sklep, rozmowę, zeszyt, próbną kratę, patrol, zaułek i budkę w 1280 × 720, wieczór i zeszyt także w 2560 × 1080. Poprawiono czapkę szewca, zbyt bladą smugę latarki, ciemną kratę i szyldy widoczne od tyłu w odbiciu lustrzanym.
+- **Płynność.** Pomiar dotyczy nocnej walki z pierwszej sprawy na RTX 5060 Ti: średnio 532 FPS w 2560 × 1061, 95. percentyl 2,27 ms.
+- **Testy.** Wszystkie testy z README przeszły, razem z półgodzinną próbą stabilności na dwóch ziarnach, która obejmuje nowe etapy.
+- **Nie sprawdzono.** Czy patrol i ceny są ciekawe dla gracza, fizycznego pada i odsłuchu. Wynik odbioru pierwszej misji pozostaje **11/14**. Następny krok to eksport dla Windows.
+
+**S12 · Gotowy plik dla Windows.** `build/windows/SportowaBabcia.exe`, 113 MB, bez instalacji i bez Godota.
+
+- **Zmiany.** Ikona z logo (`game/ui/ikona.png`), nazwa gry we właściwościach pliku i `tools/play_export.py`, który przechodzi grę w gotowym pliku. Szablony eksportu pobrano z wydania Godot 4.7.2 na GitHubie, suma SHA-512 zgodna z oficjalną listą.
+- **Próba.** `python tools/play_export.py build/windows/SportowaBabcia.exe`. Pierwszy dzień obiema drogami kończy się z 103 zł. Po zamknięciu programu drugi proces wczytuje ten zapis i kończy drugi dzień z 123 zł bez alarmu. Trzy warianty wieczoru przechodzą także w tym pliku. Windows 11, RTX 5060 Ti, okno 1280 × 720.
+- **Jak działa.** Wersja wydana nie przyjmuje skryptów z wiersza poleceń i nie zawiera testów. Narzędzie kopiuje plik do katalogu tymczasowego i dokłada obok `override.cfg` z automatem. Plik gry pozostaje bez zmian, a zapisy gracza są nietknięte.
+- **Czy próba umie zawieść.** Osobno zbudowana gra z patrolem, który słyszy filc, została odrzucona.
+- **Problemy.** Pierwsza próba drugiego dnia zamknęła program błędem pamięci. Powodem był automat, który pytał o mapę postaci spoza świata gry. Porównanie z poprawką i bez niej to potwierdziło, gra nie wymagała zmian. Podsumowanie drugiego wieczoru liczy ciosy i upadki z obu dni łącznie, warto je rozdzielić przy S15.
+- **Czysty start.** Sam plik bez dodatków i bez zapisu uruchamia się i zamyka z kodem 0.
+- **Testy.** Wszystkie krótkie testy z README przeszły po zmianie ustawień projektu. Półgodzinnej próby nie powtarzano, bo kod gry się nie zmienił.
+- **Nie sprawdzono.** Innego komputera, dźwięku w gotowym pliku, fizycznego pada, eksportów Linux i Web. Plik nie ma podpisu cyfrowego, więc Windows może ostrzec przy pierwszym uruchomieniu na innym komputerze. Wynik pozostaje **11/14**. Następny krok to S15.
+
+**Planowanie po S14 · Broń, umiejętności i reszta kampanii.** Na prośbę użytkownika pomysły powstały w rozmowie z ChatGPT, w sześciu rundach pytań i krytyki.
+
+- **Zmiany.** W [planie kampanii](docs/KAMPANIA.md) są teraz: liczby i szkic bazaru, atak po ataku duet sióstr, sześć broni, cztery umiejętności na wspólny Rozmach, osobisty wątek „Ostatni wspólny garnek”, etapy S25–S37 i lista odrzuconych pomysłów.
+- **Poprawiono względem rozmowy.** Imiona kolidujące z Haliną i Mietkiem, kwoty dopasowane do kasy z gry, patrol pilnujący przejścia zamiast ściany, dowód na Komornika dostępny dla każdego gracza i dopasowanie broni do bossów, których gracz spotyka dopiero po jej zdobyciu.
+- **Zmiana kolejności.** Walka z siostrami wchodzi w S15, trzy drogi w S16. Walka z duetem jest większą niewiadomą, a drogi powtarzają sprawdzony parking.
+- **Próba.** To sam plan, kod gry się nie zmienił. Sprawdzono numerację etapów, odnośniki, szerokość szkicu i zapowiedzi ataków dłuższe niż 0,4 s z `tell.gd`.
+- **Nie sprawdzono.** Żadnego z tych pomysłów w grze. Następny krok to S15.
+
+**S12 · Wersja w przeglądarce.** Cała gra działa w Chrome, z zapisem po ponownym otwarciu.
+
+- **Zmiany.** Własna strona startowa po polsku z paskiem pobierania (`game/web/strona.html`). Utrata myszy w przeglądarce włącza pauzę, a gdy przeglądarka nie odda myszy, gra prosi o kliknięcie. W pliku dla Windows gra działa jak dotąd.
+- **Pierwsze uruchomienie.** Skrócone z 18 do 7 s, następne trwają 2 s. Silnik przygotowywał każdy materiał także dla reflektorów, lamp powierzchniowych i map światła, których gra nie używa. Strona wycina je przełącznikami silnika. **Kto doda `SpotLight3D`, `AreaLight3D` albo `LightmapGI`, musi usunąć odpowiedni przełącznik ze strony.** Automat pilnuje tego w każdym miejscu, w którym robi zrzut.
+- **Próba.** `python tools/play_web.py ŚCIEŻKA_DO_GODOTA KATALOG`. Pierwszy dzień obiema drogami kończy się z 103 zł. Chrome zamknięty i otwarty ponownie wczytuje zapis i kończy drugi dzień z 123 zł bez alarmu. Trzy warianty wieczoru i próba myszy przechodzą. Windows 11, RTX 5060 Ti, 1280 × 720.
+- **Czy próba umie zawieść.** Próba myszy oblała przed poprawką, bo gra po Esc biegła dalej bez pauzy. Oblewa ją też reflektor podłożony w sklepie.
+- **Obejrzano.** Stronę startową, menu, sklep, piwnicę, parking, patrol z kręgiem kroków, pauzę i podpowiedź o kliknięciu.
+- **Plik dla Windows.** Zbudowany ponownie po zmianie kodu. `play_export.py` przeszedł oba dni i trzy warianty. Przeszły też wszystkie testy z README razem z półgodzinną próbą stabilności.
+- **Nie sprawdzono.** Firefoksa, Safari, słabszego komputera, dźwięku na słuch i fizycznego pada w przeglądarce. Po wejściu do sklepu obraz staje na ok. 1,3 s. Wynik pozostaje **11/14**. Następny krok to opinia autora po zagraniu, a potem S15.
+
+**S12 · Publiczna strona z grą.** Za zgodą autora gra jest dostępna dla każdego pod adresem [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/).
+
+- **Zmiany.** `tools/publish_web.py` buduje stronę, dokłada licencje silnika (`licencje.txt`, odnośnik na stronie startowej) i wysyła ją na gałąź `gh-pages`. Gałąź ma zawsze jeden commit, bo każda wersja waży ponad 40 MB. GitHub Pages pobiera pliki z tej gałęzi, `main` się nie zmienił.
+- **Próba.** Publiczne pliki mają te same sumy SHA-256 co zbudowane lokalnie. Chrome z pustym profilem pokazał menu po 9,7 s, razem z pobraniem. Nowa gra, obrót kamery myszą, ruch i pauza po oddaniu myszy działają, konsola bez błędów. Po zamknięciu i ponownym otwarciu przeglądarki menu pojawia się po 2,5 s, a na górze jest „Kontynuuj”.
+- **Prywatność.** W plikach nie ma testów, ścieżek z komputera ani adresu e-mail.
+- **Nie sprawdzono.** Całych dwóch dni pod publicznym adresem, przeszła je ta sama wersja gry uruchomiona lokalnie. Otwarte są też Firefox, Safari i słabszy komputer. Wynik pozostaje **11/14**. Następny krok to opinia autora po zagraniu, a potem S15.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

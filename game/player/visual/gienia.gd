@@ -1,5 +1,5 @@
 extends Node3D
-## Temporary articulated figure. Local forward is -Z and the origin is at the soles.
+## Articulated figure. Local forward is -Z and the origin is at the soles.
 ## Combat poses are layered over the walk cycle, so an attack can start from a run.
 
 signal stepped(speed: float)
@@ -8,6 +8,9 @@ const Model := preload("res://player/visual/gienia_mesh.gd")
 const SPRINT := 6.0
 const LEG_LENGTH := 2.0 * Model.LEG_SEGMENT_MM / 1000.0
 const ANKLE_HEIGHT := 0.096
+## Distance of each foot from the hips in a full lunge, and how low she goes.
+const LUNGE := 0.29
+const CROUCH := 0.1
 
 var outfit := &"tracksuit"
 ## A dodge backwards is a back flip.
@@ -25,14 +28,23 @@ var _flinch := 0.0
 var _fall := 0.0
 var _roll := -1.0
 var _reach := 0.0
+var _lifted := 0.0
+var _heaved := 0.0
 var _hips: Node3D
 var _chest: Node3D
 var _head: Node3D
+## Loose ends of the headscarf, if this figure wears one.
+var _scarf: Node3D
+var _flutter := Vector2.ZERO
+var _flutter_speed := Vector2.ZERO
+var _heading := 0.0
 var _arms: Array[Node3D] = []
 var _legs: Array[Node3D] = []
 var _phase := 0.0
 var _breath := 0.0
 var _motion := 0.0
+## Which foot is in front in a blow: one for the left, minus one for the right.
+var _lead := 1.0
 
 
 func _ready() -> void:
@@ -51,6 +63,7 @@ func _build(model: Model) -> void:
 	_hips = model.hips(_body)
 	_chest = model.jacket(_hips)
 	_head = model.head(_chest)
+	_scarf = _head.get_node_or_null("Scarf")
 	_arms.clear()
 	_legs.clear()
 	_grips.clear()
@@ -92,6 +105,8 @@ func relax() -> void:
 	_blow = {}
 	_roll = -1.0
 	_fall = 0.0
+	_lifted = 0.0
+	_heaved = 0.0
 
 
 func guard(raised: bool) -> void:
@@ -116,6 +131,17 @@ func weapon_segment() -> PackedVector3Array:
 	return [node.global_position, node.global_transform * Vector3(0, -Model.WEAPON_LENGTH[_held], 0)]
 
 
+## Both hands over her head. `heaved` brings them down in front of her.
+func lift(amount: float, heaved: float) -> void:
+	_lifted = clampf(amount, 0.0, 1.0)
+	_heaved = clampf(heaved, 0.0, 1.0)
+
+
+## The hand that strikes.
+func fist() -> Vector3:
+	return _grips[1].global_position
+
+
 func update_motion(speed: float, delta: float) -> void:
 	_motion = move_toward(_motion, clampf(speed, 0.0, SPRINT), delta * 36.0)
 	var stride := minf(1.0, _motion / 1.7)
@@ -131,7 +157,16 @@ func update_motion(speed: float, delta: float) -> void:
 		stepped.emit(_motion)
 	var swing := sin(TAU * _phase) * stride
 	var contact := minf(absf(swing) / sin(PI * stance), stride)
-	_hips.position.y = 0.78 - 0.025 * stride - 0.05 * contact * contact
+	_guard = move_toward(_guard, 1.0 if _guarding else 0.0, delta * 10.0)
+	# A blow goes from the back foot to the front one. Running legs keep running.
+	var brace := _effort() * (1.0 - smoothstep(2.6, 5.0, _motion))
+	var lean := 0.0
+	if not _blow.is_empty():
+		_lead = move_toward(_lead, 1.0 if _blow.get("twist", 0.0) >= 0.0 else -1.0, delta * 14.0)
+		lean = lerpf(-0.07, 0.09, _sweep()) * brace
+	var stance_width := maxf(maxf(brace, 0.42 * _guard), 0.6 * _lifted)
+	_hips.position.y = 0.78 - 0.025 * stride - 0.05 * contact * contact - CROUCH * brace - 0.035 * _guard * (1.0 - brace) - 0.05 * _lifted
+	_hips.position.z = -lean
 	_chest.position.y = sin(_breath) * 0.006 * (1.0 - stride)
 	_chest.rotation.x = -0.035 - 0.24 * pace
 	_chest.rotation.y = -0.18 * swing
@@ -142,25 +177,46 @@ func update_motion(speed: float, delta: float) -> void:
 	for i in 2:
 		var side := 2 * i - 1
 		var cycle := fmod(_phase + 0.5 * (stance + i), 1.0)
-		_step(_legs[i], cycle, stance, cadence, stride, pace)
+		var foot := _step(cycle, stance, cadence, stride, pace)
+		var spread := -side * _lead * LUNGE - lean
+		_plant(_legs[i], lerpf(foot.x, spread, stance_width), foot.y * (1.0 - stance_width), foot.z * (1.0 - stance_width))
+		_legs[i].rotation.z = side * 0.07 * stance_width
 		_arms[i].rotation.z = side * (0.13 + 0.04 * pace)
 		_arms[i].rotation.x = -0.14 - 0.46 * pace - side * swing * (0.23 + 0.62 * pace)
 		_arms[i].get_node("Elbow").rotation.x = 0.32 + 1.06 * pace
 	_pose(delta)
+	if _scarf:
+		_wave(pace, delta)
+
+
+# The ends of the scarf follow her on a loose spring: up and back in a run, late in a turn.
+func _wave(pace: float, delta: float) -> void:
+	var turn := angle_difference(_heading, rotation.y) / maxf(delta, 0.001)
+	_heading = rotation.y
+	var goal := Vector2(-0.95 * pace - 0.05 * sin(_breath * 0.8) - 0.14 * pace * sin(_breath * 7.0),
+			clampf(-turn * 0.09, -0.9, 0.9) + 0.05 * sin(_breath * 0.6))
+	# Short steps keep the spring stable when a frame takes long.
+	var steps := ceili(delta / 0.017)
+	for i in steps:
+		_flutter_speed += ((goal - _flutter) * 90.0 - _flutter_speed * 9.0) * delta / steps
+		_flutter += _flutter_speed * delta / steps
+	_scarf.rotation = Vector3(_flutter.x, _flutter.y, 0)
 
 
 func _pose(delta: float) -> void:
 	_body.transform = Transform3D.IDENTITY
-	_guard = move_toward(_guard, 1.0 if _guarding else 0.0, delta * 10.0)
 	_flinch = move_toward(_flinch, 0.0, delta * 3.6)
 	_reach = 0.0
 	if _guard > 0.0:
 		_chest.rotation.x -= 0.16 * _guard
-		_hips.position.y -= 0.03 * _guard
 		_aim(1, Vector2(0.55, 0.06), 1.75, _guard)
 		_aim(0, Vector2(-0.42, -0.2), 1.9, _guard)
 	if not _blow.is_empty():
 		_swing()
+	if _lifted > 0.0:
+		_chest.rotation.x += lerpf(0.12, -0.42, _heaved) * _lifted
+		for i in 2:
+			_aim(i, Vector2(0.0, lerpf(1.42, -0.1, _heaved)), 0.12, _lifted)
 	if _flinch > 0.0:
 		_chest.rotation.x += 0.5 * _flinch
 		_chest.rotation.y += 0.3 * _flinch
@@ -170,6 +226,18 @@ func _pose(delta: float) -> void:
 	if _fall != 0.0:
 		_lie()
 	_carry()
+
+
+## How far a blow has travelled from its wind-up to its end.
+func _sweep() -> float:
+	return [0.0, _blow_time, 1.0][_blow_phase]
+
+
+## How much of the body follows the blow. Rises in the wind-up, fades after the hit.
+func _effort() -> float:
+	if _blow.is_empty():
+		return 0.0
+	return [ease(_blow_time, 0.45), 1.0, 1.0 - smoothstep(0.3, 1.0, _blow_time)][_blow_phase]
 
 
 # Aim an arm in chest space and blend it over the walk.
@@ -182,23 +250,14 @@ func _aim(index: int, at: Vector2, elbow: float, weight: float) -> void:
 
 
 func _swing() -> void:
-	var sweep := 0.0
-	var weight := 1.0
-	match _blow_phase:
-		0:
-			weight = ease(_blow_time, 0.45)
-		1:
-			sweep = _blow_time
-		2:
-			sweep = 1.0
-			weight = 1.0 - smoothstep(0.3, 1.0, _blow_time)
+	var sweep := _sweep()
+	var weight := _effort()
 	var from: Vector2 = _blow.from
 	var to: Vector2 = _blow.to
 	var twist: float = _blow.get("twist", 0.0)
 	_chest.rotation.y += lerpf(-twist, twist * 0.75, sweep) * weight
 	_head.rotation.y -= lerpf(-twist, twist * 0.75, sweep) * weight * 0.8
 	_chest.rotation.x -= _blow.get("bend", 0.0) * sweep * weight
-	_hips.position.y -= 0.035 * weight
 	var folded: float = 2.1 if _blow.has("thrust") else _blow.get("folded", 0.75)
 	_aim(1, from.lerp(to, sweep), lerpf(folded, 0.06, minf(1.0, sweep * 2.2)), weight)
 	_aim(0, Vector2(-0.25 - 0.5 * sweep, -0.75), 1.5, weight * 0.8)
@@ -250,8 +309,8 @@ func _carry() -> void:
 				grip.global_position + turned.y * slide)
 
 
-func _step(leg: Node3D, cycle: float, stance: float, cadence: float,
-		stride: float, pace: float) -> void:
+## Where a foot is in this moment of a step: ahead of the hips, above the ground, pitch.
+func _step(cycle: float, stance: float, cadence: float, stride: float, pace: float) -> Vector3:
 	# Plant the sole at ground level, moving it back at exactly the player's
 	# speed during contact. Lift the foot and swing it forwards on recovery.
 	var reach := 0.5 * stance * _motion / cadence
@@ -263,6 +322,11 @@ func _step(leg: Node3D, cycle: float, stance: float, cadence: float,
 		forward = -reach * cos(PI * t)
 		lift = stride * sin(PI * t) * (0.03 + 0.23 * pace)
 		pitch = -lift * (1.0 - t) * 4.0
+	return Vector3(forward, lift, pitch)
+
+
+# Bend the hip, knee and ankle so the sole ends up there.
+func _plant(leg: Node3D, forward: float, lift: float, pitch: float) -> void:
 	var down := _hips.position.y - ANKLE_HEIGHT - lift
 	var extension := Vector2(forward, down).length() / LEG_LENGTH
 	var knee := 2.0 * acos(minf(1.0, extension))

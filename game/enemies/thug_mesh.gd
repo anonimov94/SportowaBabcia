@@ -1,7 +1,12 @@
 extends "res://player/visual/gienia_mesh.gd"
-## The Beet Cartel shares Gienia's joints. Clothes, face and headgear differ.
+## The Beet Cartel shares Gienia's joints and clothes patterns. Faces and headgear differ.
 
-const BEET := Color("a81e58")
+const BEET := Color("b01f5c")
+const HAIR := Color("4a2c1c")
+const STUBBLE := Color("c98a62")
+const STEEL_TOOL := Color("b9c3cf")
+const ORANGE_TOOL := Color("ff902e")
+const WHISKERS := Color("c9ccd2")
 
 var kind: StringName
 var bare_arms := false
@@ -11,74 +16,217 @@ func _init(who: StringName) -> void:
 	super()
 	kind = who
 	number = false
+	open = false
+	bare_wrists = false
 	match kind:
 		&"napastnik":
 			_wear(Color("6b2f8f"), Color("43205f"), Color("d9d2e8"))
+			shoe = CREAM
+			shoe_line = Color("6b2f8f")
 		&"ochroniarz":
-			_wear(Color("2a2f3d"), Color("14171f"), Color("2a2f3d"))
+			_wear(Color("2f3547"), Color("171b27"), Color("2f3547"))
+			girth = 1.1
+			shoe = Color("171b27")
+			shoe_line = Color("3a4152")
 		&"biegacz":
 			_wear(Color("1f9e8a"), Color("14685f"), Color("ffd23f"))
+			girth = 0.9
+			shoe = Color("ffd23f")
+			shoe_line = Color("14685f")
 		&"janusz":
-			_wear(Color("8d95a3"), Color("565d6b"), Color("565d6b"))
+			_wear(Color("8d95a3"), Color("4c5361"), Color("4c5361"))
+			trousers = Color("3d4659")
 			bare_arms = true
+			girth = 1.16
+			shoe = Color("3a2c22")
+			shoe_line = Color("6b5240")
+		&"szewc":
+			# The cobbler doesn't belong to them. He only has the same tailor.
+			_wear(Color("7f96a8"), Color("4d6273"), Color("7f96a8"))
+			trousers = Color("5a4a3c")
+			shoe = Color("6b3f22")
+			shoe_line = CREAM
+	_begin(kind)
 
 
 func _wear(main: Color, dark: Color, line: Color) -> void:
 	cloth = main
+	trousers = main
 	trim = dark
 	stripe = line
 
 
 func jacket(parent: Node3D) -> MeshInstance3D:
+	var body := _wide(TORSO)
+	var badge := 300.0
 	if kind == &"ochroniarz":
 		# A high-visibility vest over the bomber jacket.
-		_ball(Color("d7f03a"), Vector3(0, 214, 0), Vector3(452, 430, 366))
-		_box(Color("e8ecf2"), Vector3(0, 236, -172), Vector3(330, 34, 26))
-		_box(Color("e8ecf2"), Vector3(0, 236, 172), Vector3(330, 34, 26))
+		_skin(Color("d7f03a"), [[36, 217, 169], [120, 226, 174], [215, 240, 180], [300, 244, 168], [352, 222, 148]].map(func(row): return [row[0], row[1] * girth, row[2] * girth]),
+				Vector2(0.08, 0.3), Vector2(TAU - 0.08, TAU - 0.3), 8)
+		for y in [84, 196]:
+			_stroke(Color("e8ecf2"), body, range(17).map(func(i): return Vector2(TAU * i / 16.0, y)), 17, 7, 0.3)
 	elif kind == &"janusz":
-		_ball(cloth, Vector3(0, 330, 0), Vector3(585, 330, 372))
-		for i in 9:
-			var angle := PI * i / 8.0
-			_ball(GOLD, Vector3(118 * cos(angle), 440 - 128 * sin(angle), -128 - 44 * sin(angle)), Vector3.ONE * 34)
+		# A quilted waistcoat, a proud belly and a gold chain.
+		_ball(cloth, Vector3(0, 330, 0), Vector3(600, 330, 384))
+		_ball(cloth, Vector3(0, 120, -58), Vector3(470, 330, 330))
+		for y in [60, 130, 200, 270]:
+			_stroke(trim, body, range(13).map(func(i): return Vector2(PI * 0.42 + PI * 1.16 * i / 12.0, y)), 6, 1, 0.5)
+		for i in 11:
+			var angle := PI * i / 10.0
+			_ball(GOLD, Vector3(132 * cos(angle), 440 - 150 * sin(angle), -150 - 58 * sin(angle)), Vector3.ONE * 36)
+		badge = 226.0
+	elif kind == &"szewc":
+		# A leather apron with a pocket full of tools.
+		_skin(Color("8a5a34"), [[36, 217, 169], [120, 226, 174], [215, 240, 180], [300, 244, 168], [352, 222, 148]].map(func(row): return [row[0], row[1], row[2]]),
+				Vector2(-1.1, -0.7), Vector2(1.1, 0.7), 9)
+		var pocket := _spot(body, 0.3, 130.0, 20)
+		_box(Color("6b4326"), pocket, Vector3(96, 70, 26), 0.05)
+		for i in 3:
+			_box([STEEL_TOOL, ORANGE_TOOL, CREAM][i], pocket + Vector3(-28 + 28 * i, 46, 0), Vector3(12, 60, 12), 0.1 * (i - 1))
+		return super(parent)
 	# Cartel badge: a beetroot with two leaves.
-	_ball(BEET, Vector3(-88, 330, -152), Vector3(86, 78, 44))
+	var at := _spot(body, -0.42, badge, 16 if kind != &"janusz" else 46)
+	_ball(BEET, at, Vector3(82, 76, 40))
 	for side in [-1, 1]:
-		_ball(Color("4fbf57"), Vector3(-88 + side * 17, 382, -146), Vector3(24, 54, 24), -side * 0.5)
+		_ball(Color("4fbf57"), at + Vector3(side * 16, 50, 2), Vector3(24, 54, 22), -side * 0.5)
 	return super(parent)
 
 
 func head(parent: Node3D) -> MeshInstance3D:
-	_ball(SKIN, Vector3(0, -8, -6), Vector3(292, 338, 296))
+	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0}[kind]
+	var tone: Color = SKIN if kind != &"janusz" else Color("ee9668")
+	var face := FACE.map(func(row): return [row[0], row[1] * (jaw if row[0] < 30 else 1.0), row[2] * (lerpf(1.0, jaw, 0.6) if row[0] < 30 else 1.0), 0, row[4]])
+	_skin(tone, face)
 	for side in [-1, 1]:
-		_ball(SKIN, Vector3(side * 143, -22, 0), Vector3(48, 82, 56))
-		_ball(CREAM, Vector3(side * 58, 10, -132), Vector3(70, 58, 40))
-		_ball(BLUE, Vector3(side * 52, 7, -150), Vector3(30, 34, 20))
-		_box(Color("3a2620"), Vector3(side * 58, 54, -146), Vector3(88, 24, 28), -side * 0.3)
-	_ball(Color("e08a5f"), Vector3(0, -30, -156), Vector3(66, 74, 74))
+		_ball(tone, Vector3(side * 152, -24, 0), Vector3(46, 86, 58))
 	match kind:
 		&"napastnik":
-			_ball(BEET, Vector3(0, 84, 4), Vector3(318, 226, 322))
-			_box(BEET.darkened(0.3), Vector3(0, 66, -8), Vector3(292, 46, 304))
-			_ball(CREAM, Vector3(0, 204, 4), Vector3(82, 78, 82))
-			_box(Color("5b2b22"), Vector3(0, -98, -138), Vector3(94, 16, 24), 0.12)
+			_skin(STUBBLE, face.slice(5, 9), Vector2(-1.5, -1.3), Vector2(1.5, 1.3), 1.5)
+			_eyes(-0.34, 0.5)
+			_nose(tone, 58, 0.22)
+			_tube(Color("5b1a1a"), [Vector3(-46, -112, -146), Vector3(0, -106, -160), Vector3(50, -96, -146)], [4, 9, 4], Vector3(0, -100, 0), 0.6)
+			_box(WHITE, Vector3(16, -103, -162), Vector3(18, 12, 10), 0.15)
+			# A sticking plaster from the last argument with a grandmother.
+			_stroke(CREAM.darkened(0.08), face, [Vector2(0.62, -34), Vector2(0.92, -62)], 17, 0, 0.4)
+			_beanie()
 		&"ochroniarz":
-			_ball(trim, Vector3(0, 96, 4), Vector3(312, 180, 318))
-			_box(trim, Vector3(0, 74, -168), Vector3(212, 22, 150))
-			_box(GOLD, Vector3(0, 112, -146), Vector3(72, 42, 26))
-			_ball(Color("3a2620"), Vector3(0, -82, -148), Vector3(176, 46, 42))
-			_ball(trim, Vector3(148, -14, 12), Vector3(36, 58, 44))
+			_eyes(-0.2, 0.35)
+			_nose(tone, 74, 0.0)
+			_moustache(HAIR, 92, -112, 30)
+			_ball(tone, Vector3(0, -166, -96), Vector3(186, 70, 116))
+			_peaked_cap()
+			_tube(WHITE, [Vector3(166, -10, 16), Vector3(176, -60, 26), Vector3(150, -110, 40), Vector3(150, -170, 50)], 6)
+			_ball(Color("171b27"), Vector3(166, -10, 4), Vector3(40, 54, 42))
 		&"biegacz":
-			_ball(stripe, Vector3(0, 90, 4), Vector3(314, 188, 318))
-			_box(stripe, Vector3(0, 66, 168), Vector3(200, 20, 150))
-			_box(BLUE, Vector3(0, 12, -154), Vector3(238, 58, 26))
-			_box(Color("5b2b22"), Vector3(26, -96, -138), Vector3(74, 14, 24), -0.24)
+			_nose(tone, 50, 0.0)
+			_shades()
+			_tube(Color("5b1a1a"), [Vector3(-34, -112, -138), Vector3(8, -112, -148), Vector3(48, -92, -134)], [4, 8, 3], Vector3(0, -100, 0), 0.6)
+			_cap_backwards()
+		&"szewc":
+			_eyes(0.16, 0.45)
+			_nose(tone, 66, 0.0)
+			_moustache(WHISKERS, 84, -106, 34)
+			_flat_cap()
 		&"janusz":
-			_ball(Color("5a3a22"), Vector3(0, 26, 82), Vector3(306, 262, 228))
-			_ball(Color("5a3a22"), Vector3(0, -118, 122), Vector3(236, 240, 116))
-			_ball(Color("5a3a22"), Vector3(0, -78, -150), Vector3(214, 62, 54))
+			_skin(STUBBLE.darkened(0.1), face.slice(6, 9), Vector2(-1.5, -1.3), Vector2(1.5, 1.3), 1.5)
+			_eyes(-0.42, 0.35)
+			_nose(Color("e07a55"), 80, 0.0)
+			_moustache(HAIR, 104, -100, 36)
 			for side in [-1, 1]:
-				_ball(Color("5a3a22"), Vector3(side * 92, -108, -132), Vector3(46, 92, 40))
+				_tube(HAIR, [Vector3(side * 96, -104, -136), Vector3(side * 112, -140, -126), Vector3(side * 104, -178, -112)], [26, 24, 8], Vector3.ZERO, 0.7)
+			_box(GOLD, Vector3(18, -128, -166), Vector3(20, 16, 10))
+			_mullet()
 	return _joint(parent, "Head", Vector3(0, 618, -18))
+
+
+## Small eyes under heavy brows. `anger` tilts the brows, `lid` closes the eyes.
+func _eyes(anger: float, lid: float) -> void:
+	for side in [-1, 1]:
+		_ball(WHITE, Vector3(side * 58, 2, -134), Vector3(66, 54, 38))
+		_ball(BLUE, Vector3(side * 52, -2, -152), Vector3(26, 28, 14))
+		_ball(BLUSH, Vector3(side * 58, 26 - 14 * lid, -136), Vector3(76, 34, 42), side * anger * 0.5)
+		_tube(HAIR, [Vector3(side * 20, 44 + anger * 34, -158), Vector3(side * 62, 52, -156), Vector3(side * 108, 48 - anger * 30, -132)], [10, 14, 6], Vector3.ZERO, 0.7)
+
+
+func _nose(tone: Color, size: float, bent: float) -> void:
+	_tube(tone, [Vector3(0, 20, -150), Vector3(bent * 60, -14, -168), Vector3(0, -44, -176)], [size * 0.24, size * 0.32, size * 0.42], Vector3.ZERO)
+	_ball(tone.lerp(BLUSH, 0.5), Vector3(0, -48, -178), Vector3(size, size * 0.78, size * 0.86))
+
+
+func _moustache(tint: Color, wide: float, y: float, thick: float) -> void:
+	for side in [-1, 1]:
+		_tube(tint, [Vector3(0, y + 16, -168), Vector3(side * wide * 0.5, y + 8, -166), Vector3(side * wide, y - 12, -138)], [thick * 0.7, thick, 6], Vector3(0, y, 0), 0.7)
+
+
+func _beanie() -> void:
+	_skin(BEET, [[66, 160, 162], [130, 160, 164], [186, 122, 126], [214, 52, 54], [220, 2, 2]])
+	var cuff := [[46, 160, 162], [52, 172, 174], [96, 172, 174], [104, 160, 162]]
+	_skin(BEET.darkened(0.3), cuff)
+	for i in 20:
+		_stroke(BEET.darkened(0.5), cuff, [Vector2(TAU * i / 20.0, 56), Vector2(TAU * i / 20.0, 92)], 4, 0, 0.6)
+	_ball(CREAM, Vector3(0, 236, 0), Vector3(88, 84, 88))
+
+
+## A visor is a strip that leaves the cap at this angle, with a rim and an underside.
+func _visor(tint: Color, turned: float) -> void:
+	var strip := [[74, 156, 158, 0, 0], [66, 166, 202, 0, 0], [50, 158, 246, 0, 0]]
+	var lay := Transform3D(Basis(Vector3.UP, turned), Vector3.ZERO)
+	_skin(tint, strip, Vector2(-1.05, -0.86), Vector2(1.05, 0.86), 0, lay)
+	_skin(tint.darkened(0.4), strip, Vector2(-1.05, -0.86), Vector2(1.05, 0.86), -4, lay, true)
+	_tube(tint, range(9).map(func(i): return lay * _spot(strip, lerpf(-0.86, 0.86, i / 8.0), 51)), 7, Vector3(0, 400, 0), 0.8, 6, 2)
+
+
+func _peaked_cap() -> void:
+	_skin(trim, [[58, 156, 158], [62, 163, 166], [104, 163, 166], [110, 156, 158]])
+	_skin(cloth, [[100, 158, 160], [140, 186, 190], [166, 184, 188], [186, 130, 134], [192, 2, 2]])
+	_visor(trim, 0.0)
+	_stroke(GOLD, [[80, 164, 167], [90, 164, 167]], range(9).map(func(i): return Vector2(lerpf(-1.1, 1.1, i / 8.0), 84)), 6, 0, 0.7)
+	_ball(GOLD, Vector3(0, 134, -188), Vector3(62, 56, 26))
+	_ball(BEET, Vector3(0, 132, -200), Vector3(28, 28, 14))
+
+
+## A tweed cap, pulled down to the ears. Grey hair shows at the back.
+func _flat_cap() -> void:
+	var tweed := Color("6d6250")
+	_skin(WHISKERS, [[-40, 158, 160], [20, 162, 166], [60, 160, 164]], Vector2(1.7, 1.5), Vector2(TAU - 1.7, TAU - 1.5), 6)
+	_skin(tweed, [[56, 160, 164], [66, 172, 182], [116, 184, 198], [166, 170, 184], [200, 112, 124], [212, 2, 2]])
+	_visor(tweed.darkened(0.12), 0.0)
+	_ball(tweed.darkened(0.2), Vector3(0, 211, 0), Vector3(34, 16, 34))
+
+
+func _cap_backwards() -> void:
+	_skin(stripe, [[56, 156, 158], [66, 162, 165], [130, 158, 162], [180, 116, 120], [204, 40, 42], [208, 2, 2]])
+	_visor(stripe.darkened(0.12), PI)
+	for i in 6:
+		_stroke(stripe.darkened(0.3), [[60, 162, 165], [130, 158, 162], [180, 116, 120], [206, 30, 32]], [Vector2(TAU * i / 6.0, 70), Vector2(TAU * i / 6.0, 140), Vector2(TAU * i / 6.0, 196)], 3, 1, 0.6)
+	_ball(stripe.darkened(0.2), Vector3(0, 208, 0), Vector3(26, 14, 26))
+
+
+## Wraparound sports glasses with a sunset in the glass.
+func _shades() -> void:
+	var lens := PackedVector2Array([Vector2(-150, 26), Vector2(-60, 34), Vector2(0, 26), Vector2(60, 34), Vector2(150, 26), Vector2(140, -14),
+			Vector2(84, -34), Vector2(30, -24), Vector2(0, -2), Vector2(-30, -24), Vector2(-84, -34), Vector2(-140, -14)])
+	_plate(BLUE, lens, _bend, 18)
+	var glass := PackedVector2Array()
+	for point in lens:
+		glass.append(point * Vector2(0.9, 0.7) + Vector2(0, 2))
+	_plate(Color("ff8a2c"), glass, func(point): return _bend(point) - 5, 8)
+	_plate(Color("ffd98a"), PackedVector2Array([Vector2(44, 22), Vector2(66, 22), Vector2(46, -16), Vector2(28, -14)]), func(point): return _bend(point) - 8, 4)
+	for side in [-1, 1]:
+		_tube(BLUE, [Vector3(side * 142, 10, -122), Vector3(side * 162, 8, -60), Vector3(side * 158, 0, 10)], 9, Vector3.ZERO)
+
+
+## Bald on top, all business. Long at the back.
+func _mullet() -> void:
+	var scalp := FACE.map(func(row): return [row[0], row[1] + 12, row[2] + 14, 0, row[4] + 6])
+	_skin(HAIR, scalp.slice(2, 8), Vector2(2.0, 1.45), Vector2(TAU - 2.0, TAU - 1.45))
+	for i in 7:
+		var angle := lerpf(1.9, TAU - 1.9, i / 6.0)
+		_stroke(HAIR if i % 2 else HAIR.lightened(0.12), scalp, [Vector2(angle, 84), Vector2(angle, 10), Vector2(angle, -90), Vector2(lerpf(angle, PI, 0.2), -150)], [12, 30, 34, 14], 4, 0.6)
+	for i in 5:
+		var x := lerpf(-104, 104, i / 4.0)
+		_tube(HAIR if i % 2 else HAIR.lightened(0.12), [Vector3(x, -90, 128), Vector3(x * 1.05, -170, 150), Vector3(x * 1.1, -236, 176)], [30, 32, 6], Vector3(0, -150, -100), 0.6)
+	_ball(Color("fbc09a"), Vector3(-46, 156, -56), Vector3(64, 26, 44), 0.5)
 
 
 func arm(parent: Node3D, side: int) -> MeshInstance3D:
@@ -87,10 +235,13 @@ func arm(parent: Node3D, side: int) -> MeshInstance3D:
 	var shirt := cloth
 	var cuffs := trim
 	var line := stripe
-	_wear(SKIN, GOLD, SKIN)
-	_ball(SKIN, Vector3(side * 18, -96, 0), Vector3(212, 224, 206))
+	cloth = Color("ee9668")
+	trim = GOLD
+	stripe = cloth
 	var limb := super(parent, side)
-	_wear(shirt, cuffs, line)
+	cloth = shirt
+	trim = cuffs
+	stripe = line
 	return limb
 
 

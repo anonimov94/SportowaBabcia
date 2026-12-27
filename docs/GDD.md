@@ -27,7 +27,11 @@ Zachowujemy historię Gieni z Koła Gospodyń Specjalnych, Żelazogród i zagro�
 
 ## Walka i przeciwnicy
 
-Torebka pozwala szybko połączyć ciosy w zwarciu. Laska sięga dalej, lecz po ciężkim zamachu Gienia dłużej wraca do gardy. Unik i ciężki atak zużywają wytrzymałość. Krótka przerwa ją odnawia. Dobrze wyczute parowanie otwiera okno na kontrę. Animacja sygnalizuje moment trafienia. Pomyłka gracza powinna być zrozumiała także bez wskaźników.
+Torebka pozwala szybko połączyć ciosy w zwarciu. Laska sięga dalej, lecz po ciężkim zamachu Gienia dłużej wraca do gardy. Unik i ciężki atak zużywają wytrzymałość. Krótka przerwa ją odnawia. Garda podniesiona po błysku pięści paruje cios i otwiera okno na kontrę. Od błysku do trafienia mija 0,4 s, żeby wystarczył zwykły ludzki refleks. Zbyt wczesna garda tylko blokuje, a gra mówi o tym wprost.
+
+Po kontrze Gienia może też chwycić odsłoniętego wroga, unieść go na 0,6 s i rzucić. Sam chwyt nie zadaje obrażeń. Upadek na ziemię zabiera 16 punktów, uderzenie o ścianę 24, a wpadnięcie w kartony 32. Lecący wróg przewraca kompanów. Każdy cios, który dosięgnie Gieni w trakcie chwytu, uwalnia trzymanego bez obrażeń, więc przy kilku wrogach bezpieczniejszy bywa zwykły cios. Janusz jest za ciężki.
+
+ Gardę można podnieść także we własnym zamachu. Animacja sygnalizuje moment trafienia. Pomyłka gracza powinna być zrozumiała także bez wskaźników.
 
 | Przeciwnik | Zachowanie | Odpowiedź Gieni |
 |---|---|---|
@@ -37,9 +41,21 @@ Torebka pozwala szybko połączyć ciosy w zwarciu. Laska sięga dalej, lecz po 
 
 Przeciwnicy poruszają się równocześnie. Kamera powinna utrzymywać w kadrze bieżący cel i pokazywać nadchodzące zagrożenie. Powalenia mają bawić, bez drastycznych obrażeń.
 
+## Drugi wieczór: cena, zeszyt i patrol
+
+Po pierwszej sprawie zaczyna się drugi dzień. Szewc Mietek odbiera partię ziemniaków umówioną na 30 zł. Za rabat 10 zł podkleja trampki filcem. Przy pełnej cenie Gienia może kupić u ślusarza okucie laski za 10 zł. Oba ulepszenia się wykluczają, bo trampki leżą u szewca, a w kapciach Gienia do ślusarza nie pójdzie. **Zeszyt pod ladą** pokazuje kasę, umowę, ofertę, skutek na noc i zdobyte dowody. Jest też w menu pauzy.
+
+| Ruch | Zasięg kroków bez filcu | Z filcem |
+|---|---:|---:|
+| Cichy chód | 5,6 m | 1,3 m |
+| Bieg | 7,5 m | 3,2 m |
+| Sprint | 11 m | 11 m |
+
+Ściana tłumi hałas do 40%. Strażnik widzi na 8 m w smudze latarki, a wątpliwość narasta ok. pół sekundy, zanim podniesie alarm. Alarm oznacza zwykłą walkę, więc sprawę da się skończyć każdą drogą i z pustą kasą.
+
 ## Obraz i dźwięk
 
-Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska.
+Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska. Końce chusty powiewają w biegu, a cios wychodzi z wykroku. W menu Gienia stoi w pozie z logo.
 
 Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcinają bohaterkę od granatowo-czarnego tła. Osiedle z wielkiej płyty, retro szyld, trzepak i mokry asfalt pod neonami budują klimat polskiego miasta przemysłowego. Muzyka to cichy, spokojny jazz w tle: rano bossa nova, po zmroku wolny motyw detektywistyczny, a przy bossie ten sam skład w szybszym tempie. Nie może przykrywać odgłosów walki. Muzyka ma być oryginalna. Dla każdego zasobu odnotowujemy autora, pochodzenie i prawo do użycia.
 
@@ -57,7 +73,7 @@ Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcin
 
 ## Rozwój po odbiorze prototypu
 
-[Plan kampanii po S12](KAMPANIA.md) rozwija poniższe kierunki w trzy kolejne sprawy. Ich wspólnym elementem jest zeszyt pod ladą, w którym gracz śledzi zobowiązania wobec sąsiadów i dowody przeciw Kartelowi.
+[Plan kampanii po S12](KAMPANIA.md) rozwija poniższe kierunki w siedem kolejnych spraw. Ich wspólnym elementem jest zeszyt pod ladą, w którym gracz śledzi zobowiązania wobec sąsiadów i dowody przeciw Kartelowi.
 
 1. **Rozszerzyć walkę.** Dodać chwyty, rzuty, kopnięcia, parkour, użycie otoczenia i umiejętności specjalne z rozdziału 6 opisu. Sprawdzić je na znanym parkingu przed tworzeniem kolejnych aren.
 2. **Pogłębić podwójne życie.** Wprowadzać dostawy, ceny, posiłki, rozwój sklepu i wyposażenia. Pierwszą próbą będzie zakup ulepszenia za dzienny utarg i sprawdzenie jego działania nocą.

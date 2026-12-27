@@ -6,8 +6,10 @@ signal struck(target: Node3D, hit: Dictionary, result: StringName)
 signal hurt(amount: float, result: StringName)
 signal weapon_changed
 signal defeated
+## She has let go of an enemy she lifted.
+signal heaved(foe: Node3D)
 
-enum State { FREE, ATTACK, BLOCK, DODGE, STAGGER, DOWN }
+enum State { FREE, ATTACK, BLOCK, DODGE, STAGGER, DOWN, GRAB }
 enum Phase { WINDUP, ACTIVE, RECOVER }
 
 const Weapons := preload("res://combat/weapons.gd")
@@ -21,7 +23,18 @@ const DODGE_SPEED := 7.4
 const REGEN := 32.0
 const REGEN_DELAY := 0.65
 const COUNTER_WINDOW := 1.3
+## Time between two raised guards before the second one can parry. Stops blind tapping.
+const GUARD_REST := 0.5
+## How much too soon a guard may come up to be called early instead of a plain block.
+const ALMOST := 0.35
 const ASSIST_RANGE := 2.7
+const CATCH_RANGE := 2.1
+## Seconds with an enemy overhead. Anyone who hits her in this time breaks the hold.
+const LIFT := 0.6
+const HEAVE := 0.3
+## A throw bends towards a target this close to its line.
+const THROW_RANGE := 5.5
+const THROW_ANGLE := 0.6
 
 var state := State.FREE
 var phase := Phase.WINDUP
@@ -31,22 +44,29 @@ var weapon := Weapons.BAG
 var health := MAX
 var stamina := MAX
 var counter := 0.0
-var parry_window := 0.2
+var parry_window := 0.28
 var enabled := true
 ## Horizontal velocity that replaces walking while attacking, dodging or reeling.
 var drive := Vector3.ZERO
 var focus: Node3D
+var held: Node3D
 
 var _spec := {}
 var _hit: Array[Node] = []
 var _action := &""
 var _action_age := 0.0
 var _rested := 0.0
-var _guard_gap := 1.0
+## Time since the guard before this one came up.
+var _raised := INF
+var _since_raise := INF
+## The guard button went down during the current swing.
+var _wants_guard := false
 var _mercy := 0.0
 var _segment := PackedVector3Array()
 var _query := PhysicsShapeQueryParameters3D.new()
 var _stagger_time := 0.0
+## Whose blow she has just turned away.
+var _open: Node3D
 
 @onready var body: CharacterBody3D = get_parent()
 @onready var gienia := $"../Gienia"
@@ -63,10 +83,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled or not body.control:
 		return
-	for action in [&"attack_light", &"attack_heavy", &"dodge", &"switch_weapon"]:
+	for action in [&"attack_light", &"attack_heavy", &"dodge", &"switch_weapon", &"interact"]:
 		if event.is_action_pressed(action):
 			_action = action
 			_action_age = 0.0
+	if event.is_action_pressed("block"):
+		_wants_guard = true
 	if event.is_action_pressed("lock_on"):
 		focus = null if is_instance_valid(focus) else nearest(14.0, 0.0)
 
@@ -76,6 +98,7 @@ func busy() -> bool:
 
 
 func reset(full := true) -> void:
+	_drop()
 	state = State.FREE
 	drive = Vector3.ZERO
 	focus = null
@@ -96,8 +119,7 @@ func step(delta: float, direction: Vector3) -> void:
 	_action_age += delta
 	if _action_age > BUFFER:
 		_action = &""
-	if state != State.BLOCK:
-		_guard_gap += delta
+	_since_raise += delta
 	if _rested > REGEN_DELAY:
 		stamina = minf(MAX, stamina + REGEN * delta * (0.3 if state == State.BLOCK else 1.0))
 	if focus and (not is_instance_valid(focus) or not focus.is_in_group("foes")):
@@ -124,6 +146,8 @@ func step(delta: float, direction: Vector3) -> void:
 		State.DOWN:
 			drive = drive.move_toward(Vector3.ZERO, delta * 9.0)
 			gienia.fall(clock / 0.5)
+		State.GRAB:
+			_lift(delta, direction)
 	gienia.guard(state == State.BLOCK)
 
 
@@ -132,8 +156,10 @@ func _guarding() -> bool:
 
 
 func _enter(next: State) -> void:
-	if state == State.BLOCK and next != State.BLOCK:
-		_guard_gap = 0.0
+	_drop()
+	if next == State.BLOCK:
+		_raised = _since_raise
+		_since_raise = 0.0
 	state = next
 	clock = 0.0
 	if next == State.FREE:
@@ -161,10 +187,80 @@ func _choose(direction: Vector3) -> bool:
 			gienia.hold(weapon)
 			Sound.play(&"swap", null, -6)
 			weapon_changed.emit()
+		&"interact":
+			_action = &""
+			var foe := catch()
+			if foe:
+				_grab(foe)
+				return true
 	if state == State.FREE and _guarding():
 		_enter(State.BLOCK)
 		return true
 	return false
+
+
+## The enemy she could lift right now: his blow was just turned away and he still reels.
+func catch() -> Node3D:
+	if counter <= 0.0 or (state != State.FREE and state != State.BLOCK) or not is_instance_valid(_open):
+		return null
+	if not _open.catchable() or _open.global_position.distance_to(body.global_position) > CATCH_RANGE:
+		return null
+	return _open
+
+
+func _grab(foe: Node3D) -> void:
+	_enter(State.GRAB)
+	drive = Vector3.ZERO
+	counter = 0.0
+	held = foe
+	foe.caught(self)
+	Sound.play(&"dodge", null, -4)
+
+
+## Whatever ends the hold before the throw, the enemy gets back on his feet unhurt.
+func _drop() -> void:
+	if is_instance_valid(held):
+		held.let_go()
+	held = null
+
+
+func _lift(delta: float, direction: Vector3) -> void:
+	if clock < LIFT:
+		if not is_instance_valid(held):
+			_enter(State.FREE)
+			return
+		if not direction.is_zero_approx():
+			gienia.rotation.y = rotate_toward(gienia.rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
+		gienia.lift(smoothstep(0.0, 0.3, clock), 0.0)
+		return
+	if is_instance_valid(held):
+		var foe := held
+		held = null
+		var way := _throw_line()
+		gienia.rotation.y = atan2(-way.x, -way.z)
+		foe.hurled(way)
+		Sound.play(&"whoosh_cane")
+		heaved.emit(foe)
+	var t := (clock - LIFT) / HEAVE
+	gienia.lift(1.0 - smoothstep(0.55, 1.0, t), smoothstep(0.0, 0.4, t))
+	if t >= 1.0:
+		_enter(State.FREE)
+
+
+## Straight ahead, or towards another enemy or a pile of cartons close to that line.
+func _throw_line() -> Vector3:
+	var ahead: Vector3 = -gienia.global_basis.z
+	var best := ahead
+	var closest := THROW_ANGLE
+	for target: Node3D in get_tree().get_nodes_in_group(&"foes") + get_tree().get_nodes_in_group(&"cartons"):
+		var offset := target.global_position - body.global_position
+		offset.y = 0
+		if target.get("burst") or offset.length() > THROW_RANGE or offset.length() < 0.6:
+			continue
+		if ahead.angle_to(offset) < closest:
+			closest = ahead.angle_to(offset)
+			best = offset.normalized()
+	return best
 
 
 func _spend(cost: float) -> bool:
@@ -193,6 +289,7 @@ func _dodge(direction: Vector3) -> bool:
 
 func _begin(spec: Dictionary, step_index: int) -> void:
 	_action = &""
+	_wants_guard = false
 	var speed := Vector2(body.velocity.x, body.velocity.z).length()
 	_enter(State.ATTACK)
 	combo = step_index
@@ -213,6 +310,11 @@ func _begin(spec: Dictionary, step_index: int) -> void:
 
 
 func _attack(delta: float, direction: Vector3) -> void:
+	if _wants_guard and phase != Phase.ACTIVE and _guarding():
+		drive = Vector3.ZERO
+		gienia.relax()
+		_enter(State.BLOCK)
+		return
 	var length: float = [_spec.windup, _spec.active, _spec.recover][phase]
 	if phase != Phase.RECOVER and not drive.is_zero_approx():
 		var heading := atan2(-drive.x, -drive.z)
@@ -292,7 +394,21 @@ func nearest(reach: float, turn_cost: float) -> Node3D:
 	return best
 
 
-## Returns what the blow did: hit, blocked, broken, parried, dodged or none.
+## Whoever is going to hit her first.
+func attacker(reach := 4.0) -> Node3D:
+	var first: Node3D
+	var soonest := INF
+	for foe: Node3D in get_tree().get_nodes_in_group("foes"):
+		if foe.get("threat") and foe.global_position.distance_to(body.global_position) < reach:
+			var eta: float = foe.time_to_impact()
+			if eta < soonest:
+				soonest = eta
+				first = foe
+	return first
+
+
+## Returns what the blow did: hit, blocked, broken, parried, dodged or none. The
+## `hurt` signal also tells an early guard from a plain block.
 func take_hit(hit: Dictionary) -> StringName:
 	if state == State.DOWN or not enabled:
 		return &"none"
@@ -305,8 +421,12 @@ func take_hit(hit: Dictionary) -> StringName:
 	away = away.normalized()
 	var facing: Vector3 = -gienia.global_basis.z
 	if state == State.BLOCK and facing.dot(-away) > 0.1 and not hit.get("unblockable", false):
-		if clock < parry_window and _guard_gap > 0.25:
+		var rested := _raised > GUARD_REST
+		if clock < parry_window and rested:
 			counter = COUNTER_WINDOW
+			_open = hit.get("by")
+			# The next blow, from somebody else, may come right away.
+			_since_raise = INF
 			stamina = minf(MAX, stamina + 15.0)
 			hurt.emit(0.0, &"parried")
 			return &"parried"
@@ -314,7 +434,7 @@ func take_hit(hit: Dictionary) -> StringName:
 		_rested = 0.0
 		if stamina > 0.0:
 			body.velocity += away * hit.push * 0.6
-			hurt.emit(0.0, &"blocked")
+			hurt.emit(0.0, &"early" if clock < parry_window + ALMOST and rested else &"blocked")
 			return &"blocked"
 		_wound(hit.damage * 0.5, away, 0.95, hit.push)
 		hurt.emit(hit.damage * 0.5, &"broken")

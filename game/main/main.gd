@@ -10,6 +10,8 @@ const Player := preload("res://player/player.tscn")
 const Squad := preload("res://enemies/squad.gd")
 const Actor := preload("res://world/actor.gd")
 const Gienia := preload("res://player/visual/gienia.gd")
+const Patrol := preload("res://enemies/patrol.gd")
+const Steps := preload("res://player/visual/steps.gd")
 const PLACES := {
 	"shop": preload("res://world/shop.gd"),
 	"basement": preload("res://world/basement.gd"),
@@ -20,10 +22,15 @@ const STARTS := {
 	&"morning": ["shop", "start"], &"gang": ["shop", "start"], &"basement": ["basement", "start"],
 	&"night": ["parking", "start"], &"boss": ["parking", "boss"], &"return": ["parking", "boss"],
 	&"epilogue": ["shop", "start"], &"done": ["shop", "start"],
+	&"order": ["shop", "start"], &"evening": ["shop", "start"], &"dusk": ["basement", "start"],
+	&"patrol": ["parking", "start"], &"closed": ["shop", "start"],
 }
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const BOSS_TALK := 7.0
+const LESSON := 3
+## Gienia on the title screen stands like in the logo: a low lunge, the cane pointed at you.
+const LOGO_POSE := {"from": Vector2(0.45, -0.32), "to": Vector2(0.45, -0.32), "twist": 0.35, "bend": 0.16}
 
 ## menu, play, talk, fallen or over.
 var mode := &"menu"
@@ -33,6 +40,7 @@ var place_name := ""
 var player: CharacterBody3D
 var squad: Node
 var boss: Node3D
+var patrol: Node3D
 var nearby: Node3D
 ## True while the screen is dark between places.
 var moving := false
@@ -44,6 +52,9 @@ var _title_camera: Camera3D
 var _figure: Node3D
 var _talk_camera := Camera3D.new()
 var _clock := 0.0
+var _wants_mouse := false
+var _had_mouse := false
+var _lost_mouse := false
 
 @onready var world := $World
 @onready var hud := $Overlay/HUD
@@ -71,6 +82,8 @@ func _input(event: InputEvent) -> void:
 		hud.gamepad = true
 	elif event is InputEventKey or event is InputEventMouseButton:
 		hud.gamepad = false
+	if hud.loose_mouse and event is InputEventMouseButton and event.pressed:
+		_grab_mouse(true)
 	if moving:
 		return
 	if event.is_action_pressed("pause") or (menu.visible and event.is_action_pressed("ui_cancel")):
@@ -90,13 +103,15 @@ func _input(event: InputEvent) -> void:
 			Sound.play(&"tick", null, -12)
 			hud.advance()
 			get_viewport().set_input_as_handled()
-	elif mode == &"play" and event.is_action_pressed("interact") and nearby:
+	elif mode == &"play" and event.is_action_pressed("interact") and nearby and not player.combat.catch():
 		Sound.play(&"select", null, -9)
 		nearby.used.emit()
 		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
+	if OS.has_feature("web"):
+		_watch_mouse()
 	if _slow > 0.0:
 		_slow -= delta / Engine.time_scale
 		if _slow <= 0.0:
@@ -149,6 +164,17 @@ func _on_menu(what: StringName) -> void:
 				state.health = 100.0
 				state.save()
 			_resume()
+		&"next":
+			state.next_day()
+			state.save()
+			_resume()
+		&"ferrule":
+			if state.trade_ferrule():
+				Sound.play(&"till")
+				_save(state.stage)
+				_show_till()
+				_write_notes()
+			menu.open(&"notebook")
 		&"resume":
 			_pause(false)
 		&"title":
@@ -164,14 +190,68 @@ func _pause(on: bool) -> void:
 	_normal_speed()
 	get_tree().paused = on
 	if on:
+		_write_notes()
 		menu.open(&"pause")
 	else:
 		menu.close()
 	_grab_mouse(not on)
 
 
+## What the notebook says today, and what can still be ordered from it.
+func _write_notes() -> void:
+	menu.notes.clear()
+	menu.offers.clear()
+	if not state.second_case():
+		return
+	menu.notes.append("Kasa: %d zł      Partie ziemniaków: %d" % [state.money, state.potatoes])
+	if state.order == &"":
+		menu.notes.append("Szewc Mietek: partia ziemniaków, umówione %d zł. Odbiór dzisiaj." % State.ORDER_PRICE)
+	elif state.soles:
+		menu.notes.append("Szewc Mietek: zapłacił %d zł. Za rabat podkleił trampki." % (State.ORDER_PRICE - State.DISCOUNT))
+		menu.notes.append("Na noc: filc pod trampkami. Patrol nie słyszy spokojnego kroku, sprint słyszy.")
+	else:
+		menu.notes.append("Szewc Mietek: zapłacił %d zł, bez rabatu." % State.ORDER_PRICE)
+		if state.ferrule:
+			menu.notes.append("Na noc: metalowe okucie laski od ślusarza Zenka. Podważy kratę przy śmietnikach.")
+		else:
+			menu.notes.append("Na noc: bez ulepszenia. Zostaje główna brama, patrol słyszy kroki.")
+	if state.clue:
+		menu.notes.append("Dowód: oryginał kwitu numer 73, moje pismo, dwa razy skasowany.")
+	else:
+		menu.notes.append("Trop: oryginał kwitu numer 73 wisi na budce na parkingu.")
+	if state.can_buy_ferrule():
+		menu.notes.append("Oferta: ślusarz Zenek okuje laskę metalem. Do zamknięcia sklepu przyjmie zwrot.")
+		menu.offers.append(["Kup okucie laski · %d zł" % State.FERRULE_PRICE, &"ferrule"])
+	elif state.ferrule and state.stage == &"evening":
+		menu.offers.append(["Oddaj okucie · %d zł" % State.FERRULE_PRICE, &"ferrule"])
+
+
+func _open_notebook() -> void:
+	_write_notes()
+	_normal_speed()
+	get_tree().paused = true
+	menu.open(&"notebook")
+	_grab_mouse(false)
+
+
 func _grab_mouse(captured: bool) -> void:
+	_wants_mouse = captured
+	_lost_mouse = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+
+
+## A browser takes the mouse back on Esc or when its window loses focus. The game gets no key
+## press then, so a lost mouse means pause. A browser can also refuse to hand the mouse over.
+func _watch_mouse() -> void:
+	var held := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if _had_mouse and not held and _wants_mouse:
+		_lost_mouse = true
+	_had_mouse = held
+	if _lost_mouse and not moving:
+		_lost_mouse = false
+		if not menu.visible and (mode == &"play" or mode == &"talk"):
+			_pause(true)
+	hud.loose_mouse = _wants_mouse and not held and not hud.gamepad
 
 
 func _apply_settings() -> void:
@@ -197,9 +277,17 @@ func _show_title() -> void:
 	world.add_child(place)
 	_figure = Gienia.new()
 	_figure.position = Vector3(2.9, 0, -14.4)
-	_figure.rotation.y = PI + 0.3
+	_figure.rotation.y = PI + 0.12
 	world.add_child(_figure)
-	_figure.hold(&"bag")
+	_figure.hold(&"cane")
+	_figure.strike(LOGO_POSE, 1, 1.0)
+	# A warm lamp by the camera, or the night hides her face.
+	var key := OmniLight3D.new()
+	key.position = Vector3(1.5, 2.3, -11.7)
+	key.light_color = Color("ffd2a0")
+	key.light_energy = 2.4
+	key.omni_range = 5.0
+	world.add_child(key)
 	_title_camera = Camera3D.new()
 	_title_camera.position = Vector3(0.7, 1.3, -10.9)
 	_title_camera.fov = 50.0
@@ -231,6 +319,7 @@ func _clear() -> void:
 	hud.squad = null
 	hud.hints = false
 	boss = null
+	patrol = null
 	nearby = null
 	player = null
 	squad = null
@@ -260,6 +349,8 @@ func _go(where: String, entry: String) -> void:
 func _build(where: String, entry: String) -> void:
 	_clear()
 	place = PLACES[where].new()
+	if "trial" in place:
+		place.trial = state.second_case()
 	place_name = where
 	world.add_child(place)
 	squad = Squad.new()
@@ -267,7 +358,12 @@ func _build(where: String, entry: String) -> void:
 	squad.cleared.connect(_on_cleared)
 	squad.alarmed.connect(func():
 		if state.stage == &"night":
-			_goal("Noc · Parking", "Rozpraw się z ludźmi Kartelu"))
+			_goal("Noc · Parking", "Rozpraw się z ludźmi Kartelu")
+			hud.toast("Gdy błyśnie pięść, podnieś gardę. Potem oddaj.")
+		elif state.stage == &"patrol":
+			state.alarm = true
+			_goal("Noc · Parking", "Alarm! Rozpraw się z patrolem")
+			_say_something(&"noticed", 1.0))
 	world.add_child(squad)
 	player = Player.instantiate()
 	world.add_child(player)
@@ -284,6 +380,8 @@ func _build(where: String, entry: String) -> void:
 	_apply_settings()
 	hud.player = player
 	hud.squad = squad
+	if state.second_case() and where != "shop":
+		world.add_child(Steps.new(player, state.soles))
 	for spot in place.spots:
 		place.spots[spot].used.connect(_on_used.bind(spot))
 	match where:
@@ -312,7 +410,7 @@ func _goal(where: String, what: String) -> void:
 
 func _show_till(on := true) -> void:
 	hud.money = state.money if on else -1
-	hud.parsley = state.parsley
+	hud.stock = "ziemniaki: %d" % state.potatoes if state.second_case() else "pietruszka: %d" % state.parsley
 
 
 func _save(stage: StringName) -> void:
@@ -374,8 +472,9 @@ func _frame_both(partner: Node3D) -> void:
 
 func _enter_shop() -> void:
 	var stage: StringName = state.stage
-	place.close(stage == &"basement")
+	place.close(stage == &"basement" or stage == &"dusk")
 	place.show_parsley(state.parsley)
+	place.show_potatoes(state.potatoes)
 	_show_till()
 	match stage:
 		&"morning":
@@ -402,6 +501,26 @@ func _enter_shop() -> void:
 			Sound.music(&"day")
 			_goal("Następny poranek · Warzywniak", "Sprawa załatwiona")
 			_finish()
+		&"order":
+			Sound.music(&"day")
+			_goal("Drugi dzień · Warzywniak", "Obsłuż szewca Mietka")
+			_customer = Actor.create(world, &"szewc", Vector3(-0.7, 0, 1.4), 0.0)
+			place.spots.counter.label = "Obsłuż szewca"
+			place.spots.counter.enabled = true
+			_later(0.6, func(): Sound.play(&"bell"))
+		&"evening":
+			Sound.music(&"day")
+			_goal("Drugi dzień · Warzywniak", "Zajrzyj do zeszytu, potem zamknij sklep")
+			for spot in ["notebook", "door", "cellar"]:
+				place.spots[spot].enabled = true
+		&"dusk":
+			Sound.music(&"night")
+			_goal("Drugi wieczór · Warzywniak", "Zejdź do piwnicy")
+			place.spots.cellar.enabled = true
+		&"closed":
+			Sound.music(&"day")
+			_goal("Następny poranek · Warzywniak", "Kwit w zeszycie")
+			_finish()
 
 
 func _on_used(spot: String) -> void:
@@ -410,32 +529,65 @@ func _on_used(spot: String) -> void:
 			place.spots.counter.enabled = false
 			if state.stage == &"epilogue":
 				_talk(Lines.MORNING_AFTER, _after_reward, _customer)
+			elif state.stage == &"order":
+				_talk(Lines.COBBLER, _after_potatoes, _customer)
 			else:
 				_talk(Lines.ORDER, _after_order, _customer)
 		"door":
 			place.spots.door.enabled = false
 			place.close(true)
 			Sound.play(&"shutter")
-			_save(&"basement")
-			_talk(Lines.CLOSING, func(_answer): _enter_shop())
+			var second: bool = state.stage == &"evening"
+			_save(&"dusk" if second else &"basement")
+			place.spots.notebook.enabled = false
+			_talk(Lines.CLOSING_SECOND if second else Lines.CLOSING, func(_answer): _enter_shop())
+		"notebook":
+			_open_notebook()
 		"cellar":
 			_go("basement", "start")
 		"stairs":
 			_go("shop", "cellar")
 		"wardrobe":
 			_change_clothes()
+		"spar":
+			_practise()
 		"exit":
 			if state.outfit != &"tracksuit":
 				_talk(Lines.NOT_DRESSED)
 				return
+			if state.stage == &"evening":
+				_talk(Lines.STILL_OPEN)
+				return
 			player.combat.health = 100.0
-			_save(&"night")
+			_save(&"patrol" if state.stage == &"dusk" else &"night")
 			_go("parking", "start")
 		"passage":
 			place.spots.passage.enabled = false
 			place.open_passage()
 			squad.prepare(place, player)
 			Sound.play(&"gate", player.global_position)
+		"trial":
+			place.spots.trial.enabled = not state.ferrule
+			if state.ferrule:
+				place.pry()
+				Sound.play(&"gate", player.global_position)
+				hud.toast("Okucie działa. Krata ustępuje.")
+			else:
+				Sound.play(&"block")
+				hud.toast("Drewno się ślizga. Potrzebne metalowe okucie.")
+		"grate":
+			if not state.ferrule:
+				_talk(Lines.GRATE_SHUT)
+				return
+			place.spots.grate.enabled = false
+			place.open_grate()
+			squad.prepare(place, player)
+			Sound.play(&"gate", player.global_position)
+		"receipt":
+			if squad.alerted and squad._standing() > 0:
+				return
+			place.spots.receipt.enabled = false
+			_talk(Lines.RECEIPT, _after_receipt)
 		"soup":
 			_drink_soup()
 		"home":
@@ -457,6 +609,29 @@ func _after_order(answer: int) -> void:
 		_customer.walk(Vector3(0, 0, 3.6), 0.0, true)
 		_goal("Rano · Warzywniak", "Ktoś wchodzi do sklepu")
 		_later(1.9, _gang_comes), _customer)
+
+
+func _after_potatoes(answer: int) -> void:
+	if not state.sell_potatoes(answer == 0):
+		return
+	Sound.play(&"till")
+	place.show_potatoes(state.potatoes)
+	_show_till()
+	_save(&"evening")
+	hud.popup(player.global_position + Vector3(0, 1.7, 0.9), "+%d zł" % (State.ORDER_PRICE - (State.DISCOUNT if state.soles else 0)), GOLD, 30)
+	_talk(Lines.COBBLER_DISCOUNT if state.soles else Lines.COBBLER_FULL, func(_answer):
+		_customer.walk(Vector3(0, 0, 3.6), 0.0, true)
+		_enter_shop(), _customer)
+
+
+## The evening is over once the receipt is safe. Nobody has to walk back.
+func _after_receipt(_answer: int) -> void:
+	state.clue = true
+	state.outfit = &"apron"
+	player.combat.health = 100.0
+	Sound.play(&"victory")
+	_save(&"closed")
+	_go("shop", "start")
 
 
 func _gang_comes() -> void:
@@ -488,7 +663,15 @@ func _after_reward(_answer: int) -> void:
 
 func _finish() -> void:
 	mode = &"over"
+	_write_notes()
+	menu.next_day = state.stage == &"done"
+	menu.verdict = "KWIT ODZYSKANY" if state.clue else "SPRAWA ZAŁATWIONA"
 	menu.summary = [
+		"„Dwie w cenie jednej” · pierwszy wieczór",
+		"Z alarmem: patrol długo popamięta torebkę" if state.alarm else "Bez alarmu: nikt nie wie, że Gienia tam była",
+		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
+		"W kasie: %d zł     W zeszycie: oryginał kwitu numer 73" % state.money,
+	] if state.clue else [
 		"„Awantura o pietruszkę” · koniec pierwszej sprawy",
 		"Czas: %d min %02d s" % [int(state.seconds) / 60, int(state.seconds) % 60],
 		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
@@ -503,6 +686,9 @@ func _finish() -> void:
 func _enter_basement() -> void:
 	Sound.music(&"night")
 	_show_till(false)
+	if place.trial:
+		place.spots.trial.enabled = true
+		hud.toast("Krąg wokół Gieni pokazuje, jak daleko słychać kroki.")
 	place.spots.stairs.enabled = true
 	place.spots.exit.enabled = true
 	if state.outfit == &"tracksuit":
@@ -519,13 +705,37 @@ func _change_clothes() -> void:
 	place.take_suit()
 	_dress()
 	Sound.play(&"zip")
-	_save(&"basement")
+	_save(state.stage)
 	_talk(Lines.DRESSED, func(_answer): _ready_to_leave())
 
 
 func _ready_to_leave() -> void:
 	hud.hints = true
-	_goal("Wieczór · Tajna piwnica", "Rozgrzej się lub wyjdź na podwórko")
+	place.spots.spar.enabled = true
+	if state.stage == &"evening":
+		_goal("Drugi wieczór · Tajna piwnica", "Wypróbuj sprzęt i wróć zamknąć sklep")
+	else:
+		_goal("Wieczór · Tajna piwnica", "Rozgrzej się lub wyjdź na podwórko")
+
+
+## The dummy hits back until Gienia lands three counters.
+func _practise() -> void:
+	var dummy: Node3D = place.dummy
+	place.spots.spar.enabled = false
+	dummy.spar(player)
+	var done := [0]
+	_goal("Wieczór · Tajna piwnica", "Kontra: garda, gdy błyśnie, potem cios  0/%d" % LESSON)
+	var count := func():
+		done[0] += 1
+		_goal("Wieczór · Tajna piwnica", "Kontra: garda, gdy błyśnie, potem cios  %d/%d" % [done[0], LESSON])
+		if done[0] == LESSON:
+			dummy.spar(null)
+			for link in dummy.countered.get_connections():
+				dummy.countered.disconnect(link.callable)
+			hud.toast("Kontra opanowana")
+			Sound.play(&"select")
+			_ready_to_leave()
+	dummy.countered.connect(count)
 
 
 # --- The car park ----------------------------------------------------------------------
@@ -544,6 +754,20 @@ func _enter_parking() -> void:
 		&"boss":
 			_goal("Noc · Parking", "Znajdź szefa parkingu")
 			_wait_for_boss()
+		&"patrol":
+			_goal("Drugi wieczór · Podwórko", "Zdobądź kwit z budki na parkingu")
+			_later(1.0, func(): hud.toast(
+				"Filc pod trampkami. Idź spokojnie (%s) za plecami patrolu." % ("LB" if hud.gamepad else "C") if state.soles
+				else "Okucie na lasce. Krata jest przy śmietnikach." if state.ferrule
+				else "Bez ulepszenia. Patrol słyszy kroki, a brama jest pilnowana."))
+			state.alarm = false
+			place.show_soup(not state.soup)
+			for spot in ["passage", "grate", "receipt"]:
+				place.spots[spot].enabled = true
+			for member in place.GUARDS:
+				squad.add(member[0], member[1], member[2])
+			patrol = Patrol.new(squad, player, place.ROUND, state.soles)
+			world.add_child(patrol)
 		&"return":
 			_goal("Noc · Parking", "Wróć do warzywniaka")
 			place.spots.home.enabled = true
@@ -551,6 +775,7 @@ func _enter_parking() -> void:
 
 func _on_joined(foe: Node3D) -> void:
 	foe.wounded.connect(_on_wounded)
+	foe.landed.connect(_on_landed)
 	foe.beaten.connect(func(_foe): _say_something(&"beaten", 0.6))
 
 
@@ -559,6 +784,8 @@ func _on_cleared() -> void:
 		_save(&"boss")
 		_goal("Noc · Parking", "Znajdź szefa parkingu")
 		_later(1.0, _wait_for_boss)
+	elif state.stage == &"patrol":
+		_goal("Noc · Parking", "Zdejmij kwit z budki")
 	elif state.stage == &"boss":
 		Sound.music(&"night")
 		_save(&"return")
@@ -627,9 +854,11 @@ func _on_hurt(amount: float, result: StringName) -> void:
 			Sound.play(&"parry")
 			_slow_down(0.32, 0.3)
 			_say_something(&"counter", 0.45)
-		&"blocked":
+		&"blocked", &"early":
 			Sound.play(&"block")
 			player.camera.shake(0.3)
+			if result == &"early":
+				hud.popup(at, "Za wcześnie", Color("9fb0d0"), 22)
 		_:
 			if result == &"broken":
 				hud.popup(at, "Garda przełamana", Color("ff8a5c"), 24)
@@ -637,6 +866,15 @@ func _on_hurt(amount: float, result: StringName) -> void:
 			hud.pain(clampf(amount / 22.0, 0.35, 1.0))
 			player.camera.shake(clampf(amount / 20.0, 0.4, 1.2))
 			_freeze(0.06)
+
+
+func _on_landed(foe: Node3D, on: StringName) -> void:
+	state.hits += 1
+	player.camera.shake(1.1)
+	_freeze(0.09)
+	var shout: String = {&"floor": "BĘC!", &"wall": "ŁUP!", &"cartons": "DO KARTONU!"}[on]
+	hud.popup(foe.global_position + Vector3.UP * 1.1, shout, GOLD, 40)
+	_say_something(&"throw", 0.6)
 
 
 func _on_crash(at: Vector3) -> void:

@@ -10,6 +10,11 @@ var spots := {}
 var entries := {
 	"start": [Vector3(-4.4, 0, 3.2), 0.0, Vector2(-0.45, -0.2)],
 }
+var dummy: Node3D
+## The second case brings a barred door to try the cane on.
+var trial := false
+var trial_open := false
+var _door: Node3D
 var _suit: Node3D
 
 
@@ -21,7 +26,7 @@ func _ready() -> void:
 	_archive()
 	_flush()
 	_wardrobe()
-	var dummy := Dummy.instantiate()
+	dummy = Dummy.instantiate()
 	dummy.name = "Dummy"
 	dummy.position = Vector3(-2.4, 0.06, -1.6)
 	dummy.rotation.y = 0.5
@@ -29,8 +34,40 @@ func _ready() -> void:
 	spots = {
 		"stairs": Spot.create(self, "Wróć do sklepu", Vector3(-4.4, 0, 4.0), 1.2),
 		"wardrobe": Spot.create(self, "Załóż dres, weź torebkę i laskę", Vector3(4.5, 0, 2.0), 1.5),
+		"spar": Spot.create(self, "Potrenuj kontrę", Vector3(-2.1, 0, -0.9), 1.5),
 		"exit": Spot.create(self, "Wyjdź na podwórko", Vector3(2.2, 0, -4.0), 1.4),
+		"trial": Spot.create(self, "Wypróbuj laskę na kracie", Vector3(1.6, 0, 0.9), 1.3),
 	}
+	if trial:
+		_trial_bars()
+
+
+## The steel tip lifts the bars off the latch.
+func pry() -> void:
+	if trial_open:
+		return
+	trial_open = true
+	create_tween().tween_property(_door, "rotation:y", -1.9, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _trial_bars() -> void:
+	for x in [0.95, 2.25]:
+		_solid(Vector3(x, 1.05, 1.7), Vector3(0.1, 2.1, 0.1), NAVY)
+	_box(Vector3(1.6, 2.12, 1.7), Vector3(1.4, 0.1, 0.12), NAVY)
+	_sign("PRÓBNA", Vector3(1.6, 2.32, 1.7), 0.0024, PI, Color("ffba4a"))
+	_flush()
+	_door = Node3D.new()
+	_door.position = Vector3(1.0, 0, 1.7)
+	add_child(_door)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color("5d6d8f")
+	for i in 7:
+		var bar := MeshInstance3D.new()
+		bar.mesh = BoxMesh.new()
+		bar.mesh.size = Vector3(0.05, 1.9, 0.05) if i < 5 else Vector3(1.18, 0.07, 0.07)
+		bar.material_override = paint
+		bar.position = Vector3(0.08 + i * 0.27, 1.02, 0) if i < 5 else Vector3(0.6, 0.3 + (i - 5) * 1.4, 0)
+		_door.add_child(bar)
 
 
 func take_suit() -> void:

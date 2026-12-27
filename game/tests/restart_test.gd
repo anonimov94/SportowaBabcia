@@ -10,6 +10,7 @@ var main: Node
 
 
 func _initialize() -> void:
+	OS.add_logger(preload("res://tests/watch.gd").new(self))
 	_run.call_deferred()
 
 
@@ -40,7 +41,7 @@ func _run() -> void:
 		var state: RefCounted = main.state
 		_check(state.parsley == 11 and state.money == 30, "Towar i pieniądze: %d, %d zł" % [state.parsley, state.money])
 		_check(state.tip and state.stage == &"night" and main.place_name == "parking", "Wskazówka, pora dnia i miejsce")
-		_check(main.squad.attackers == 3 and main.player.combat.parry_window < 0.16, "Trudność działa")
+		_check(main.squad.attackers == 3 and main.player.combat.parry_window == Settings.DIFFICULTY[2].parry, "Trudność działa")
 		_check(root.msaa_3d == Viewport.MSAA_DISABLED and root.scaling_3d_scale < 0.75, "Grafika działa")
 		_check(is_equal_approx(main.player.camera.sensitivity, 2.0), "Czułość działa")
 		_check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Muzyka")), "Muzyka wyłączona")

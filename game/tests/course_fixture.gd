@@ -13,6 +13,7 @@ var near_plane := PhysicsShapeQueryParameters3D.new()
 
 
 func _initialize() -> void:
+	OS.add_logger(preload("res://tests/watch.gd").new(self))
 	_run.call_deferred()
 
 

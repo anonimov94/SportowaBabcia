@@ -4,9 +4,17 @@
 
 ## Część I – Warzywniak po zmroku
 
+**[Zagraj w przeglądarce](https://anonimov94.github.io/SportowaBabcia/)** na komputerze z klawiaturą i myszą. Nic nie trzeba instalować.
+
 Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.7.2. Rano sprzedajesz pietruszkę i odmawiasz haraczu. W piwnicy wkładasz czerwony dres, a po zmroku idziesz na parking rozmówić się z ludźmi Kartelu i Januszem Betonem. Przejście trwa kilka minut.
 
+Po podsumowaniu wybierz **Następny dzień**. Zaczyna się wtedy próbny wieczór drugiej sprawy, **„Dwie w cenie jednej”**. Szewc odbiera ziemniaki, a od ceny zależy, jak Gienia dostanie się do budki na parkingu.
+
 ![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
+
+![Gienia trzyma ochroniarza nad głową, obok stoją puste kartony](docs/rzut.webp)
+
+![Gienia skrada się za patrolem, krąg pokazuje zasięg kroków](docs/patrol.webp)
 
 ![Pani Halina opowiada przy ladzie o nocnej dostawie](docs/sklep.webp)
 
@@ -27,7 +35,8 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 | Sprint / cichy chód | Shift / C | RT / LB |
 | Lekki cios, do trzech w serii | Lewy przycisk myszy | X |
 | Ciężki cios, przełamuje gardę | F | RB |
-| Blok, a tuż przed ciosem kontra | Prawy przycisk myszy | LT |
+| Blok, a przy błysku pięści kontra | Prawy przycisk myszy | LT |
+| Chwyt i rzut, zaraz po kontrze | E | A |
 | Unik | Spacja | B |
 | Torebka / laska | Q | Krzyżak w prawo |
 | Pilnowanie celu | Tab lub środkowy przycisk | R3 |
@@ -38,7 +47,17 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 
 Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, teraz jest **C**.
 
-**Podpowiedzi.** Wykrzyknik nad głową zapowiada cios. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
+**Podpowiedzi.** Pomarańczowy wykrzyknik znaczy, że wróg bierze zamach. Gdy błyśnie pięść i zabrzmi krótki dzwonek, podnieś gardę, a potem oddaj z podwójną siłą albo naciśnij **E** i rzuć napastnikiem. Klawiszami ruchu wybierasz kierunek. Najbardziej boli rzut w kartony, a rzut w kompana przewraca obu. Póki Gienia trzyma wroga, drugi może przerwać chwyt ciosem. Janusza nie da się podnieść. Czerwonego wykrzyknika nie da się zablokować. Strzałka przy krawędzi pokazuje cios spoza kadru. Kontrę możesz poćwiczyć w piwnicy na manekinie. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
+
+**Drugi wieczór.** Są trzy drogi do kwitu na budce:
+
+| Umowa rano | Gotówka na start 0 zł | Co daje nocą |
+|---|---:|---|
+| Rabat dla szewca | 20 zł | Filc pod trampkami. Cichym chodem (**C**) przejdziesz za plecami patrolu. Sprint nadal słychać. |
+| Pełna cena i okucie laski z zeszytu | 20 zł | Laska podważa kratę przy śmietnikach. Zaułek omija patrol. |
+| Pełna cena bez zakupu | 30 zł | Zostaje walka przy bramie. |
+
+Krąg wokół Gieni pokazuje, jak daleko słychać kroki, a smuga latarki, co widzi strażnik. Znak zapytania nad głową rośnie, zanim podniesie alarm. Okucie można oddać do zamknięcia sklepu, a sprzęt wypróbować w piwnicy.
 
 W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
 
@@ -47,18 +66,20 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | Etap | Stan |
 |---|---|
 | S01 · Ruch i kamera | Działa. Trasa w teście ukończona 3/3. |
-| S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, kontra i trzy typy przeciwników. |
+| S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, trzy typy przeciwników i kontra po błysku pięści, z treningiem w piwnicy. |
 | S05–S08 · Misja | Sklep, piwnica, podwórko, parking, dwie drogi, boss, zapis i jednorazowa nagroda. |
-| S09 · Docelowa oprawa | Otwarte. Gienia i reszta postaci to robocze modele zbudowane w kodzie. |
+| S09 · Docelowa oprawa | Gienia według logo, nowe twarze Kartelu, ciosy z wykroku, neony, latarnie i odbicia w kałużach. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
-| S12 · Odbiór | Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
+| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą oba dni. Otwarte: ręczne przejście, fizyczny pad i eksport Linux. |
+| S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
+| S14 · Zamówienie i ulepszenie | Drugi dzień z zeszytem, ceną, dwoma ulepszeniami, patrolem i kratą. |
 
 [Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S13–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
+W [planie kampanii S15–S37](docs/KAMPANIA.md) trop z kwitu prowadzi przez bazar, ogródki działkowe i imprezę DJ-a Sebixa aż do przetwórni Barona Buraka. Są tam też nowe bronie i umiejętności. Zasady trzech dróg działają już na parkingu, a nowe miejsca są na etapie projektowania.
 
 ### Testy
 
@@ -76,20 +97,27 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `strike` | Po 10 ciosów każdą bronią, jedno trafienie na zamach, zasięg i serię. |
 | `defense` | Brak obrony, blok, unik, kontrę, wyczerpanie i porażkę. |
 | `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
-| `boss` | Szarżę, odsłonięcie i trzy pojedynki. |
+| `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
+| `throw` | Pięć rzutów przy ścianie, pięć przerwanych chwytów, rzut w kompana i w kartony, trzy bójki oraz 40 rzutów po całym parkingu. |
+| `evening` | Drugi dzień w trzech wariantach z tego samego zapisu: kasę i towar po restarcie, zeszyt, patrol, kratę i bramę. |
+| `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
+| `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
+| `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |
 | `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
 | `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
 | `menu` | Logo i przyciski w czterech rozmiarach okna, od 1024 × 768 do 2560 × 1080. |
 | `mission` | Całą misję od menu do rozliczenia, z odczytami i porażką. Dodaj `-- 73 tip` dla skrótu albo `-- 73 gate` dla bramy. |
+| `soak` | Pół godziny gry obiema drogami i losowe klawisze w każdym miejscu: blokady, kasę, powroty do menu i wycieki pamięci. Trwa ok. 50 s. |
 | `restart` | Zapis i ustawienia po zamknięciu programu. Uruchom dwa razy: z `-- zapis`, potem z `-- odczyt`. |
 
 W testach `enemies` i `boss` walczy prosty automat, który może przegrać pojedyncze starcie. Liczba po `--` zmienia przebieg losowy.
 
-Zrzuty głównych scen i pomiar płynności wymagają karty graficznej.
+Zrzuty scen i postaci oraz pomiar płynności wymagają karty graficznej.
 
 ```sh
 godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
+godot --path game --resolution 1520x720 --script res://tests/figures.gd -- KATALOG
 ```
 
 **Próba ręczna.** Przejdź misję raz na klawiaturze z myszą i raz na fizycznym padzie. Oceń czytelność zapowiedzi ciosów, wygodę uniku i kontry, zachowanie kamery przy ścianach oraz głośność muzyki.
@@ -106,10 +134,34 @@ godot --headless --path game --export-release "Web"
 python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 ```
 
-Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Wersja Web korzysta z jednego wątku i nie była uruchamiana od czasu dodania misji. Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64.
+**W przeglądarce.** Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Samo kliknięcie pliku `index.html` nie wystarczy. Potrzebna jest klawiatura z myszą, na ekranie dotykowym nie da się grać.
+
+- Z publicznej strony pobiera się ok. 14 MB, lokalnie 43 MB bez kompresji. Pierwsze uruchomienie trwa dodatkowo kilka sekund, bo przeglądarka przygotowuje grafikę.
+- Esc oddaje mysz i włącza pauzę. Gdy kamera nie reaguje na mysz, kliknij w grę.
+- Zapis zostaje w tej przeglądarce. Znika po wyczyszczeniu danych strony.
+
+Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64. Do uruchomienia `SportowaBabcia.exe` nie potrzeba Godota ani innych plików. Plik nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie na innym komputerze.
+
+Gotowy plik sprawdzisz automatem. Przechodzi oba dni i trzy warianty wieczoru w ok. minutę, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
+
+```sh
+python tools/play_export.py build/windows/SportowaBabcia.exe KATALOG
+```
+
+Wersję w przeglądarce sprawdza drugi automat, w ok. dwie minuty. Sam eksportuje grę, otwiera ją w osobnym Chrome bez okna i dodatkowo pilnuje przejmowania myszy. Wymaga Node 22 i Chrome.
+
+```sh
+python tools/play_web.py ŚCIEŻKA_DO_GODOTA KATALOG
+```
+
+**Publiczna strona** nie odświeża się sama. Zatwierdź zmiany w `game`, a potem uruchom polecenie poniżej. Buduje ono grę, dokłada licencje silnika i podmienia całą gałąź `gh-pages`. Bez `--push` strona powstaje tylko w `build/strona`.
+
+```sh
+python tools/publish_web.py ŚCIEŻKA_DO_GODOTA --push
+```
 
 ### Zasoby
 
-Modele robocze, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Logotyp [game/ui/logo.webp](game/ui/logo.webp) dostarczył autor projektu. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
+Modele postaci, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Logotyp [game/ui/logo.webp](game/ui/logo.webp) dostarczył autor projektu. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
 
 [Projekt misji](docs/GDD.md) · [Oryginalny opis](docs/BRIEF.md) · [Wyniki prób i kolejne zadania](PLAN.md)

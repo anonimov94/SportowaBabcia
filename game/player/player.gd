@@ -41,13 +41,17 @@ func _physics_process(delta: float) -> void:
 
 func _turn(direction: Vector3, guarding: bool, sprinting: bool, delta: float) -> void:
 	var facing := direction
-	if is_instance_valid(combat.focus) and not sprinting:
+	# A guard goes up towards the blow. After that she keeps facing the same way.
+	var striker: Node3D = combat.attacker() if guarding and combat.clock < 0.3 else null
+	if striker:
+		facing = striker.global_position - global_position
+	elif is_instance_valid(combat.focus) and not sprinting:
 		facing = combat.focus.global_position - global_position
 	elif guarding:
 		var foe: Node3D = combat.nearest(4.0, 0.3)
 		facing = foe.global_position - global_position if foe else Vector3.ZERO
 	if Vector2(facing.x, facing.z).length() > 0.05:
-		gienia.rotation.y = rotate_toward(gienia.rotation.y, atan2(-facing.x, -facing.z), delta * 14.0)
+		gienia.rotation.y = rotate_toward(gienia.rotation.y, atan2(-facing.x, -facing.z), delta * (22.0 if striker else 14.0))
 
 
 func take_hit(hit: Dictionary) -> StringName:

@@ -6,6 +6,7 @@ const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const RED := Color("f03946")
 const TEAL := Color("3fd0c0")
+const Tell := preload("res://combat/tell.gd")
 const MARGIN := 24.0
 const LETTERS_PER_SECOND := 70.0
 
@@ -19,8 +20,10 @@ var objective := ""
 var place := ""
 var prompt := ""
 var money := -1
-var parsley := 0
+var stock := ""
 var hints := false
+## Only in a browser: the mouse doesn't turn the camera until the player clicks.
+var loose_mouse := false
 ## Darkness over the whole screen while changing places.
 var fade := 0.0
 var choices: Array = []
@@ -142,6 +145,7 @@ func _draw() -> void:
 	if active:
 		_edges()
 		_over_heads()
+		_arrows()
 		_goal()
 		if show_vitals and player and not _lines:
 			_vitals()
@@ -203,7 +207,6 @@ func _goal() -> void:
 	_text(Vector2(MARGIN + 31, MARGIN + 57), objective, 22, PAPER)
 	if money >= 0:
 		var purse := "%d zł" % money
-		var stock := "pietruszka: %d" % parsley
 		var wide := _width(purse, 24) + _width(stock, 17) + 76
 		_plate(Vector2(size.x - wide - MARGIN - 10, MARGIN), wide, 48, INK)
 		_text(Vector2(size.x - wide - MARGIN + 14, MARGIN + 32), purse, 24, GOLD)
@@ -232,7 +235,11 @@ func _vitals() -> void:
 	_bar(at + Vector2(27, 34), 318, 19, combat.health / 100.0, tint, _shown_health / 100.0)
 	_bar(at + Vector2(22, 64), 268, 10, combat.stamina / 100.0, TEAL if combat.stamina > 25 else GOLD)
 	if combat.counter > 0.0:
-		_middle(size.y * 0.7, "KONTRA!", 30, GOLD)
+		var pulse := 1.0 + 0.08 * sin(Time.get_ticks_msec() * 0.02)
+		var offer := "Oddaj:  %s" % ("X" if gamepad else "LPM")
+		if combat.catch():
+			offer += "      Rzuć:  %s" % ("A" if gamepad else "E")
+		_middle(size.y * 0.7, offer, roundi(32 * pulse), GOLD)
 
 
 func _boss_bar() -> void:
@@ -273,6 +280,35 @@ func _over_heads() -> void:
 		draw_string(_bold, spot, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, tint)
 
 
+## Blows building up outside the picture, as directions on the screen.
+func warnings() -> Array:
+	var found := []
+	var camera := get_viewport().get_camera_3d()
+	if not camera or not player or not squad:
+		return found
+	for foe in squad.members:
+		if not foe.threat:
+			continue
+		var chest: Vector3 = foe.global_position + Vector3.UP * 1.2
+		if not camera.is_position_behind(chest) and Rect2(size * 0.06, size * 0.88).has_point(camera.unproject_position(chest)):
+			continue
+		var offset: Vector3 = (foe.global_position - player.global_position).rotated(Vector3.UP, -camera.global_rotation.y)
+		found.append({"way": Vector2(offset.x, offset.z).normalized(), "tint": Tell.FLASH if foe.cue else foe.tell.tint, "now": foe.cue})
+	return found
+
+
+func _arrows() -> void:
+	for arrow in warnings():
+		var way: Vector2 = arrow.way
+		var across := way.orthogonal()
+		var reach := 1.25 if arrow.now else 1.0
+		var at: Vector2 = size / 2 + way * size.y * 0.34
+		for layer in [[34.0, INK], [26.0, arrow.tint]]:
+			var wide: float = layer[0] * reach
+			draw_colored_polygon(PackedVector2Array([at + way * wide, at + across * wide - way * wide * 0.5,
+					at - way * wide * 0.1, at - across * wide - way * wide * 0.5]), layer[1])
+
+
 func _prompt() -> void:
 	var y := size.y - 156
 	if prompt != "":
@@ -302,6 +338,11 @@ func _remark() -> void:
 
 
 func _notice() -> void:
+	if loose_mouse and not _lines:
+		var ask := "Kliknij w grę, aby obracać kamerę"
+		var span := _width(ask, 19) + 48
+		_plate(Vector2((size.x - span) / 2, 168), span, 39, INK)
+		draw_string(_bold, Vector2(0, 194), ask, HORIZONTAL_ALIGNMENT_CENTER, size.x, 19, GOLD)
 	if _toast_age < 2.8:
 		var alpha := clampf(minf(_toast_age * 5.0, (2.8 - _toast_age) * 3.0), 0, 1)
 		var width := _width(_toast, 20) + 60
