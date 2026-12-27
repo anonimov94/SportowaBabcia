@@ -40,7 +40,7 @@ func prepare(geometry: Node3D, player: CharacterBody3D) -> void:
 
 
 func add(kind: StringName, at: Vector3, heading: float) -> CharacterBody3D:
-	var foe: CharacterBody3D = Boss.new() if kind == &"janusz" else Enemy.new()
+	var foe := _create(kind)
 	foe.kind = kind
 	foe.player = _player
 	foe.squad = self
@@ -53,6 +53,10 @@ func add(kind: StringName, at: Vector3, heading: float) -> CharacterBody3D:
 	foe.beaten.connect(_on_beaten)
 	joined.emit(foe)
 	return foe
+
+
+func _create(kind: StringName) -> CharacterBody3D:
+	return Boss.new() if kind == &"janusz" else Enemy.new()
 
 
 func clear() -> void:

@@ -5,6 +5,7 @@ extends SceneTree
 const Gienia := preload("res://player/visual/gienia.gd")
 const Thug := preload("res://enemies/thug.gd")
 const Weapons := preload("res://combat/weapons.gd")
+const Sister := preload("res://enemies/sister.gd")
 
 var folder: String
 var only: PackedStringArray
@@ -48,7 +49,9 @@ func _run() -> void:
 	await _sheet("moves_blows", [&"bag1", &"bag2", &"bag3", &"cane1", &"cane2", &"cane3"], func(): return _gienia(&"tracksuit"))
 	await _sheet("women", [&"front", &"back"], func(): return _gienia(&"apron"))
 	await _sheet("halina", [&"front", &"face"], func(): return _gienia(&"halina"))
-	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc"]:
+	for kind: StringName in Sister.BLOWS:
+		await _sheet("blows_" + kind, [&"blow1", &"blow2", &"blow3"] + ([&"bell"] if kind == &"baska" else [&"clear"]), func(): return _thug(kind))
+	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc", &"danka", &"baska"]:
 		await _sheet("gang_" + kind, [&"front", &"quarter", &"back"], func(): return _thug(kind))
 	quit()
 
@@ -68,6 +71,7 @@ func _thug(kind: StringName) -> Node3D:
 	var figure := Thug.new()
 	figure.kind = kind
 	stage.add_child(figure)
+	figure.hold({&"danka": &"tote", &"baska": &"handbell"}.get(kind, &""))
 	return figure
 
 
@@ -124,6 +128,11 @@ func _strike_pose(figure: Node3D, view: StringName) -> void:
 			turn = PI + 0.5
 			figure.hold(&"bag")
 			figure.strike(Weapons.DATA[&"bag"].light[0], 1, 0.7)
+		&"bell", &"clear":
+			turn = 0.4
+			reach = 5.6
+			figure.strike(Sister.BELL if view == &"bell" else Sister.CLEAR, 1, 0.6)
+			figure.update_motion(0.0, 0.01)
 	var step := int(String(view)[-1])
 	match String(view).rstrip("0123456789"):
 		"walk", "sprint":
@@ -140,6 +149,12 @@ func _strike_pose(figure: Node3D, view: StringName) -> void:
 			turn = -PI / 2 + 0.4
 			figure.fall(1.0)
 			reach = 7.0
+			figure.update_motion(0.0, 0.01)
+		"blow":
+			# The end of the wind-up: this is what the player has to recognise.
+			turn = 0.4
+			reach = 5.6
+			figure.strike((Sister.BLOWS[figure.kind] + [Sister.TOGETHER[figure.kind]])[step - 1], 0, 1.0)
 			figure.update_motion(0.0, 0.01)
 		"bag", "cane":
 			turn = 0.5

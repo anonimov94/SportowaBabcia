@@ -409,6 +409,11 @@ func attacker(reach := 4.0) -> Node3D:
 
 ## Returns what the blow did: hit, blocked, broken, parried, dodged or none. The
 ## `hurt` signal also tells an early guard from a plain block.
+## She can neither run nor hit back just now.
+func reeling() -> bool:
+	return state == State.STAGGER or state == State.DOWN
+
+
 func take_hit(hit: Dictionary) -> StringName:
 	if state == State.DOWN or not enabled:
 		return &"none"
