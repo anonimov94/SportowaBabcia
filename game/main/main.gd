@@ -25,6 +25,8 @@ const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const BOSS_TALK := 7.0
 const LESSON := 3
+## Gienia on the title screen stands like in the logo: a low lunge, the cane pointed at you.
+const LOGO_POSE := {"from": Vector2(0.45, -0.32), "to": Vector2(0.45, -0.32), "twist": 0.35, "bend": 0.16}
 
 ## menu, play, talk, fallen or over.
 var mode := &"menu"
@@ -198,9 +200,17 @@ func _show_title() -> void:
 	world.add_child(place)
 	_figure = Gienia.new()
 	_figure.position = Vector3(2.9, 0, -14.4)
-	_figure.rotation.y = PI + 0.3
+	_figure.rotation.y = PI + 0.12
 	world.add_child(_figure)
-	_figure.hold(&"bag")
+	_figure.hold(&"cane")
+	_figure.strike(LOGO_POSE, 1, 1.0)
+	# A warm lamp by the camera, or the night hides her face.
+	var key := OmniLight3D.new()
+	key.position = Vector3(1.5, 2.3, -11.7)
+	key.light_color = Color("ffd2a0")
+	key.light_energy = 2.4
+	key.omni_range = 5.0
+	world.add_child(key)
 	_title_camera = Camera3D.new()
 	_title_camera.position = Vector3(0.7, 1.3, -10.9)
 	_title_camera.fov = 50.0

@@ -78,6 +78,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
 | `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
+| `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |
 | `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
 | `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
 | `menu` | Logo i przyciski w czterech rozmiarach okna, od 1024 × 768 do 2560 × 1080. |
@@ -86,11 +87,12 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 
 W testach `enemies` i `boss` walczy prosty automat, który może przegrać pojedyncze starcie. Liczba po `--` zmienia przebieg losowy.
 
-Zrzuty głównych scen i pomiar płynności wymagają karty graficznej.
+Zrzuty scen i postaci oraz pomiar płynności wymagają karty graficznej.
 
 ```sh
 godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
+godot --path game --resolution 1520x720 --script res://tests/figures.gd -- KATALOG
 ```
 
 **Próba ręczna.** Przejdź misję raz na klawiaturze z myszą i raz na fizycznym padzie. Oceń czytelność zapowiedzi ciosów, wygodę uniku i kontry, zachowanie kamery przy ścianach oraz głośność muzyki.
