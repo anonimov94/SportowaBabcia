@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Polska gra 3D o emerytce, która nocą broni swojego warzywniaka torebką i laską.">
+		<title>Sportowa Babcia</title>
+		<style>
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: #0c1022; color: #fff5d9; font: 18px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #0c1022; }
+#status img { width: 168px; height: 168px; }
+#status h1 { margin: 0; font-size: 34px; letter-spacing: .02em; }
+#bar { width: min(360px, 80vw); height: 10px; background: #1c2446; transform: skewX(-12deg); overflow: hidden; }
+#fill { width: 100%; height: 100%; background: #e8263f; transform: scaleX(0); transform-origin: left; }
+#fill.busy { transform: none; width: 35%; animation: busy 1.1s ease-in-out infinite alternate; }
+@keyframes busy { from { transform: translateX(0); } to { transform: translateX(186%); } }
+#status p { margin: 0; max-width: 34em; }
+#step { color: #ffba4a; font-weight: 600; min-height: 1.5em; }
+#touch { display: none; }
+@media (hover: none) and (pointer: coarse) { #touch { display: block; } }
+@media (prefers-reduced-motion: reduce) { #fill.busy { animation-duration: 6s; } }
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas" tabindex="0">Ta przeglądarka nie obsługuje gry.</canvas>
+		<noscript>Włącz JavaScript, żeby zagrać.</noscript>
+		<div id="status">
+			<img src="index.icon.png" alt="">
+			<h1>Sportowa Babcia</h1>
+			<div id="bar"><div id="fill"></div></div>
+			<p id="step" role="status">Pobieram grę…</p>
+			<p>Ruch: WASD. Kamera: mysz. Rozmowa: E. Pauza: Esc.</p>
+			<p><a href="licencje.txt" style="color:inherit">Godot Engine i licencje</a></p>
+			<p id="touch">Gra potrzebuje klawiatury z myszą albo pada. Na samym ekranie dotykowym nie da się grać.</p>
+		</div>
+		<script>
+// Godot prepares every material for all kinds of lamps, also the ones this game never uses.
+// Through Direct3D that takes a second each, 18 seconds in total. These switches are the
+// engine's own. Whoever adds a spot light, an area light or a lightmap has to remove one here.
+(function () {
+	const unused = ['DISABLE_LIGHT_AREA', 'DISABLE_LIGHT_SPOT', 'DISABLE_LIGHTMAP'];
+	const original = WebGL2RenderingContext.prototype.shaderSource;
+	WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
+		const needed = unused.filter((name) => source.includes(name) && !source.includes(`#define ${name}\n`));
+		const lines = needed.map((name) => `#define ${name}\n`).join('');
+		return original.call(this, shader, source.replace(/^(#version[^\n]*\n)/, `$1${lines}`));
+	};
+}());
+		</script>
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3419216,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const engine = new Engine(GODOT_CONFIG);
+(function () {
+	const status = document.getElementById('status');
+	const step = document.getElementById('step');
+	const fill = document.getElementById('fill');
+
+	function fail(error) {
+		console.error(error);
+		fill.parentElement.remove();
+		step.textContent = `Gra się nie uruchomiła: ${error && error.message ? error.message : error}`;
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) {
+		fail(`przeglądarce brakuje: ${missing.join(', ')}. Spróbuj w aktualnym Chrome, Edge lub Firefoksie.`);
+		return;
+	}
+	engine.startGame({
+		onProgress(current, total) {
+			if (!total) {
+				fill.className = 'busy';
+			} else if (current < total) {
+				fill.className = '';
+				fill.style.transform = `scaleX(${current / total})`;
+				step.textContent = `Pobieram grę… ${Math.round(100 * current / total)}%`;
+			} else {
+				fill.className = 'busy';
+				step.textContent = 'Przygotowuję grafikę. Za pierwszym razem trwa to kilka sekund.';
+			}
+		},
+	}).then(() => status.remove(), fail);
+}());
+		</script>
+	</body>
+</html>
+
