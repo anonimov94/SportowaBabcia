@@ -8,12 +8,29 @@ const GOLD := Color("ffac2c")
 const RED := Color("e7253b")
 
 const Sound := preload("res://core/sound.gd")
+const Tell := preload("res://combat/tell.gd")
+## Sparring: wait, lean back, then snap forward at Gienia.
+const PAUSE := 1.2
+const WINDUP := 0.9
+const SNAP := 0.16
+const REACH := 1.75
 
 signal hit_taken(damage: float)
+## A counter landed on the dummy.
+signal countered
 
 var hits := 0
 var damage := 0.0
 var last := 0.0
+## The dummy hits back at this character, or stands still without one.
+var partner: CharacterBody3D
+var threat := false
+var cue: bool:
+	get:
+		return _tell.cue
+var _beat := 0.0
+var _struck := false
+var _tell: Node3D = Tell.new(1.95)
 var _tilt := Vector2.ZERO
 var _tilt_speed := Vector2.ZERO
 var _surface := SurfaceTool.new()
@@ -34,6 +51,7 @@ func _ready() -> void:
 	_padding()
 	_beetroot()
 	_finish_mesh($Bag, "Padding")
+	add_child(_tell)
 	add_to_group("foes")
 
 
@@ -47,12 +65,67 @@ func take_hit(hit: Dictionary) -> StringName:
 	_tilt_speed += Vector2(away.z, -away.x) * (2.6 + hit.push)
 	Sound.play(&"hit_cane" if hit.weapon == &"cane" else &"hit_bag", global_position)
 	hit_taken.emit(hit.damage)
+	if hit.get("counter", false):
+		countered.emit()
 	return &"hit"
+
+
+func spar(with: CharacterBody3D) -> void:
+	partner = with
+	_beat = 0.0
+	threat = false
+	_tell.rest()
+
+
+func time_to_impact() -> float:
+	return maxf(0.0, PAUSE + WINDUP - _beat) if threat else INF
+
+
+## Returns how far the padding leans towards the partner.
+func _box(delta: float) -> float:
+	var offset := partner.global_position - global_position
+	offset.y = 0
+	if not threat and offset.length() > REACH:
+		return 0.0
+	_beat += delta
+	if _beat < PAUSE:
+		return 0.0
+	if not threat:
+		threat = true
+		_struck = false
+		Sound.play(&"warn", global_position, -9)
+	_tell.track(time_to_impact(), $Bag.global_transform * Vector3(0, 0.87, 0), delta)
+	if _beat < PAUSE + WINDUP:
+		return -0.42 * smoothstep(0.0, 0.7, (_beat - PAUSE) / WINDUP)
+	if not _struck:
+		_struck = true
+		Sound.play(&"whoosh_bag", global_position, -7)
+		if offset.length() < REACH:
+			# No damage: she may practise for as long as she likes.
+			var result: StringName = partner.take_hit({"damage": 0.0, "push": 2.0, "from": global_position})
+			if result == &"parried":
+				_end_blow(-0.9)
+				return -0.6
+	if _beat > PAUSE + WINDUP + SNAP:
+		_end_blow(0.0)
+	return 0.6
+
+
+func _end_blow(beat: float) -> void:
+	_beat = beat
+	threat = false
+	_tell.rest()
 
 
 # The padding sways on its spring and settles.
 func _physics_process(delta: float) -> void:
-	_tilt_speed += (-_tilt * 150.0 - _tilt_speed * 5.5) * delta
+	var goal := Vector2.ZERO
+	if partner:
+		var ahead := global_basis.inverse() * (partner.global_position - global_position)
+		ahead.y = 0
+		ahead = ahead.normalized() * _box(delta)
+		goal = Vector2(ahead.z, -ahead.x)
+	_tilt_speed += ((goal - _tilt) * 150.0 - _tilt_speed * (14.0 if threat else 5.5)) * delta
 	_tilt = (_tilt + _tilt_speed * delta).limit_length(0.65)
 	$Bag.rotation = Vector3(_tilt.x, 0, _tilt.y)
 

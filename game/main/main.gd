@@ -24,6 +24,7 @@ const STARTS := {
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const BOSS_TALK := 7.0
+const LESSON := 3
 
 ## menu, play, talk, fallen or over.
 var mode := &"menu"
@@ -267,7 +268,8 @@ func _build(where: String, entry: String) -> void:
 	squad.cleared.connect(_on_cleared)
 	squad.alarmed.connect(func():
 		if state.stage == &"night":
-			_goal("Noc · Parking", "Rozpraw się z ludźmi Kartelu"))
+			_goal("Noc · Parking", "Rozpraw się z ludźmi Kartelu")
+			hud.toast("Gdy błyśnie pięść, podnieś gardę. Potem oddaj."))
 	world.add_child(squad)
 	player = Player.instantiate()
 	world.add_child(player)
@@ -424,6 +426,8 @@ func _on_used(spot: String) -> void:
 			_go("shop", "cellar")
 		"wardrobe":
 			_change_clothes()
+		"spar":
+			_practise()
 		"exit":
 			if state.outfit != &"tracksuit":
 				_talk(Lines.NOT_DRESSED)
@@ -525,7 +529,28 @@ func _change_clothes() -> void:
 
 func _ready_to_leave() -> void:
 	hud.hints = true
+	place.spots.spar.enabled = true
 	_goal("Wieczór · Tajna piwnica", "Rozgrzej się lub wyjdź na podwórko")
+
+
+## The dummy hits back until Gienia lands three counters.
+func _practise() -> void:
+	var dummy: Node3D = place.dummy
+	place.spots.spar.enabled = false
+	dummy.spar(player)
+	var done := [0]
+	_goal("Wieczór · Tajna piwnica", "Kontra: garda, gdy błyśnie, potem cios  0/%d" % LESSON)
+	var count := func():
+		done[0] += 1
+		_goal("Wieczór · Tajna piwnica", "Kontra: garda, gdy błyśnie, potem cios  %d/%d" % [done[0], LESSON])
+		if done[0] == LESSON:
+			dummy.spar(null)
+			for link in dummy.countered.get_connections():
+				dummy.countered.disconnect(link.callable)
+			hud.toast("Kontra opanowana")
+			Sound.play(&"select")
+			_ready_to_leave()
+	dummy.countered.connect(count)
 
 
 # --- The car park ----------------------------------------------------------------------
@@ -627,9 +652,11 @@ func _on_hurt(amount: float, result: StringName) -> void:
 			Sound.play(&"parry")
 			_slow_down(0.32, 0.3)
 			_say_something(&"counter", 0.45)
-		&"blocked":
+		&"blocked", &"early":
 			Sound.play(&"block")
 			player.camera.shake(0.3)
+			if result == &"early":
+				hud.popup(at, "Za wcześnie", Color("9fb0d0"), 22)
 		_:
 			if result == &"broken":
 				hud.popup(at, "Garda przełamana", Color("ff8a5c"), 24)

@@ -9,6 +9,7 @@ var failed := false
 
 
 func _initialize() -> void:
+	OS.add_logger(preload("res://tests/watch.gd").new(self))
 	State.path = FILE
 	State.erase()
 	_check(State.read() == null, "Brak zapisu na początku")

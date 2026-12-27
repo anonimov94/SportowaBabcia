@@ -10,6 +10,7 @@ enum State { IDLE, APPROACH, WINDUP, STRIKE, RECOVER, RETREAT, STAGGER, DOWN, RI
 const Kinds := preload("res://enemies/kinds.gd")
 const Thug := preload("res://enemies/thug.gd")
 const Sound := preload("res://core/sound.gd")
+const Tell := preload("res://combat/tell.gd")
 const REPATH := 0.2
 
 var kind := &"napastnik"
@@ -24,6 +25,11 @@ var squad: Node
 var figure: Node3D
 ## True from the start of a visible wind-up until the blow is over.
 var threat := false
+## True from the flash that calls for a guard until the blow is over.
+var cue: bool:
+	get:
+		return tell.cue
+var tell: Node3D
 var awake := false
 
 var _cooldown := 0.0
@@ -39,7 +45,6 @@ var _path := PackedVector3Array()
 var _path_age := INF
 var _drift := 0.0
 var _push := Vector3.ZERO
-var _mark := Label3D.new()
 var _stars := Node3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -80,17 +85,8 @@ func _capsule(parent: Node3D, radius: float) -> void:
 
 
 func _decorate() -> void:
-	_mark.text = "!"
-	_mark.font_size = 150
-	_mark.pixel_size = 0.0036
-	_mark.outline_size = 34
-	_mark.outline_modulate = Color("11162e")
-	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_mark.no_depth_test = true
-	_mark.position.y = 2.02 * data.size + 0.22
-	_mark.modulate = Color("ffba4a")
-	_mark.visible = false
-	add_child(_mark)
+	tell = Tell.new(2.02 * data.size + 0.22)
+	add_child(tell)
 	var gold := StandardMaterial3D.new()
 	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	gold.albedo_color = Color("ffd23f")
@@ -133,8 +129,10 @@ func _physics_process(delta: float) -> void:
 	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	figure.guard(shielded())
 	figure.update_motion(0.0 if state >= State.DOWN and state <= State.OUT else speed / data.size, delta)
-	_mark.visible = threat
-	_mark.scale = Vector3.ONE * (1.0 + 0.25 * sin(clock * 22.0))
+	if threat:
+		tell.track(time_to_impact(), figure.fist(), delta)
+	else:
+		tell.rest()
 
 
 func _think(delta: float) -> Vector3:
@@ -223,7 +221,8 @@ func _wind_up(index: int) -> void:
 	_spec = data.combo[index]
 	_done = false
 	_enter(State.WINDUP)
-	Sound.play(&"warn", global_position, -6)
+	tell.rest()
+	Sound.play(&"warn", global_position, -9)
 
 
 func _attack(offset: Vector3, delta: float) -> Vector3:

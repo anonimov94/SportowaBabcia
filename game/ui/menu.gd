@@ -16,7 +16,7 @@ const RED := Color("e7253b")
 const CONTROLS := [
 	["WASD / lewa gałka", "ruch"], ["Mysz / prawa gałka", "kamera"], ["Shift / RT", "sprint"], ["C / LB", "cichy chód"],
 	["LPM / X", "lekki cios, do trzech w serii"], ["F / RB", "ciężki cios, przełamuje gardę"],
-	["PPM / LT", "blok, a tuż przed ciosem kontra"], ["Spacja / B", "unik"], ["Q / krzyżak w prawo", "torebka albo laska"],
+	["PPM / LT", "blok, a gdy błyśnie pięść, kontra"], ["Spacja / B", "unik"], ["Q / krzyżak w prawo", "torebka albo laska"],
 	["Tab / R3", "pilnuj celu"], ["E / A", "użyj, rozmawiaj"], ["Esc / Start", "pauza"],
 ]
 

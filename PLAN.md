@@ -6,7 +6,7 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **10/14**.
 
-**Następny krok: poprawić walkę według uwag z pierwszego przejścia bez automatu.** Zacznij od kontry, bo w tym przejściu nie udała się ani razu. Zapytaj użytkownika o czytelność ciosów i nową muzykę. Potem zacznij S09 od docelowego modelu Gieni.
+**Następny krok: S09, docelowy model Gieni według logotypu.** Kontra jest poprawiona i sprawdzona testem, ale nie oceniał jej jeszcze człowiek. Przy okazji zapytaj użytkownika o czytelność ciosów i nową muzykę.
 
 **Otwarte sprawy.** Potrzebne są docelowy model według logotypu z `game/ui/logo.webp` (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
 
@@ -126,5 +126,13 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 **Pierwsze przejście bez automatu.** Grę uruchomiono w oknie poleceniem `godot --path game --maximized`. Zapis `user://zapis.json` pokazuje ukończoną misję na trudności „Osiedlowa”: 148 s gry, 72 celne ciosy, 0 kontr, 3 upadki, droga bez wskazówki od klientki. W kasie są 103 zł, więc nagroda wpłynęła raz. Program zamknął się kodem 0, bez błędów w dzienniku. Nie zapisano, czy użyto klawiatury, czy pada. Bez opinii gracza punkty 06, 07 i 12 pozostają otwarte, a wynik to **9/14**. Kod gry się nie zmienił. Następny krok to uwagi gracza i sprawdzenie, czy okno kontry (0,2 s) jest dość długie i czytelne.
 
 **S10 · Logotyp w menu.** Użytkownik dostarczył plik WebP 1752 × 897 z przezroczystym tłem. Leży bez zmian w `game/ui/logo.webp` i zastąpił tytuł z liter w menu oraz otwiera README. Próba: `godot --headless --path game --script res://tests/menu_test.gd`. Test najpierw nie przeszedł bez logo, a po zmianie potwierdził, że logo zachowuje proporcje, mieści się w oknie i nie zasłania przycisków w 1280 × 720, 2560 × 1080, 1024 × 768 i 1050 × 450. Obejrzano menu w 16:9 i 21:9. Pozostałe testy z README przeszły. Punkt 01 jest zaliczony, wynik to **10/14**. Logotyp jest też wzorem dla modelu w S09: chusta w kwiaty, okulary „kocie oczy”, rozpięta bluza na białej koszulce i trampki w paski. Następny krok to kontra i uwagi gracza o walce.
+
+**S04 · Czytelna kontra.** W pierwszym przejściu nie udała się żadna kontra. Test udający człowieka pokazał powód: wykrzyknik zapalał się 0,34–0,95 s przed ciosem, a parowanie działało tylko w ostatnich 0,2 s. Przy refleksie 0,18 i 0,25 s nie dało się skontrować Napastnika, Ochroniarza ani Janusza, bo garda szła w górę za wcześnie.
+
+- **Zmiany.** Błysk pięści i krótki dzwonek 0,4 s przed trafieniem. Okno kontry 0,36 / 0,28 / 0,2 s zależnie od trudności. Garda przerywa własny zamach i odwraca Gienię do atakującego. Napis „Za wcześnie”, strzałki do ciosów spoza kadru i podpowiedź, kiedy oddać. W piwnicy manekin oddaje ciosy, dopóki Gienia nie zaliczy trzech kontr. Druga pięść Napastnika i cios Biegacza trwają 0,42 s, wcześniej 0,34 i 0,36 s.
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/counter_test.gd`. Kontra udaje się 72/72 razy przy refleksie 0,16, 0,25 i 0,36 s, a klepanie gardy na ślepo paruje najwyżej 40% ciosów. Dopisek `-- 73 threat` sprawdza reakcję na sam wykrzyknik.
+- **Boss.** Pięć ziaren po trzy pojedynki. Automat z kontrami wygrał 15/15 w 14–26 s ze zdrowiem 76–100. Automat z samą gardą wygrał 12/15. Wcześniej wygrywał 14/15, bo spóźniona garda czasem parowała przypadkiem.
+- **Testy.** Błąd skryptu w zagnieżdżonej próbie kończył się kodem 0. Teraz każdy błąd skryptu oblewa test. Wszystkie testy z README przeszły. Obejrzano zrzuty zapowiedzi, błysku, kontry i treningu w 1280 × 720.
+- **Nie sprawdzono.** Wyczucia kontry przez człowieka, głośności dzwonka na słuch i fizycznego pada. Wynik pozostaje **10/14**. Następny krok to model Gieni.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

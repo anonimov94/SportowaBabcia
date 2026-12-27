@@ -114,6 +114,8 @@ def effects():
     write("tired", mix((0, band(noise(0.22), 500, 1500) * np.hanning(int(0.22 * RATE))),
                        (0.26, band(noise(0.22), 350, 1100) * np.hanning(int(0.22 * RATE)))), 0.45)
     write("warn", mix((0, square(740, 0.07) * 0.5), (0.08, square(990, 0.1) * 0.5)), 0.35)
+    # Bright and short, so it cuts through the fight without being loud.
+    write("cue", ring([2637, 3951, 5274], 0.3, 0.09), 0.5)
     write("boss_warn", mix((0, lowpass(saw(98, 0.5), 800) * env(int(0.5 * RATE), 0.05, 0.3)),
                            (0.0, square(392, 0.12) * 0.3), (0.16, square(392, 0.12) * 0.3), (0.32, square(523, 0.2) * 0.3)), 0.7)
     write("charge", mix(*[(i * 0.13, sweep(95, 45, 0.12) * env(int(0.12 * RATE), decay=0.05)) for i in range(7)],

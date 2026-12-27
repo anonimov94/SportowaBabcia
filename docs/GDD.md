@@ -27,7 +27,7 @@ Zachowujemy historię Gieni z Koła Gospodyń Specjalnych, Żelazogród i zagro�
 
 ## Walka i przeciwnicy
 
-Torebka pozwala szybko połączyć ciosy w zwarciu. Laska sięga dalej, lecz po ciężkim zamachu Gienia dłużej wraca do gardy. Unik i ciężki atak zużywają wytrzymałość. Krótka przerwa ją odnawia. Dobrze wyczute parowanie otwiera okno na kontrę. Animacja sygnalizuje moment trafienia. Pomyłka gracza powinna być zrozumiała także bez wskaźników.
+Torebka pozwala szybko połączyć ciosy w zwarciu. Laska sięga dalej, lecz po ciężkim zamachu Gienia dłużej wraca do gardy. Unik i ciężki atak zużywają wytrzymałość. Krótka przerwa ją odnawia. Garda podniesiona po błysku pięści paruje cios i otwiera okno na kontrę. Od błysku do trafienia mija 0,4 s, żeby wystarczył zwykły ludzki refleks. Zbyt wczesna garda tylko blokuje, a gra mówi o tym wprost. Gardę można podnieść także we własnym zamachu. Animacja sygnalizuje moment trafienia. Pomyłka gracza powinna być zrozumiała także bez wskaźników.
 
 | Przeciwnik | Zachowanie | Odpowiedź Gieni |
 |---|---|---|

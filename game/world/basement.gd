@@ -10,6 +10,7 @@ var spots := {}
 var entries := {
 	"start": [Vector3(-4.4, 0, 3.2), 0.0, Vector2(-0.45, -0.2)],
 }
+var dummy: Node3D
 var _suit: Node3D
 
 
@@ -21,7 +22,7 @@ func _ready() -> void:
 	_archive()
 	_flush()
 	_wardrobe()
-	var dummy := Dummy.instantiate()
+	dummy = Dummy.instantiate()
 	dummy.name = "Dummy"
 	dummy.position = Vector3(-2.4, 0.06, -1.6)
 	dummy.rotation.y = 0.5
@@ -29,6 +30,7 @@ func _ready() -> void:
 	spots = {
 		"stairs": Spot.create(self, "Wróć do sklepu", Vector3(-4.4, 0, 4.0), 1.2),
 		"wardrobe": Spot.create(self, "Załóż dres, weź torebkę i laskę", Vector3(4.5, 0, 2.0), 1.5),
+		"spar": Spot.create(self, "Potrenuj kontrę", Vector3(-2.1, 0, -0.9), 1.5),
 		"exit": Spot.create(self, "Wyjdź na podwórko", Vector3(2.2, 0, -4.0), 1.4),
 	}
 

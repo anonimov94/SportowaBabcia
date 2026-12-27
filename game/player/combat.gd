@@ -21,6 +21,10 @@ const DODGE_SPEED := 7.4
 const REGEN := 32.0
 const REGEN_DELAY := 0.65
 const COUNTER_WINDOW := 1.3
+## Time between two raised guards before the second one can parry. Stops blind tapping.
+const GUARD_REST := 0.5
+## How much too soon a guard may come up to be called early instead of a plain block.
+const ALMOST := 0.35
 const ASSIST_RANGE := 2.7
 
 var state := State.FREE
@@ -31,7 +35,7 @@ var weapon := Weapons.BAG
 var health := MAX
 var stamina := MAX
 var counter := 0.0
-var parry_window := 0.2
+var parry_window := 0.28
 var enabled := true
 ## Horizontal velocity that replaces walking while attacking, dodging or reeling.
 var drive := Vector3.ZERO
@@ -42,7 +46,11 @@ var _hit: Array[Node] = []
 var _action := &""
 var _action_age := 0.0
 var _rested := 0.0
-var _guard_gap := 1.0
+## Time since the guard before this one came up.
+var _raised := INF
+var _since_raise := INF
+## The guard button went down during the current swing.
+var _wants_guard := false
 var _mercy := 0.0
 var _segment := PackedVector3Array()
 var _query := PhysicsShapeQueryParameters3D.new()
@@ -67,6 +75,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(action):
 			_action = action
 			_action_age = 0.0
+	if event.is_action_pressed("block"):
+		_wants_guard = true
 	if event.is_action_pressed("lock_on"):
 		focus = null if is_instance_valid(focus) else nearest(14.0, 0.0)
 
@@ -96,8 +106,7 @@ func step(delta: float, direction: Vector3) -> void:
 	_action_age += delta
 	if _action_age > BUFFER:
 		_action = &""
-	if state != State.BLOCK:
-		_guard_gap += delta
+	_since_raise += delta
 	if _rested > REGEN_DELAY:
 		stamina = minf(MAX, stamina + REGEN * delta * (0.3 if state == State.BLOCK else 1.0))
 	if focus and (not is_instance_valid(focus) or not focus.is_in_group("foes")):
@@ -132,8 +141,9 @@ func _guarding() -> bool:
 
 
 func _enter(next: State) -> void:
-	if state == State.BLOCK and next != State.BLOCK:
-		_guard_gap = 0.0
+	if next == State.BLOCK:
+		_raised = _since_raise
+		_since_raise = 0.0
 	state = next
 	clock = 0.0
 	if next == State.FREE:
@@ -193,6 +203,7 @@ func _dodge(direction: Vector3) -> bool:
 
 func _begin(spec: Dictionary, step_index: int) -> void:
 	_action = &""
+	_wants_guard = false
 	var speed := Vector2(body.velocity.x, body.velocity.z).length()
 	_enter(State.ATTACK)
 	combo = step_index
@@ -213,6 +224,11 @@ func _begin(spec: Dictionary, step_index: int) -> void:
 
 
 func _attack(delta: float, direction: Vector3) -> void:
+	if _wants_guard and phase != Phase.ACTIVE and _guarding():
+		drive = Vector3.ZERO
+		gienia.relax()
+		_enter(State.BLOCK)
+		return
 	var length: float = [_spec.windup, _spec.active, _spec.recover][phase]
 	if phase != Phase.RECOVER and not drive.is_zero_approx():
 		var heading := atan2(-drive.x, -drive.z)
@@ -292,7 +308,21 @@ func nearest(reach: float, turn_cost: float) -> Node3D:
 	return best
 
 
-## Returns what the blow did: hit, blocked, broken, parried, dodged or none.
+## Whoever is going to hit her first.
+func attacker(reach := 4.0) -> Node3D:
+	var first: Node3D
+	var soonest := INF
+	for foe: Node3D in get_tree().get_nodes_in_group("foes"):
+		if foe.get("threat") and foe.global_position.distance_to(body.global_position) < reach:
+			var eta: float = foe.time_to_impact()
+			if eta < soonest:
+				soonest = eta
+				first = foe
+	return first
+
+
+## Returns what the blow did: hit, blocked, broken, parried, dodged or none. The
+## `hurt` signal also tells an early guard from a plain block.
 func take_hit(hit: Dictionary) -> StringName:
 	if state == State.DOWN or not enabled:
 		return &"none"
@@ -305,8 +335,11 @@ func take_hit(hit: Dictionary) -> StringName:
 	away = away.normalized()
 	var facing: Vector3 = -gienia.global_basis.z
 	if state == State.BLOCK and facing.dot(-away) > 0.1 and not hit.get("unblockable", false):
-		if clock < parry_window and _guard_gap > 0.25:
+		var rested := _raised > GUARD_REST
+		if clock < parry_window and rested:
 			counter = COUNTER_WINDOW
+			# The next blow, from somebody else, may come right away.
+			_since_raise = INF
 			stamina = minf(MAX, stamina + 15.0)
 			hurt.emit(0.0, &"parried")
 			return &"parried"
@@ -314,7 +347,7 @@ func take_hit(hit: Dictionary) -> StringName:
 		_rested = 0.0
 		if stamina > 0.0:
 			body.velocity += away * hit.push * 0.6
-			hurt.emit(0.0, &"blocked")
+			hurt.emit(0.0, &"early" if clock < parry_window + ALMOST and rested else &"blocked")
 			return &"blocked"
 		_wound(hit.damage * 0.5, away, 0.95, hit.push)
 		hurt.emit(hit.damage * 0.5, &"broken")

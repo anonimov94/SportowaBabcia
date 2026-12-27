@@ -56,6 +56,8 @@ func _run() -> void:
 	await _click()
 	_check(await _wait(60, func(): return dummy.hits > 0), "Trening na manekinie")
 	await _wait(60, func(): return combat.state == combat.State.FREE)
+	if tip:
+		await _practice(dummy)
 	await _use("exit")
 	await _arrive("parking")
 	_check(main.state.stage == &"night", "Zapis przy wyjściu z piwnicy")
@@ -107,6 +109,22 @@ func _run() -> void:
 	if not failed:
 		print("OK: cała misja, %s, %d s gry" % ["skrót przez garaże" if tip else "główna brama", frames / 60])
 	quit(1 if failed else 0)
+
+
+## Three counters on the sparring dummy finish the lesson.
+func _practice(dummy: Node3D) -> void:
+	await _use("spar")
+	for i in 3:
+		_check(await _wait(400, func(): return dummy.cue), "Błysk trenażera")
+		await _ticks(15)
+		_mouse(MOUSE_BUTTON_RIGHT, true)
+		_check(await _wait(60, func(): return combat.counter > 0.0), "Kontra na treningu")
+		_mouse(MOUSE_BUTTON_RIGHT, false)
+		await _ticks(2)
+		await _click()
+		await _wait(60, func(): return combat.state == combat.State.FREE)
+	_check(dummy.partner == null and main.place.spots["spar"].enabled, "Trening kontry zaliczony")
+	_check(combat.health == 100.0, "Trening nie odbiera zdrowia")
 
 
 func _open() -> void:

@@ -70,6 +70,25 @@ func _run() -> void:
 		await _shot("fight3", 10)
 		main.player.combat._dodge(Vector3.LEFT)
 		await _shot("dodge", 11)
+	if _wanted("counter"):
+		await _stage(&"night", true)
+		main.player.place(Vector3(5.8, 0, -7.4), 0.0, Vector2(0.3, -0.2))
+		main.squad.alert()
+		await _until(func(): return main.squad.members.any(func(foe): return foe.threat and foe.clock > 0.08 and not foe.cue))
+		await _shot("counter_windup", 1)
+		await _until(func(): return main.squad.members.any(func(foe): return foe.cue and foe.time_to_impact() < 0.26))
+		await _shot("counter_flash", 1)
+		var combat: Node = main.player.combat
+		var from: Vector3 = main.player.position - main.player.gienia.global_basis.z
+		combat._enter(combat.State.BLOCK)
+		combat.take_hit({"damage": 8.0, "push": 2.0, "from": from})
+		await _shot("counter_parried", 6)
+	if _wanted("spar"):
+		await _stage(&"basement", true)
+		main.player.place(Vector3(-2.1, 0.06, -0.5), 0.2, Vector2(0.5, -0.2))
+		main._practise()
+		await _until(func(): return main.place.dummy.cue and main.place.dummy.time_to_impact() < 0.26)
+		await _shot("spar_flash", 1)
 	if _wanted("boss"):
 		await _stage(&"boss", true)
 		await _shot("boss_far", 40)
@@ -116,6 +135,13 @@ func _stage(stage: StringName, dressed := false) -> void:
 
 func _frames(count: int) -> void:
 	for i in count:
+		await process_frame
+
+
+func _until(ready: Callable) -> void:
+	for i in 900:
+		if ready.call():
+			return
 		await process_frame
 
 

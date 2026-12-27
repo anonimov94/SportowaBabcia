@@ -13,6 +13,7 @@ var _idle := 0
 
 
 func _initialize() -> void:
+	OS.add_logger(preload("res://tests/watch.gd").new(self))
 	# Pass "-- 7" to try another sequence of enemy decisions.
 	var chosen := OS.get_cmdline_user_args()
 	seed(int(chosen[0]) if chosen else 73)
@@ -111,17 +112,22 @@ func _check(condition: bool, message: String) -> void:
 
 
 ## Looks for the closest standing enemy, walks up, hits, and defends against
-## visible wind-ups. Uses input events only.
-func _fight(limit: int, done: Callable) -> bool:
+## visible wind-ups. Uses input events only. With a `reflex` in seconds it waits for
+## the flash like a person and raises the guard that much later.
+func _fight(limit: int, done: Callable, reflex := 0.0) -> bool:
 	var held := {}
+	var seen := 0.0
 	for i in limit:
 		if done.call() or combat.health <= 0.0:
 			break
 		var foe: Node3D = combat.nearest(40.0, 0.0)
 		var threat := false
+		var flash := false
 		for other in get_nodes_in_group("foes"):
 			if other.get("threat") and other.threatens(player):
 				threat = true
+				flash = flash or other.cue
+		seen = seen + 1.0 / 60.0 if flash else 0.0
 		if foe:
 			var offset := foe.global_position - player.global_position
 			player.camera.yaw = atan2(-offset.x, -offset.z)
@@ -137,7 +143,7 @@ func _fight(limit: int, done: Callable) -> bool:
 				_hold(held, KEY_D, false)
 				continue
 			_hold(held, KEY_W, not near and not threat)
-			_hold(held, MOUSE_BUTTON_RIGHT, threat)
+			_hold(held, MOUSE_BUTTON_RIGHT, threat and (reflex == 0.0 or seen >= reflex))
 			var heavy: bool = foe.shielded() and combat.stamina > 45.0
 			_hold(held, KEY_F, near and not threat and heavy and i % 12 < 4)
 			_hold(held, MOUSE_BUTTON_LEFT, near and not threat and not heavy and i % 12 < 4)

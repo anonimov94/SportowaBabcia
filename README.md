@@ -27,7 +27,7 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 | Sprint / cichy chód | Shift / C | RT / LB |
 | Lekki cios, do trzech w serii | Lewy przycisk myszy | X |
 | Ciężki cios, przełamuje gardę | F | RB |
-| Blok, a tuż przed ciosem kontra | Prawy przycisk myszy | LT |
+| Blok, a przy błysku pięści kontra | Prawy przycisk myszy | LT |
 | Unik | Spacja | B |
 | Torebka / laska | Q | Krzyżak w prawo |
 | Pilnowanie celu | Tab lub środkowy przycisk | R3 |
@@ -38,7 +38,7 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 
 Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, teraz jest **C**.
 
-**Podpowiedzi.** Wykrzyknik nad głową zapowiada cios. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
+**Podpowiedzi.** Pomarańczowy wykrzyknik znaczy, że wróg bierze zamach. Gdy błyśnie pięść i zabrzmi krótki dzwonek, podnieś gardę, a potem oddaj z podwójną siłą. Czerwonego wykrzyknika nie da się zablokować. Strzałka przy krawędzi pokazuje cios spoza kadru. Kontrę możesz poćwiczyć w piwnicy na manekinie. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
 
 W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
 
@@ -47,7 +47,7 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | Etap | Stan |
 |---|---|
 | S01 · Ruch i kamera | Działa. Trasa w teście ukończona 3/3. |
-| S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, kontra i trzy typy przeciwników. |
+| S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, trzy typy przeciwników i kontra po błysku pięści, z treningiem w piwnicy. |
 | S05–S08 · Misja | Sklep, piwnica, podwórko, parking, dwie drogi, boss, zapis i jednorazowa nagroda. |
 | S09 · Docelowa oprawa | Otwarte. Gienia i reszta postaci to robocze modele zbudowane w kodzie. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
@@ -76,7 +76,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `strike` | Po 10 ciosów każdą bronią, jedno trafienie na zamach, zasięg i serię. |
 | `defense` | Brak obrony, blok, unik, kontrę, wyczerpanie i porażkę. |
 | `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
-| `boss` | Szarżę, odsłonięcie i trzy pojedynki. |
+| `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
+| `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
 | `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
 | `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
 | `menu` | Logo i przyciski w czterech rozmiarach okna, od 1024 × 768 do 2560 × 1080. |

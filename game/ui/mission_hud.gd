@@ -6,6 +6,7 @@ const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const RED := Color("f03946")
 const TEAL := Color("3fd0c0")
+const Tell := preload("res://combat/tell.gd")
 const MARGIN := 24.0
 const LETTERS_PER_SECOND := 70.0
 
@@ -142,6 +143,7 @@ func _draw() -> void:
 	if active:
 		_edges()
 		_over_heads()
+		_arrows()
 		_goal()
 		if show_vitals and player and not _lines:
 			_vitals()
@@ -232,7 +234,8 @@ func _vitals() -> void:
 	_bar(at + Vector2(27, 34), 318, 19, combat.health / 100.0, tint, _shown_health / 100.0)
 	_bar(at + Vector2(22, 64), 268, 10, combat.stamina / 100.0, TEAL if combat.stamina > 25 else GOLD)
 	if combat.counter > 0.0:
-		_middle(size.y * 0.7, "KONTRA!", 30, GOLD)
+		var pulse := 1.0 + 0.08 * sin(Time.get_ticks_msec() * 0.02)
+		_middle(size.y * 0.7, "Oddaj:  %s" % ("X" if gamepad else "LPM"), roundi(32 * pulse), GOLD)
 
 
 func _boss_bar() -> void:
@@ -271,6 +274,35 @@ func _over_heads() -> void:
 		spot.x -= _width(item.text, pixels) / 2
 		draw_string_outline(_bold, spot, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, 7, Color(0.05, 0.07, 0.15, tint.a))
 		draw_string(_bold, spot, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, tint)
+
+
+## Blows building up outside the picture, as directions on the screen.
+func warnings() -> Array:
+	var found := []
+	var camera := get_viewport().get_camera_3d()
+	if not camera or not player or not squad:
+		return found
+	for foe in squad.members:
+		if not foe.threat:
+			continue
+		var chest: Vector3 = foe.global_position + Vector3.UP * 1.2
+		if not camera.is_position_behind(chest) and Rect2(size * 0.06, size * 0.88).has_point(camera.unproject_position(chest)):
+			continue
+		var offset: Vector3 = (foe.global_position - player.global_position).rotated(Vector3.UP, -camera.global_rotation.y)
+		found.append({"way": Vector2(offset.x, offset.z).normalized(), "tint": Tell.FLASH if foe.cue else foe.tell.tint, "now": foe.cue})
+	return found
+
+
+func _arrows() -> void:
+	for arrow in warnings():
+		var way: Vector2 = arrow.way
+		var across := way.orthogonal()
+		var reach := 1.25 if arrow.now else 1.0
+		var at: Vector2 = size / 2 + way * size.y * 0.34
+		for layer in [[34.0, INK], [26.0, arrow.tint]]:
+			var wide: float = layer[0] * reach
+			draw_colored_polygon(PackedVector2Array([at + way * wide, at + across * wide - way * wide * 0.5,
+					at - way * wide * 0.1, at - across * wide - way * wide * 0.5]), layer[1])
 
 
 func _prompt() -> void:

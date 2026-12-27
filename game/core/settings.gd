@@ -4,9 +4,9 @@ extends RefCounted
 const DEFAULTS := {&"music": 0.35, &"effects": 0.9, &"sensitivity": 1.0, &"difficulty": 1, &"quality": 2, &"fullscreen": false}
 const LIMITS := {&"music": [0.0, 1.0], &"effects": [0.0, 1.0], &"sensitivity": [0.2, 3.0], &"difficulty": [0, 2], &"quality": [0, 2]}
 const DIFFICULTY := [
-	{"name": "Spokojna emerytura", "damage": 0.55, "health": 0.85, "attackers": 1, "parry": 0.28},
-	{"name": "Osiedlowa", "damage": 1.0, "health": 1.0, "attackers": 2, "parry": 0.2},
-	{"name": "Koło Gospodyń Specjalnych", "damage": 1.35, "health": 1.15, "attackers": 3, "parry": 0.15},
+	{"name": "Spokojna emerytura", "damage": 0.55, "health": 0.85, "attackers": 1, "parry": 0.36},
+	{"name": "Osiedlowa", "damage": 1.0, "health": 1.0, "attackers": 2, "parry": 0.28},
+	{"name": "Koło Gospodyń Specjalnych", "damage": 1.35, "health": 1.15, "attackers": 3, "parry": 0.2},
 ]
 const QUALITY := ["Niska", "Średnia", "Wysoka"]
 

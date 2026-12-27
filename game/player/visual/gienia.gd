@@ -116,6 +116,11 @@ func weapon_segment() -> PackedVector3Array:
 	return [node.global_position, node.global_transform * Vector3(0, -Model.WEAPON_LENGTH[_held], 0)]
 
 
+## The hand that strikes.
+func fist() -> Vector3:
+	return _grips[1].global_position
+
+
 func update_motion(speed: float, delta: float) -> void:
 	_motion = move_toward(_motion, clampf(speed, 0.0, SPRINT), delta * 36.0)
 	var stride := minf(1.0, _motion / 1.7)
