@@ -10,7 +10,7 @@ Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.
 
 Po podsumowaniu wybierz **Następny dzień**. Zaczyna się wtedy próbny wieczór drugiej sprawy, **„Dwie w cenie jednej”**. Szewc odbiera ziemniaki, a od ceny zależy, jak Gienia dostanie się do budki na parkingu.
 
-**Następny wieczór** prowadzi na bazar pod wiaduktem. Dwóch kluczy do budki kasjerki pilnują Siostry Promocja, Danka Rabat i Baśka Gratis. Plac jest na razie z prostych brył, a walka jest już pełna.
+Po odzyskaniu kwitu **Następny dzień** to sobota. Rano pan Czesław zamawia włoszczyznę na rosół, a wieczorem Gienia idzie na bazar pod wiaduktem. Na plac prowadzą **trzy drogi**: brama z ochroną, luka za plecami patrolu i krata przy torach. Tam czekają Siostry Promocja, Danka Rabat i Baśka Gratis, z dwoma kluczami do budki kasjerki.
 
 Z dwoma kluczami w kieszeni Gienia siada nad **albumem** i opowiada swoje życie. Każda karta to osobny poziom, z zapłatą i respektem na osiedlu:
 
@@ -30,6 +30,10 @@ Publiczna strona ma jeszcze wersję sprzed bazaru i albumu.
 ![Kolejka pod Społem zimą 1981 roku, w witrynach stoi ocet](docs/album-1981.webp)
 
 ![Dyskoteka na podwórku, pasy pod nogami ostrzegają przed basem](docs/album-dyskoteka.webp)
+
+![Bazar pod wiaduktem nocą, kolorowe stragany i lampki, w głębi kasa i brama główna](docs/targ-straganow.webp)
+
+![Gienia idzie na bramę główną, pilnuje jej dwóch ochroniarzy](docs/targ.webp)
 
 ![Baśka dzwoni i wzywa siostrę, wokół niej rozchodzą się żółte kręgi](docs/bazar.webp)
 
@@ -83,6 +87,19 @@ Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, tera
 
 Krąg wokół Gieni pokazuje, jak daleko słychać kroki, a smuga latarki, co widzi strażnik. Znak zapytania nad głową rośnie, zanim podniesie alarm. Okucie można oddać do zamknięcia sklepu, a sprzęt wypróbować w piwnicy.
 
+**Trzy drogi na plac bazaru.** Każdą można przejść bez wracania do sklepu.
+
+| Droga | Czego potrzeba | Na co uważać |
+|---|---|---|
+| Brama główna | Niczego | Dwaj ochroniarze mają klucz, a trzeci z latarką dołączy do walki. |
+| Luka między straganami | Dobrej chwili, pomaga filc albo skrzynka | Patrol widzi i słyszy. Stragany tłumią kroki. |
+| Tory | Karty pana Czesława albo okucia laski | Co kilkanaście sekund jedzie pociąg. Dzwonek ostrzega, a hałas zagłusza kroki. |
+
+- **Pan Czesław.** Oddasz mu 2 zł za zawyżoną wagę: 28 zł i karta kolejowa. Sprzedasz większą siatkę: 35 zł i skrzynka po pomarańczach.
+- **Skrzynka.** Stań i trzymaj **C**. Latarka zobaczy tylko skrzynkę. W ruchu nie działa.
+- **Alarm.** Luka i furtka się zatrzaskują. Pokonaj ochronę, a brama się otworzy.
+- **Skąd przychodzisz, tak zaczynasz.** Od luki Gienia zachodzi siostry od tyłu i zyskuje chwilę. Od torów staje przy stojaku z koszykami.
+
 **Siostry Promocja.** Danka bije mocno z przodu, Baśka zachodzi z boku.
 
 - **Dzwonek.** Gdy Baśka podnosi dzwonek, traf ją, zanim skończy. Inaczej siostry uderzą razem i trzeba dwóch gard, jedna po drugiej.
@@ -125,7 +142,8 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą wszystko, od nowej gry do ostatniej karty albumu. Otwarte: fizyczny pad, odsłuch i eksport Linux. |
 | S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
 | S14 · Zamówienie i ulepszenie | Drugi dzień z zeszytem, ceną, dwoma ulepszeniami, patrolem i kratą. |
-| S15 · Siostry Promocja | Plac bazaru w prostych bryłach i walka z dwiema siostrami: dzwonek, koszyki, markiza i dwa klucze. |
+| S15 · Siostry Promocja | Walka z dwiema siostrami: dzwonek, koszyki, markiza i dwa klucze. |
+| S16 · Trzy drogi na bazar | Sobota z panem Czesławem, brama, patrol, skrzynka, tory z pociągiem i kolorowe stragany. |
 | A1 · Respekt i chodzik | Punkty, pięć rang, utarg, przysługi, cztery nowe bronie i chodzik na zawołanie. |
 | A2–A5 · Album Gieni | Cztery poziomy: wyścig 1971, działki, kolejka 1981 i dyskoteka, z trzema nowymi typami przeciwników i dwoma bossami. |
 
@@ -133,7 +151,7 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S16–S37](docs/KAMPANIA.md) klucze sióstr prowadzą do budki kasjerki i dalej aż do przetwórni Barona Buraka, który ma pralkę Gieni. Są tam też kolejne bronie i umiejętności. Najbliższy krok to trzy drogi na bazar. Ich zasady działają już na parkingu.
+W [planie kampanii S17–S37](docs/KAMPANIA.md) klucze sióstr prowadzą do budki kasjerki i dalej aż do przetwórni Barona Buraka, który ma pralkę Gieni. Są tam też kolejne bronie i umiejętności. Najbliższy krok to finał bazaru w budce kasjerki. Gotowe polecenie na następną sesję jest w [docs/PROMPT.md](docs/PROMPT.md).
 
 ### Testy
 
@@ -155,7 +173,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `throw` | Pięć rzutów przy ścianie, pięć przerwanych chwytów, rzut w kompana i w kartony, trzy bójki oraz 40 rzutów po całym parkingu. |
 | `evening` | Drugi dzień w trzech wariantach z tego samego zapisu: kasę i towar po restarcie, zeszyt, patrol, kratę i bramę. |
 | `duet` | Siostry Promocja: zapowiedzi ciosów, dzwonek, przerwanie, ostatnią siostrę, koszyki i pojedynki z kontrami i samą gardą. Jedną próbę wybiera dopisek, np. `-- 73 dzwonek`. |
-| `bazaar` | Drogę od podsumowania do dwóch kluczy z jedną porażką, zapis, stojak i markizę. Dopiski: `-- 73 walka`, `-- 73 bez`, `-- 73 sprzet`. |
+| `market` | Sobotę z panem Czesławem i trzy drogi na plac: alarm, bramę, patrol, skrzynkę, tory, pociąg i powrót po porażce. Dopiski: `czeslaw`, `alarm`, `brama`, `patrol`, `skrzynka`, `tory`, `pociag`, `porazka`. |
+| `bazaar` | Całą sobotę od podsumowania do dwóch kluczy z jedną porażką, zapis, stojak i markizę. Dopiski: `-- 73 walka`, `-- 73 bez`, `-- 73 sprzet`. |
 | `respect` | Punkty, rangi, utarg, przysługi, jednorazowe nagrody i starsze zapisy. |
 | `arsenal` | Każdą nową broń, cios z rozbiegu i chodzik. Dopiski: `rece`, `trzepaczka`, `walek`, `parasolka`, `siatka`, `autobus`, `chodzik`. |
 | `race` | Bieg czysty, bez skoków, z potknięciami i na najtrudniejszym poziomie. Dopiski: `czysto`, `bez`, `trudno`, `latwo`. |
@@ -163,7 +182,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `queue` | Kolejkę obronioną, zostawioną samą sobie i kłótnię z cwaniakiem. Dopiski: `obrona`, `bierna`, `klotnia`. |
 | `disco` | Dyskotekę: ostrzeżenia, rytm, suwak, kolumny i parasolkę. Dopiski: `calosc`, `pasy`, `parasolka`, `rytm`, `suwak`, `kolumny`. |
 | `album` | Cztery karty na jednym zapisie, z zakupem, porażką i restartem. |
-| `fair` | Uczciwe walki albumu torebką i laską, bez leczenia. Podaj ziarno i miejsce, np. `-- 1 king`, `sebix`, `plots` albo `yard`. |
+| `fair` | Uczciwe walki torebką i laską, bez leczenia. Podaj ziarno i miejsce, np. `-- 1 king`, `sebix`, `plots`, `yard` albo `market` (ochrona przy bramie). |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
 | `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
 | `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |
@@ -181,6 +200,7 @@ Zrzuty scen i postaci oraz pomiar płynności wymagają karty graficznej.
 ```sh
 godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
+godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd -- 20 targ
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd -- 20 bazar
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd -- 20 dyskoteka
 godot --path game --resolution 1520x720 --script res://tests/figures.gd -- KATALOG
@@ -208,7 +228,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 
 Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64. Do uruchomienia `SportowaBabcia.exe` nie potrzeba Godota ani innych plików. Plik nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie na innym komputerze.
 
-Gotowy plik sprawdzisz automatem. Przechodzi oba dni, wieczór na bazarze, cały album i trzy warianty sprzedaży w ok. półtorej minuty, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
+Gotowy plik sprawdzisz automatem. Przechodzi oba dni, sobotę na bazarze, cały album, trzy warianty sprzedaży i trzy próby skradania w ok. dwie minuty, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
 
 ```sh
 python tools/play_export.py build/windows/SportowaBabcia.exe KATALOG

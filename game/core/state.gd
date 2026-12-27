@@ -9,12 +9,16 @@ const REWARD := 73
 const ORDER_PRICE := 30
 const DISCOUNT := 10
 const FERRULE_PRICE := 10
+## Vegetables for Sunday's broth: what the scales owed Mr Czesław, and what more he takes.
+const STEW_PRICE := 30
+const SCALES := 2
+const EXTRA := 5
 const STAGES: Array[StringName] = [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"done",
-		&"order", &"evening", &"dusk", &"patrol", &"closed", &"bazaar", &"keys",
+		&"order", &"evening", &"dusk", &"patrol", &"closed", &"saturday", &"market", &"bazaar", &"keys",
 		&"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
 ## What follows each summary, and what Gienia wears then.
 const NEXT := {
-	&"done": [&"order", &"apron"], &"closed": [&"bazaar", &"tracksuit"], &"keys": [&"race", &"young"],
+	&"done": [&"order", &"apron"], &"closed": [&"saturday", &"apron"], &"keys": [&"race", &"young"],
 	&"medal": [&"errand", &"apron"], &"jars": [&"queue", &"coat"], &"paper": [&"noise", &"apron"],
 }
 ## Points on the estate, the name that goes with them and what it brings.
@@ -36,7 +40,7 @@ const STYLE := 5
 const FAVOUR := 10
 const FEE := 20
 const FIELDS := ["stage", "parsley", "money", "tip", "outfit", "weapon", "health", "soup", "rewarded", "seconds", "hits", "counters", "falls",
-		"potatoes", "order", "ferrule", "clue", "alarm", "respect", "honours", "owned", "spare", "rush", "falls_before"]
+		"potatoes", "order", "ferrule", "clue", "alarm", "respect", "honours", "owned", "spare", "rush", "falls_before", "stew", "way"]
 
 static var path := "user://zapis.json"
 
@@ -73,6 +77,16 @@ var spare := &"cane"
 var rush := false
 ## Falls before the current page of the album.
 var falls_before := 0
+## Saturday's order: "honest" brings an old driver's card, "crate" leaves a solid crate.
+var stew := &""
+## How she got to the square of the market: "gate", "back" or "tracks".
+var way := &""
+var card: bool:
+	get:
+		return stew == &"honest"
+var crate: bool:
+	get:
+		return stew == &"crate"
 ## Felt under the trainers is what the cobbler gives for the discount.
 var soles: bool:
 	get:
@@ -194,6 +208,16 @@ func sell_potatoes(cheaper: bool) -> bool:
 	order = &"discount" if cheaper else &"full"
 	potatoes -= 1
 	money += ORDER_PRICE - (DISCOUNT if cheaper else 0)
+	return true
+
+
+## Returns false if Mr Czesław has already got his vegetables.
+func sell_stew(honest: bool) -> bool:
+	if stew != &"":
+		return false
+	stew = &"honest" if honest else &"crate"
+	parsley -= 1
+	money += STEW_PRICE + (-SCALES if honest else EXTRA)
 	return true
 
 

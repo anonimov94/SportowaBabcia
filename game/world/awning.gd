@@ -17,7 +17,7 @@ const SHADOW := Vector2(1.7, 1.9)
 const HEIGHT := 2.5
 const CRANK_AT := Vector3(-0.9, 0, 1.45)
 const TURN := {"from": Vector2(-0.35, 0.35), "to": Vector2(0.25, -0.5), "folded": 0.9, "bend": 0.1}
-const STRIPES := [Color("8d96a8"), Color("5d6679")]
+const STRIPES := [Color("f1dfb8"), Color("3f9c95")]
 
 var state := State.ROLLED
 var clock := 0.0

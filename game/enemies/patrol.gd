@@ -18,6 +18,10 @@ const ALARM := Color("ff4a3d")
 ## The one who walks. `leg` is the corner he is heading for.
 var guard: CharacterBody3D
 var leg := 1
+## A crate that Gienia may be under, see world/crate.gd.
+var cover: Node3D
+## Tells whether something louder than steps is going on.
+var noise := Callable()
 
 var _squad: Node
 var _player: CharacterBody3D
@@ -116,12 +120,19 @@ func _offset(foe: Node3D) -> Vector3:
 
 
 func sees(foe: Node3D) -> bool:
+	return lights(foe) and not (cover and cover.hides(foe.global_position))
+
+
+## His torch reaches her, whatever she looks like.
+func lights(foe: Node3D) -> bool:
 	var offset := _offset(foe)
 	var ahead: Vector3 = -foe.figure.global_basis.z
 	return offset.length() < SIGHT and ahead.angle_to(offset) < HALF_VIEW and not _wall_between(foe)
 
 
 func hears(foe: Node3D) -> bool:
+	if noise.is_valid() and noise.call():
+		return false
 	var speed := Vector2(_player.velocity.x, _player.velocity.z).length()
 	var reach: float = Steps.reach(speed, _soles)
 	var distance := _offset(foe).length()

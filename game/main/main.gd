@@ -18,14 +18,16 @@ const PLACES := {
 	"shop": preload("res://world/shop.gd"),
 	"basement": preload("res://world/basement.gd"),
 	"parking": preload("res://world/parking.gd"),
+	"market": preload("res://world/market.gd"),
 	"bazaar": preload("res://world/bazaar.gd"),
 	"stadium": preload("res://world/stadium.gd"),
 	"allotment": preload("res://world/allotment.gd"),
 	"queue": preload("res://world/queue.gd"),
 	"courtyard": preload("res://world/courtyard.gd"),
 }
-## Places of the album direct themselves.
+## Newer places direct themselves.
 const CHAPTERS := {
+	"market": preload("res://main/market.gd"),
 	"stadium": preload("res://main/race.gd"),
 	"allotment": preload("res://main/plots.gd"),
 	"queue": preload("res://main/line.gd"),
@@ -40,7 +42,7 @@ const STARTS := {
 	&"epilogue": ["shop", "start"], &"done": ["shop", "start"],
 	&"order": ["shop", "start"], &"evening": ["shop", "start"], &"dusk": ["basement", "start"],
 	&"patrol": ["parking", "start"], &"closed": ["shop", "start"],
-	&"bazaar": ["bazaar", "start"], &"keys": ["shop", "start"],
+	&"saturday": ["shop", "start"], &"market": ["market", "start"], &"bazaar": ["bazaar", "start"], &"keys": ["shop", "start"],
 	&"race": ["stadium", "start"], &"medal": ["shop", "start"], &"errand": ["shop", "start"],
 	&"plots": ["allotment", "start"], &"king": ["allotment", "boss"], &"jars": ["shop", "start"],
 	&"queue": ["queue", "start"], &"paper": ["shop", "start"], &"noise": ["shop", "start"],
@@ -49,6 +51,10 @@ const STARTS := {
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const BOSS_TALK := 7.0
+## How close the sisters let her come: from behind they don't notice, from the tracks they do.
+const SISTERS_TALK := {&"back": 2.4, &"tracks": 10.6}
+## A sister caught with her back turned loses this long.
+const SURPRISED := 1.8
 const LESSON := 3
 ## Gienia on the title screen stands like in the logo: a low lunge, the cane pointed at you.
 const LOGO_POSE := {"from": Vector2(0.45, -0.32), "to": Vector2(0.45, -0.32), "twist": 0.35, "bend": 0.16}
@@ -62,7 +68,7 @@ var player: CharacterBody3D
 var squad: Node
 var boss: Node3D
 var patrol: Node3D
-## Directs the places of the album. Older places are directed below.
+## Directs the newer places. Older ones are directed below.
 var chapter: Node
 ## Gienia waits for a signal.
 var hold := false
@@ -70,6 +76,7 @@ var nearby: Node3D
 ## True while the screen is dark between places.
 var moving := false
 
+var _talk_from := BOSS_TALK
 var _customer: Node3D
 var _thugs: Array[Node3D] = []
 var _slow := 0.0
@@ -80,6 +87,7 @@ var _clock := 0.0
 var _wants_mouse := false
 var _had_mouse := false
 var _lost_mouse := false
+var _fade: Tween
 
 @onready var world := $World
 @onready var hud := $Overlay/HUD
@@ -169,7 +177,7 @@ func _physics_process(delta: float) -> void:
 	hud.effort = place.awning.progress() if place_name == "bazaar" else 0.0
 	if nearby and (nearby.in_fight or not (squad.alerted and not squad.members.is_empty() and squad._standing() > 0)):
 		hud.prompt = nearby.label
-	if is_instance_valid(boss) and not boss.awake and player.global_position.distance_to(boss.global_position) < BOSS_TALK:
+	if is_instance_valid(boss) and not boss.awake and player.global_position.distance_to(boss.global_position) < _talk_from:
 		_meet_boss()
 
 
@@ -239,6 +247,7 @@ func _write_notes() -> void:
 		return
 	if not state.second_case():
 		return
+	var saturday: bool = State.STAGES.find(state.stage) >= State.STAGES.find(&"saturday")
 	menu.notes.append("Kasa: %d zł      Partie ziemniaków: %d" % [state.money, state.potatoes])
 	if state.order == &"":
 		menu.notes.append("Szewc Mietek: partia ziemniaków, umówione %d zł. Odbiór dzisiaj." % State.ORDER_PRICE)
@@ -248,14 +257,20 @@ func _write_notes() -> void:
 	else:
 		menu.notes.append("Szewc Mietek: zapłacił %d zł, bez rabatu." % State.ORDER_PRICE)
 		if state.ferrule:
-			menu.notes.append("Na noc: metalowe okucie laski od ślusarza Zenka. Podważy kratę przy śmietnikach.")
-		else:
+			menu.notes.append("Na noc: metalowe okucie laski od ślusarza Zenka. Podważy kratę %s." % ("przy torach na bazarze" if saturday else "przy śmietnikach"))
+		elif not saturday:
 			menu.notes.append("Na noc: bez ulepszenia. Zostaje główna brama, patrol słyszy kroki.")
+	if state.card:
+		menu.notes.append("Pan Czesław: rosół za 28 zł, uczciwie. Dał starą kartę przejazdową. Otwiera wszystko, co kolejowe.")
+	elif state.crate:
+		menu.notes.append("Pan Czesław: rosół za 35 zł. Zostawił solidną skrzynkę. Kto pod nią stoi i trzyma C, tego latarka nie widzi.")
+	elif state.stage == &"saturday":
+		menu.notes.append("Pan Czesław: włoszczyzna na niedzielny rosół, umówione %d zł. Odbiór dzisiaj." % State.STEW_PRICE)
 	if state.clue:
 		menu.notes.append("Dowód: oryginał kwitu numer 73, moje pismo, dwa razy skasowany.")
 	else:
 		menu.notes.append("Trop: oryginał kwitu numer 73 wisi na budce na parkingu.")
-	if state.stage == &"bazaar":
+	if state.stage in [&"saturday", &"market", &"bazaar"]:
 		menu.notes.append("Trop: drugi raz kasują na bazarze pod wiaduktem. Budka kasjerki ma dwa zamki, a klucze noszą Siostry Promocja.")
 	elif state.stage == &"keys":
 		menu.notes.append("Dwa klucze od budki kasjerki na bazarze. Zdobyte w promocji.")
@@ -359,6 +374,7 @@ func _apply_settings() -> void:
 
 
 func _show_title() -> void:
+	_stop_fade()
 	get_tree().paused = false
 	_normal_speed()
 	mode = &"menu"
@@ -398,7 +414,7 @@ func _resume() -> void:
 	mode = &"play"
 	_grab_mouse(true)
 	var start: Array = STARTS[state.stage]
-	_go(start[0], start[1])
+	_go(start[0], state.way if state.stage == &"bazaar" and state.way != &"" else start[1])
 
 
 # --- Places ----------------------------------------------------------------------
@@ -421,6 +437,7 @@ func _clear() -> void:
 	hold = false
 	chapter = null
 	boss = null
+	_talk_from = BOSS_TALK
 	patrol = null
 	nearby = null
 	player = null
@@ -437,15 +454,24 @@ func _clear() -> void:
 
 
 func _go(where: String, entry: String) -> void:
+	_stop_fade()
 	moving = true
 	if player:
 		player.control = false
-	var fade := create_tween()
-	fade.tween_property(hud, "fade", 1.0, 0.28)
-	fade.tween_callback(_build.bind(where, entry))
-	fade.tween_interval(0.12)
-	fade.tween_callback(func(): moving = false)
-	fade.tween_property(hud, "fade", 0.0, 0.35)
+	_fade = create_tween()
+	_fade.tween_property(hud, "fade", 1.0, 0.28)
+	_fade.tween_callback(_build.bind(where, entry))
+	_fade.tween_interval(0.12)
+	_fade.tween_callback(func(): moving = false)
+	_fade.tween_property(hud, "fade", 0.0, 0.35)
+
+
+## A quick hand can leave a place which still fades in. Then the first change must not
+## give the controls back in the middle of the second.
+func _stop_fade() -> void:
+	if _fade:
+		_fade.kill()
+	moving = false
 
 
 func _build(where: String, entry: String) -> void:
@@ -465,7 +491,9 @@ func _build(where: String, entry: String) -> void:
 		elif state.stage == &"patrol":
 			state.alarm = true
 			_goal("Noc · Parking", "Alarm! Rozpraw się z patrolem")
-			_say_something(&"noticed", 1.0))
+			_say_something(&"noticed", 1.0)
+		elif state.stage == &"bazaar":
+			_sisters_fight())
 	world.add_child(squad)
 	player = Player.instantiate()
 	world.add_child(player)
@@ -486,11 +514,11 @@ func _build(where: String, entry: String) -> void:
 	_apply_settings()
 	hud.player = player
 	hud.squad = squad
-	if state.second_case() and where in ["basement", "parking"]:
+	if state.second_case() and where in ["basement", "parking", "market"]:
 		world.add_child(Steps.new(player, state.soles))
 	for spot in place.spots:
 		place.spots[spot].used.connect(_on_used.bind(spot))
-	if state.album():
+	if state.album() or CHAPTERS.has(where):
 		chapter = CHAPTERS.get(where, Mornings).new()
 		chapter.main = self
 		world.add_child(chapter)
@@ -522,7 +550,7 @@ func _goal(where: String, what: String) -> void:
 
 func _show_till(on := true) -> void:
 	hud.money = state.money if on else -1
-	hud.stock = "ziemniaki: %d" % state.potatoes if state.second_case() else "pietruszka: %d" % state.parsley
+	hud.stock = "ziemniaki: %d" % state.potatoes if state.second_case() and state.stage != &"saturday" else "pietruszka: %d" % state.parsley
 	hud.standing = "respekt %d · %s" % [state.respect, state.rank_name()] if state.respect else ""
 
 
@@ -634,6 +662,19 @@ func _enter_shop() -> void:
 			Sound.music(&"day")
 			_goal("Następny poranek · Warzywniak", "Kwit w zeszycie")
 			_finish()
+		&"saturday":
+			Sound.music(&"day")
+			place.spots.notebook.enabled = true
+			if state.stew != &"":
+				_goal("Sobota · Warzywniak", "Zamknij sklep i idź na bazar")
+				place.spots.door.label = "Zamknij sklep i idź na bazar"
+				place.spots.door.enabled = true
+				return
+			_goal("Sobota · Warzywniak", "Obsłuż pana Czesława")
+			_customer = Actor.create(world, &"czeslaw", Vector3(-0.7, 0, 1.4), 0.0)
+			place.spots.counter.label = "Obsłuż pana Czesława"
+			place.spots.counter.enabled = true
+			_later(0.6, func(): Sound.play(&"bell"))
 		&"keys":
 			Sound.music(&"day")
 			_goal("Następny poranek · Warzywniak", "Dwa klucze od budki")
@@ -650,12 +691,21 @@ func _on_used(spot: String) -> void:
 				_talk(Lines.MORNING_AFTER, _after_reward, _customer)
 			elif state.stage == &"order":
 				_talk(Lines.COBBLER, _after_potatoes, _customer)
+			elif state.stage == &"saturday":
+				_talk(Lines.CZESLAW, _after_stew, _customer)
 			else:
 				_talk(Lines.ORDER, _after_order, _customer)
 		"door":
 			place.spots.door.enabled = false
 			place.close(true)
 			Sound.play(&"shutter")
+			if state.stage == &"saturday":
+				place.spots.notebook.enabled = false
+				state.outfit = &"tracksuit"
+				player.combat.health = 100.0
+				_save(&"market")
+				_talk(Lines.CLOSING_SATURDAY, func(_answer): _go("market", "start"))
+				return
 			var second: bool = state.stage == &"evening"
 			_save(&"dusk" if second else &"basement")
 			place.spots.notebook.enabled = false
@@ -747,6 +797,20 @@ func _after_potatoes(answer: int) -> void:
 		_enter_shop(), _customer)
 
 
+func _after_stew(answer: int) -> void:
+	var before: int = state.money
+	if not state.sell_stew(answer == 0):
+		return
+	Sound.play(&"till")
+	place.show_parsley(state.parsley)
+	_show_till()
+	_save(&"saturday")
+	hud.popup(player.global_position + Vector3(0, 1.7, 0.9), "+%d zł" % (state.money - before), GOLD, 30)
+	_talk(Lines.CZESLAW_HONEST if state.card else Lines.CZESLAW_CRATE, func(_answer):
+		_customer.walk(Vector3(0, 0, 3.6), 0.0, true)
+		_enter_shop(), _customer)
+
+
 ## The evening is over once the receipt is safe. Nobody has to walk back.
 func _after_receipt(_answer: int) -> void:
 	state.clue = true
@@ -790,7 +854,7 @@ func _finish() -> void:
 	mode = &"over"
 	_write_notes()
 	menu.next_day = state.stage in State.NEXT
-	menu.next_label = {&"closed": "Następny wieczór", &"keys": "Otwórz album Gieni"}.get(state.stage, "Następny dzień")
+	menu.next_label = {&"keys": "Otwórz album Gieni"}.get(state.stage, "Następny dzień")
 	menu.verdict = "KWIT ODZYSKANY" if state.clue else "SPRAWA ZAŁATWIONA"
 	menu.summary = [
 		"„Dwie w cenie jednej” · pierwszy wieczór",
@@ -808,7 +872,7 @@ func _finish() -> void:
 	if state.stage == &"keys":
 		menu.verdict = "DWA KLUCZE"
 		menu.summary = [
-			"„Dwie w cenie jednej” · wieczór na bazarze",
+			"„Dwie w cenie jednej” · wieczór na bazarze%s" % {&"gate": ", przez bramę", &"back": ", za plecami patrolu", &"tracks": ", od strony torów"}.get(state.way, ""),
 			"Siostry Promocja: wyprzedane. Oba klucze od budki kasjerki są u Gieni.",
 			"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
 			"W kasie: %d zł     Gienia siada z albumem. Ma co opowiadać." % state.money,
@@ -965,7 +1029,7 @@ func _meet_boss() -> void:
 		chapter.met()
 		return
 	if place_name == "bazaar":
-		_talk(Lines.SISTERS, _promotion, boss)
+		_talk({&"back": Lines.SISTERS_BEHIND, &"tracks": Lines.SISTERS_TRACKS}.get(state.way, Lines.SISTERS), _promotion, boss)
 		return
 	_talk(Lines.BOSS, func(_answer):
 		Sound.music(&"boss")
@@ -994,8 +1058,11 @@ func _enter_bazaar() -> void:
 	_goal("Wieczór · Bazar pod wiaduktem", "Podejdź do budki kasjerki")
 	squad.watching = false
 	squad.awning = place.awning
-	squad.add(&"danka", place.DANKA_AT, PI)
-	squad.add(&"baska", place.BASKA_AT, PI)
+	# From behind the stalls Gienia finds them bent over the invoices.
+	var facing := 0.0 if state.way == &"back" else PI
+	_talk_from = SISTERS_TALK.get(state.way, BOSS_TALK)
+	squad.add(&"danka", place.DANKA_AT, facing)
+	squad.add(&"baska", place.BASKA_AT, facing)
 	squad.rang.connect(_on_rang)
 	squad.called_off.connect(func(): hud.popup(squad.baska.global_position + Vector3.UP * 2.3, "ODWOŁANE!", GOLD, 28))
 	squad.left_alone.connect(func(foe): hud.bark(Lines.BARKS[StringName(foe.kind + "_alone")][0], foe.data.name.get_slice(" ", 0)))
@@ -1004,11 +1071,19 @@ func _enter_bazaar() -> void:
 
 
 func _promotion(_answer: int) -> void:
+	squad.alert()
+
+
+## After the talk, or at once if Gienia strikes first.
+func _sisters_fight() -> void:
 	Sound.music(&"boss")
 	_goal("Wieczór · Bazar pod wiaduktem", "Zdobądź oba klucze od Sióstr Promocja")
 	hud.toast("Baśka podnosi dzwonek? Traf ją, zanim skończy.")
 	place.fight_on(true)
-	squad.alert()
+	if state.way == &"back":
+		for sister in squad.members:
+			sister.tangle(SURPRISED)
+			hud.popup(sister.global_position + Vector3.UP * 2.2, "ZASKOCZONA!", GOLD, 26)
 
 
 func _on_rang() -> void:

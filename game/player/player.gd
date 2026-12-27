@@ -4,6 +4,8 @@ const Sound := preload("res://core/sound.gd")
 
 ## Cleared while Gienia talks or a menu covers the game.
 var control := true
+## Under a crate, see world/crate.gd.
+var hidden := false
 
 @onready var camera := $Camera
 @onready var gienia := $Gienia
@@ -36,7 +38,7 @@ func _physics_process(delta: float) -> void:
 		camera.track(global_position, combat.focus.global_position, delta)
 	camera.follow(global_position, delta)
 	# If there's no space behind Gienia, don't look through the back of her head.
-	gienia.visible = camera.distance > 0.78
+	gienia.visible = camera.distance > 0.78 and not hidden
 
 
 func _turn(direction: Vector3, guarding: bool, sprinting: bool, delta: float) -> void:

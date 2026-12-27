@@ -1,14 +1,19 @@
 extends "res://world/builder.gd"
-## The square before the cashier's booth at the market under the viaduct, in plain blocks.
-## Gienia comes in through the gate on +Z, the booth is on -Z. On her left stands a stall
-## with an awning, on her right a rack of baskets. The rest of the market comes later.
+## The square before the cashier's booth at the market under the viaduct. Gienia comes in
+## through the gate on +Z, through a gap between the stalls or from the tracks on +X. The
+## booth is on -Z. By the left wall stands a stall with an awning, by the tracks a rack of
+## baskets. The rest of the market is in market.gd.
 
 const Spot := preload("res://world/spot.gd")
 const Awning := preload("res://world/awning.gd")
 const Baskets := preload("res://world/baskets.gd")
 const CONCRETE := Color("5a6274")
 const DARK := Color("3b4254")
-const CLOTH := [Color("7e879b"), Color("666f84"), Color("8b8494")]
+const WOOD := Color("9a6a42")
+const TEAL := Color("3f9c95")
+const PALE := Color("f1dfb8")
+## Cloths of the stalls. A little faded, so the sisters stand out against them.
+const CLOTHS := [[Color("b63a45"), PALE], [Color("3c6f9c"), PALE], [Color("4a8a55"), Color("e8c05a")], [Color("7d5596"), PALE]]
 const FUCHSIA := Color("e8509a")
 const HALF := 12.0
 const DEEP := 12.0
@@ -18,30 +23,46 @@ const RACK_AT := Vector3(7.4, 0, -6.6)
 const CHARGES := 2
 
 var spots := {}
-var entries := {"start": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)]}
+var entries := {
+	"start": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)],
+	"gate": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)],
+	"back": [Vector3(-7.1, 0, -2.4), -0.72, Vector2(-0.72, -0.16)],
+	"tracks": [Vector3(9.7, 0, -5.0), PI / 2 - 0.2, Vector2(PI / 2 - 0.2, -0.16)],
+}
 var awning: Node3D
 var charges := CHARGES
+## Stalls behind the gate as [middle, width], and what closes the row between them.
+var _row := [[-9.6, 4.2], [-4.6, 4.8], [8.0, 7.2]]
+var _posts := [[-7.25, 0.5], [-1.95, 0.6], [0.25, 3.4], [3.95, 0.5], [11.85, 0.5]]
+## How far the lamps of the square shine.
+var _shine := 7.5
 var _shelves: Array[Node3D] = []
 var _fighting := false
 var _spilled: Node3D
 
 
 func _ready() -> void:
-	_rng.seed = 17
-	_light_up()
-	_ground()
-	_walls()
-	_booth()
-	_flush()
-	_stalls()
-	_viaduct()
-	_rack()
+	_square()
 	awning = Awning.create(self, Vector3(-8.0, 0, -6.4))
 	spots = {
 		"rack": Spot.create(self, "Pchnij stojak z koszykami", RACK_AT + Vector3(0, 0, 0.9), 1.6),
 		"crank": awning.spot,
 	}
 	spots.rack.in_fight = true
+
+
+func _square() -> void:
+	_rng.seed = 17
+	_light_up()
+	_ground()
+	_walls()
+	_fence()
+	_booth()
+	_flush()
+	_stalls()
+	_shut_gate()
+	_viaduct()
+	_rack()
 
 
 ## Things to use in the fight work only as long as it lasts.
@@ -95,7 +116,7 @@ func _light_up() -> void:
 	add_child(moon)
 	for lamp in [[Vector3(-7.6, 3.4, -9.6), 2.6], [Vector3(7.6, 3.4, -9.6), 2.6], [Vector3(0, 3.0, -8.9), 2.8],
 			[Vector3(-7.6, 3.4, -2.4), 2.8], [Vector3(7.6, 3.4, -2.4), 2.8], [Vector3(0.6, 3.6, -4.2), 2.2]]:
-		_light(lamp[0], Color("ffbf7d"), lamp[1], 7.5)
+		_light(lamp[0], Color("ffbf7d"), lamp[1], _shine)
 
 
 func _ground() -> void:
@@ -119,7 +140,10 @@ func _walls() -> void:
 	_solid(Vector3(-HALF - 0.2, 1.4, -DEEP / 2), Vector3(0.4, 2.8, DEEP + 0.4), CONCRETE)
 	_box(Vector3(-HALF - 0.2, 2.86, -DEEP / 2), Vector3(0.5, 0.14, DEEP + 0.4), DARK)
 	_flush()
-	# A fence along the tracks. The grate in it belongs to a later evening.
+
+
+## Along the tracks. The door in it is shut on this side.
+func _fence() -> void:
 	_collision(Vector3(HALF + 0.1, 1.4, -DEEP / 2), Vector3(0.2, 2.8, DEEP + 0.4))
 	for i in 25:
 		_box(Vector3(HALF + 0.1, 1.15, -DEEP + i * 0.5), Vector3(0.05, 2.3, 0.05), Color("7d879c"))
@@ -139,7 +163,7 @@ func _booth() -> void:
 	_lit(Vector3(-0.55, 1.75, -DEEP + 1.21), Vector3(1.9, 0.95, 0.04), Color("ffdf9a"))
 	for x in [-1.2, -0.55, 0.1]:
 		_box(Vector3(x, 1.75, -DEEP + 1.24), Vector3(0.05, 0.95, 0.04), DARK)
-	_box(Vector3(-0.55, 1.2, -DEEP + 1.34), Vector3(2.2, 0.08, 0.32), CLOTH[0])
+	_box(Vector3(-0.55, 1.2, -DEEP + 1.34), Vector3(2.2, 0.08, 0.32), WOOD)
 	_box(Vector3(1.35, 1.1, -DEEP + 1.21), Vector3(0.9, 2.1, 0.04), CONCRETE.darkened(0.15))
 	for y in [0.95, 1.35]:
 		_box(Vector3(1.05, y, -DEEP + 1.25), Vector3(0.16, 0.2, 0.06), Color("d8a13a"))
@@ -150,41 +174,73 @@ func _booth() -> void:
 
 func _stalls() -> void:
 	# A row behind the gate, with their backs to the rest of the market.
-	for stall in [[-9.6, 4.2], [-4.6, 4.8], [8.0, 7.2]]:
-		_stall(Vector3(stall[0], 0, 0.7), stall[1])
+	for i in _row.size():
+		_stall(Vector3(_row[i][0], 0, 0.7), _row[i][1], i)
 		_flush()
-	for x in [-7.25, -1.95, 0.25, 3.95, 11.85]:
-		_solid(Vector3(x, 1.2, 0.4), Vector3(0.5 if x != 0.25 else 3.4, 2.4, 0.3) if x != -1.95 else Vector3(0.6, 2.4, 0.3), CONCRETE)
-	# The gate is shut behind her.
+	for post in _posts:
+		_solid(Vector3(post[0], 1.2, 0.4), Vector3(post[1], 2.4, 0.3), CONCRETE)
+	_flush()
+	# The stall under the awning: a counter, posts and a beam for the cloth.
+	var at := Vector3(-8.0, 0, -6.4)
+	_solid(at + Vector3(-2.7, 0.5, 0), Vector3(1.0, 1.0, 3.4), TEAL.darkened(0.35))
+	_box(at + Vector3(-2.7, 1.04, 0), Vector3(1.15, 0.08, 3.6), WOOD)
+	for i in 5:
+		_goods(at + Vector3(-2.7, 1.08, -1.36 + i * 0.68), i)
+	for side in [-1, 1]:
+		_solid(at + Vector3(1.72, 1.25, side * 1.95), Vector3(0.12, 2.5, 0.12), DARK)
+		_solid(at + Vector3(-1.95, 1.25, side * 1.95), Vector3(0.12, 2.5, 0.12), DARK)
+		_box(at + Vector3(-0.4, 2.55, side * 1.95), Vector3(4.6, 0.1, 0.1), DARK)
+	for i in 9:
+		_box(at + Vector3(-0.9, 2.62, -1.78 + i * 0.445), Vector3(3.6, 0.04, 0.44), PALE if i % 2 else TEAL, Vector3(0, 0, -0.03))
+	_flush()
+
+
+## The gate is shut behind her.
+func _shut_gate() -> void:
 	_collision(Vector3(2.85, 1.3, 0.4), Vector3(2.0, 2.6, 0.2))
 	for i in 8:
 		_box(Vector3(2.05 + i * 0.24, 1.2, 0.4), Vector3(0.05, 2.4, 0.05), Color("8d96a8"))
 	for y in [0.2, 2.3]:
 		_box(Vector3(2.85, y, 0.4), Vector3(1.9, 0.08, 0.08), DARK)
 	_flush()
-	# The stall under the awning: a counter, posts and a beam for the cloth.
-	var at := Vector3(-8.0, 0, -6.4)
-	_solid(at + Vector3(-2.7, 0.5, 0), Vector3(1.0, 1.0, 3.4), CLOTH[1])
-	_box(at + Vector3(-2.7, 1.04, 0), Vector3(1.15, 0.08, 3.6), CLOTH[0])
-	for side in [-1, 1]:
-		_solid(at + Vector3(1.72, 1.25, side * 1.95), Vector3(0.12, 2.5, 0.12), DARK)
-		_solid(at + Vector3(-1.95, 1.25, side * 1.95), Vector3(0.12, 2.5, 0.12), DARK)
-		_box(at + Vector3(-0.4, 2.55, side * 1.95), Vector3(4.6, 0.1, 0.1), DARK)
-	for i in 9:
-		_box(at + Vector3(-0.9, 2.62, -1.78 + i * 0.445), Vector3(3.6, 0.04, 0.44), CLOTH[i % 2], Vector3(0, 0, -0.03))
-	_flush()
 
 
-func _stall(at: Vector3, wide: float) -> void:
-	_solid(at + Vector3(0, 0.5, 0), Vector3(wide, 1.0, 1.1), CLOTH[1])
+func _stall(at: Vector3, wide: float, look: int) -> void:
+	var cloth: Array = CLOTHS[look % CLOTHS.size()]
+	_solid(at + Vector3(0, 0.5, 0), Vector3(wide, 1.0, 1.1), cloth[0].darkened(0.3))
+	_box(at + Vector3(0, 1.03, 0), Vector3(wide + 0.06, 0.06, 1.2), WOOD)
 	_collision(at + Vector3(0, 1.6, 0.4), Vector3(wide, 3.2, 0.3))
 	_box(at + Vector3(0, 1.5, 0.45), Vector3(wide, 3.0, 0.1), DARK)
+	# From behind it is corrugated iron and yesterday's posters.
+	for i in int(wide / 0.3):
+		_box(at + Vector3(i * 0.3 - wide / 2 + 0.17, 1.5, 0.52), Vector3(0.15, 3.0, 0.05), Color("56708a").darkened(0.12 * (i % 3)))
+	for i in int(wide / 1.7):
+		var poster := at + Vector3(i * 1.7 - wide / 2 + 0.95, 1.55 + 0.12 * (i % 2), 0.56)
+		_box(poster, Vector3(0.72, 0.96, 0.02), CLOTHS[(i + look + 1) % 4][1], Vector3(0, 0, 0.05 * (1 - 2 * (i % 2))))
+		_box(poster + Vector3(0, 0.16, 0.012), Vector3(0.5, 0.34, 0.02), CLOTHS[(i + look) % 4][0], Vector3(0, 0, 0.05 * (1 - 2 * (i % 2))))
 	var count := roundi(wide / 0.6)
 	for i in count:
-		_box(at + Vector3((i + 0.5) * wide / count - wide / 2, 2.55, -0.2), Vector3(wide / count, 0.05, 1.7), CLOTH[i % 2], Vector3(0.22, 0, 0))
+		_box(at + Vector3((i + 0.5) * wide / count - wide / 2, 2.55, -0.2), Vector3(wide / count, 0.05, 1.7), cloth[i % 2], Vector3(0.22, 0, 0))
 	for i in int(wide / 0.8):
-		var spot := at + Vector3(i * 0.8 - wide / 2 + 0.5, 1.12, -0.1)
-		_box(spot, Vector3(0.62, 0.22, 0.6), CLOTH[2].darkened(_rng.randf_range(0.0, 0.25)))
+		_goods(at + Vector3(i * 0.8 - wide / 2 + 0.5, 1.06, -0.1), i + look)
+
+
+## A box of something: vegetables, slippers, cassettes or washing powder.
+func _goods(at: Vector3, kind: int) -> void:
+	_box(at + Vector3.UP * 0.08, Vector3(0.62, 0.16, 0.6), WOOD.darkened(0.15 + _rng.randf_range(0.0, 0.15)))
+	match kind % 4:
+		0:
+			for i in 9:
+				_ball(at + Vector3((i % 3 - 1) * 0.18, 0.2, (int(i / 3.0) - 1) * 0.18), Vector3.ONE * 0.19, PRODUCE[(kind / 4) % 3].darkened(_rng.randf_range(0.1, 0.3)))
+		1:
+			for i in 6:
+				_box(at + Vector3((i % 3 - 1) * 0.19, 0.2, 0.14 - 0.28 * int(i / 3.0)), Vector3(0.12, 0.09, 0.24), [Color("b05a6e"), Color("5a7fa0"), Color("a88a4a")][i % 3])
+		2:
+			for i in 8:
+				_box(at + Vector3(-0.25 + i * 0.07, 0.23, 0), Vector3(0.045, 0.16, 0.42), [Color("d8d2c0"), Color("40465c"), Color("c06a4a")][i % 3], Vector3(0, 0, 0.12))
+		_:
+			for i in 4:
+				_box(at + Vector3((i % 2) * 0.28 - 0.14, 0.3, 0.13 - 0.26 * int(i / 2.0)), Vector3(0.24, 0.3, 0.16), [Color("4f8fc0"), Color("d8b84a")][i % 2])
 
 
 ## The road overhead: a dark lid and pillars behind the walls.

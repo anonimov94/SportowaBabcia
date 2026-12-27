@@ -160,6 +160,8 @@ func _run() -> void:
 		await _disco()
 	if _wanted("bazaar"):
 		await _bazaar()
+	if _wanted("market"):
+		await _market()
 	if _wanted("closed"):
 		await _stage(&"closed", false, {"order": &"full", "ferrule": true, "clue": true})
 		await _shot("closed", 60)
@@ -360,9 +362,77 @@ func _queue() -> void:
 		main.hud.advance()
 		await _frames(2)
 
+## Saturday with Mr Czesław, the three ways, the crate, the train and the sisters surprised.
+func _market() -> void:
+	await _stage(&"saturday", false, {"order": &"full", "money": 133, "clue": true})
+	await _shot("market_shop", 60)
+	main._on_used("counter")
+	await _shot("market_czeslaw", 90)
+	for i in 6:
+		main.hud.advance()
+		await _frames(3)
+	await _shot("market_choice", 90)
+	main.hud.hush()
+	await _stage(&"market", true, {"order": &"discount", "stew": &"crate", "money": 48, "clue": true})
+	await _until(func(): return main.mode == &"talk")
+	for i in 4:
+		await _shot("market_story%d" % i, 70)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _shot("market_start", 30)
+	var guard: Node3D = main.patrol.guard
+	main.patrol.set_physics_process(false)
+	main.player.place(Vector3(-9.4, 0, 10.6), 0.0, Vector2(0.0, -0.2))
+	guard.global_position = Vector3(-8.0, 0, 2.4)
+	await _shot("market_corner", 30)
+	main.player.place(Vector3(-9.0, 0, 4.0), 0.0, Vector2(-0.8, -0.2))
+	guard.global_position = Vector3(-5.4, 0, 2.4)
+	Input.action_press("walk")
+	Input.action_press("move_forward")
+	await _shot("market_sneak", 20)
+	Input.action_release("move_forward")
+	main.player.place(Vector3(-9.6, 0, 3.6), 0.6, Vector2(0.9, -0.2))
+	guard.global_position = Vector3(-10.0, 0, 7.6)
+	guard.beat = Callable()
+	guard.figure.rotation.y = -0.1
+	await _shot("market_crate", 45)
+	Input.action_release("walk")
+	main.player.place(Vector3(0.6, 0, 12.6), 0.0, Vector2(-0.35, -0.12))
+	await _shot("market_lane", 20)
+	main.player.place(Vector3(3.0, 0, 8.2), 0.0, Vector2(0.0, -0.12))
+	await _shot("market_gate", 4)
+	main.player.place(Vector3(10.4, 0, 11.4), -0.6, Vector2(-0.6, -0.14))
+	await _shot("market_grate", 20)
+	main.place.open_grate()
+	main.player.place(Vector3(13.0, 0, 9.4), 0.0, Vector2(0.0, -0.14))
+	main.place.train.clock = 13.2
+	await _shot("market_warning", 40)
+	main.player.place(Vector3(13.0, 0, 7.2), 0.0, Vector2(-0.25, -0.12))
+	main.place.train.clock = 15.6
+	await _shot("market_train", 24)
+	main.place.train.clock = 2.0
+	main.player.place(Vector3(13.0, 0, -2.8), 0.0, Vector2(0.5, -0.14))
+	await _shot("market_door", 30)
+	main.player.place(Vector3(3.0, 0, 5.4), 0.0, Vector2(0.2, -0.2))
+	main.squad.alert()
+	await _shot("market_alarm", 70)
+	for way in ["back", "tracks"]:
+		await _stage(&"bazaar", true, {"order": &"full", "way": StringName(way)})
+		await _shot("market_%s" % way, 30)
+	await _stage(&"bazaar", true, {"order": &"full", "way": &"back"})
+	main.player.place(Vector3(-2.6, 0, -7.1), -0.6, Vector2(-0.6, -0.16))
+	await _until(func(): return main.mode == &"talk")
+	await _shot("market_behind", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	await _shot("market_surprised", 10)
+
+
 ## Where each story camera starts and passes halfway: nothing may stand in its way.
 func _views() -> void:
-	for stage: StringName in [&"race", &"plots", &"queue", &"yard"]:
+	for stage: StringName in [&"race", &"plots", &"queue", &"yard", &"market"]:
 		await _stage(stage, true)
 		await _until(func(): return main.mode == &"talk")
 		main.chapter.set_process(false)

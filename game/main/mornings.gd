@@ -4,9 +4,9 @@ extends "res://main/chapter.gd"
 
 const Actor := preload("res://world/actor.gd")
 const VISITS := {
-	&"errand": {"who": &"halina", "goal": "Trzeci dzień · Warzywniak", "serve": "Obsłuż panią Halinę", "door": "Jedź na działki", "next": &"plots", "place": "allotment",
+	&"errand": {"who": &"halina", "goal": "Poniedziałek · Warzywniak", "serve": "Obsłuż panią Halinę", "door": "Jedź na działki", "next": &"plots", "place": "allotment",
 		"talk": Story.ERRAND, "gift": Story.ERRAND_GIFT, "sold": Story.ERRAND_SOLD},
-	&"noise": {"who": &"szewc", "goal": "Czwarty dzień · Warzywniak", "serve": "Obsłuż szewca Mietka", "door": "Wyjdź na podwórko", "next": &"yard", "place": "courtyard",
+	&"noise": {"who": &"szewc", "goal": "Wtorek · Warzywniak", "serve": "Obsłuż szewca Mietka", "door": "Wyjdź na podwórko", "next": &"yard", "place": "courtyard",
 		"talk": Story.NOISE, "gift": Story.NOISE_GIFT, "sold": Story.NOISE_SOLD},
 }
 

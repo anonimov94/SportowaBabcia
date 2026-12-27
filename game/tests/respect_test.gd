@@ -83,7 +83,7 @@ func _ranks() -> void:
 
 ## Saves from before the album know nothing about respect. Finished cases count.
 func _older_saves() -> void:
-	for row in [["night", 0], ["done", 20], ["evening", 20], ["closed", 40], ["bazaar", 40], ["keys", 65]]:
+	for row in [["night", 0], ["done", 20], ["evening", 20], ["closed", 40], ["saturday", 40], ["market", 40], ["bazaar", 40], ["keys", 65]]:
 		_write({"version": 1, "stage": row[0], "money": 123, "weapon": "cane", "outfit": "apron", "falls": 5})
 		var old := State.read()
 		_check(old != null and old.respect == row[1], "Zapis %s: respekt %s" % [row[0], old.respect if old else "brak"])

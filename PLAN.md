@@ -4,15 +4,17 @@
 
 ## Punkt wznowienia
 
-**Pierwsza misja, drugi dzień, walka na bazarze i cały Album Gieni są grywalne.** Uruchom `godot --path game` i wybierz „Nowa gra”. Kto ma już dwa klucze, otwiera album z podsumowania przyciskiem „Otwórz album Gieni”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **12/14**.
+**Pierwsza misja, drugi dzień, sobota na bazarze z trzema drogami i cały Album Gieni są grywalne.** Uruchom `godot --path game` i wybierz „Nowa gra”. Kto ma już dwa klucze, otwiera album z podsumowania przyciskiem „Otwórz album Gieni”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **12/14**.
+
+**Bazar** zaczyna się po kwicie przyciskiem „Następny dzień”. Rano zamówienie pana Czesława, wieczorem brama, luka za patrolem albo tory, potem walka z siostrami. Miejsce jest w `game/world/market.gd` (plac w `bazaar.gd`), przebieg w `game/main/market.gd`, pociąg i skrzynka w `train.gd` i `crate.gd`.
 
 **Album** to cztery poziomy: wyścig 1971, działki, kolejka 1981 i dyskoteka. Do tego dochodzą respekt z rangami, zarobki, chodzik z arsenałem i cztery nowe bronie. Zasady i liczby są w [planie kampanii](docs/KAMPANIA.md), teksty w `game/main/story.gd`, a każdy poziom ma parę plików: miejsce w `game/world/` i przebieg w `game/main/`.
 
-**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą wszystko, od nowej gry do ostatniej karty. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Jest tam wersja sprzed S15. Stronę odświeża `tools/publish_web.py`, po zgodzie autora. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
+**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą wszystko, od nowej gry do ostatniej karty. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Jest tam wersja sprzed S15, bez bazaru i albumu. Stronę odświeża `tools/publish_web.py`, po zgodzie autora. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
-**Następny krok: S16 z [planu kampanii](docs/KAMPANIA.md), trzy drogi na plac bazaru.** Zacznij od testu, w którym patrol na bazarze wykrywa Gienię, a misję nadal da się skończyć przez bramę. Zasady bramy, patrolu i kraty działają już na parkingu (`evening_test`), plac i walka stoją w `bazaar.gd` i `duet.gd`.
+**Następny krok: S17 z [planu kampanii](docs/KAMPANIA.md), finał bazaru w budce kasjerki.** Zacznij od testu, w którym Gienia po zdobyciu dwóch kluczy podchodzi do budki, wymienia kopię faktury na oryginał, a po dwukrotnym wczytaniu rano ma jedno rozliczenie i jeden kwit. Gotowe polecenie do wklejenia na początku sesji jest w [docs/PROMPT.md](docs/PROMPT.md).
 
-**Otwarte sprawy.** Potrzebne są opinia autora o czterech nowych poziomach i walce z siostrami, fizyczny pad (06) i odsłuch (12). Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
+**Otwarte sprawy.** Potrzebne są opinia autora o bazarze, walce z siostrami i czterech poziomach albumu, fizyczny pad (06) i odsłuch (12). Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -72,7 +74,7 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 | Sesje | Cel |
 |---|---|
 | S13–S14 | Gotowe: chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
-| S15–S17 | „Dwie w cenie jednej” na bazarze. Walka z Siostrami Promocja jest gotowa, następne są trzy drogi do budki kasjerki. |
+| S15–S17 | „Dwie w cenie jednej” na bazarze. Walka z Siostrami Promocja i trzy drogi na plac są gotowe, następny jest finał w budce kasjerki. |
 | A1–A5 | Gotowe: Album Gieni. Respekt, chodzik z arsenałem, wyścig 1971, działki, kolejka 1981 i dyskoteka. |
 | S18–S20 | Druga droga przez działki: dostawa słoików i skrót przez furtkę. Starcie z królem jest gotowe. |
 | S21–S24 | Zaplecze imprezy: magazyn, deszcz i nagranie. Walka z DJ-em Sebixem jest gotowa. |
@@ -245,5 +247,25 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Problemy.** Chodzik potrafił pełznąć, bo celował w punkt za sobą. Strumień wody trafiał w parasolkę w każdej klatce i od razu zabierał całą kondycję. Kolumny nie miały danych, których walka oczekuje od każdego celu, i zgłaszały błędy. Wszystko poprawione, pilnują tego testy.
 - **Nie sprawdzono.** Czy poziomy są zabawne i czy trudność pasuje człowiekowi, nowych dźwięków na słuch, fizycznego pada i słabszego komputera. Podsumowania nadal liczą ciosy ze wszystkich dni łącznie.
 - **Odbiór i następny krok.** Wynik **12/14**. Następny krok to S16, trzy drogi na plac bazaru.
+
+**S16 · Trzy drogi na bazar.** Po kwicie przychodzi sobota. Rano pan Czesław zamawia włoszczyznę, a wieczorem Gienia dostaje się na plac przez bramę, za plecami patrolu albo torami.
+
+- **Zmiany.** Etapy `saturday` i `market` w zapisie, zamówienie rozliczane raz (28 zł i karta albo 35 zł i skrzynka), nowe miejsce z patrolem, ochroną, kratą i nocnym pociągiem, kolorowe stragany w miejsce szarych brył, postać pana Czesława oraz dwa dźwięki. Od luki siostry stoją plecami i tracą chwilę, od torów Gienia staje przy koszykach. Po porażce z siostrami wraca się na plac od tej samej strony.
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/market_test.gd`, osiem części z tabeli w [README](README.md). `bazaar_test` i `album_test` idą teraz całą drogą od podsumowania przez sobotę do kluczy.
+- **Wynik.** Komplet testów projektu: 80 z 80 uruchomień przeszło. Testy `boss`, `enemies`, `counter`, `defense`, `throw`, `training` i `strike` dały dzienniki identyczne jak na `main`.
+- **Uczciwa walka przy bramie.** Automat z torebką, laską i pustą kasą wygrał 6 z 6 prób i stracił 0–8 zdrowia. To mało, więc brama może być dla człowieka za łatwa.
+- **Losowy gracz.** Trzy ziarna (73, 8, 5) po pół godziny, z nowymi etapami `saturday` i `market`, bez blokad i wycieków.
+- **Gotowe wersje.** Plik dla Windows i wersja w Chrome przechodzą całość, od nowej gry do ostatniej karty albumu, oraz osobno alarm, patrol i skrzynkę. Po próbie w Chrome zmieniło się już tylko jedno słowo w rozmowie z panem Czesławem.
+- **Czy test umie zawieść.** Testy łapią 13 podłożonych błędów, m.in. patrol słyszący przez stragany, skrzynkę działającą w ruchu, pociąg potrącający kilka razy i drugą wypłatę za to samo zamówienie. Dwa z nich na początku przeszły niezauważone, dopisano brakujące sprawdzenia.
+- **Płynność.** W 1280 × 720 na RTX 5060 Ti: walka przy bramie średnio 475 FPS i 95. percentyl 2,53 ms, walka z siostrami 707 FPS i 1,73 ms.
+- **Zapis gracza.** Kopia prawdziwego zapisu autora po drugim dniu przechodzi przez sobotę i bazar do ostatniej karty.
+- **Problemy.** Trzy błędy znalezione i poprawione, każdy ma test:
+  - Szybkie naciśnięcie „Następny dzień”, gdy podsumowanie jeszcze się rozjaśniało, na chwilę oddawało sterowanie w starym sklepie, który zaraz znikał. Automat w gotowym pliku wywracał się na tym z błędem pamięci. Nowe przejście kończy teraz poprzednie.
+  - Po alarmie przy torach ochrona szukała drogi przez zatrzaśnięte drzwi i nie dochodziła.
+  - Pierwszy cios w siostry przed rozmową nie zaczynał pojedynku.
+- **Automat gotowych wersji.** Nowa część `drogi` też się wywracała, bo nie otwierała gry przed pierwszą próbą. To był błąd narzędzia, poprawiony w `play_export.py`.
+- **Obejrzano.** Opowieść, wszystkie trzy drogi, pociąg, alarm i wejścia na plac w 960 × 540. Poprawiono kamerę przy wejściach od luki i od torów, szyld przyczepy i liczbę lamp na obiektach.
+- **Nie sprawdzono.** Czy bazar jest ciekawy i czytelny dla człowieka, dźwięku pociągu na słuch, fizycznego pada i słabszego komputera. Zdjęcie skrzynki z bliska pokazuje głównie wieko. Podsumowanie nadal liczy ciosy i upadki ze wszystkich dni łącznie, rozdzieli je S17.
+- **Odbiór i następny krok.** Wynik **12/14**. Następny krok to S17, finał bazaru.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.
