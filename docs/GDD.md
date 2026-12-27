@@ -41,6 +41,18 @@ Po kontrze Gienia może też chwycić odsłoniętego wroga, unieść go na 0,6 s
 
 Przeciwnicy poruszają się równocześnie. Kamera powinna utrzymywać w kadrze bieżący cel i pokazywać nadchodzące zagrożenie. Powalenia mają bawić, bez drastycznych obrażeń.
 
+## Drugi wieczór: cena, zeszyt i patrol
+
+Po pierwszej sprawie zaczyna się drugi dzień. Szewc Mietek odbiera partię ziemniaków umówioną na 30 zł. Za rabat 10 zł podkleja trampki filcem. Przy pełnej cenie Gienia może kupić u ślusarza okucie laski za 10 zł. Oba ulepszenia się wykluczają, bo trampki leżą u szewca, a w kapciach Gienia do ślusarza nie pójdzie. **Zeszyt pod ladą** pokazuje kasę, umowę, ofertę, skutek na noc i zdobyte dowody. Jest też w menu pauzy.
+
+| Ruch | Zasięg kroków bez filcu | Z filcem |
+|---|---:|---:|
+| Cichy chód | 5,6 m | 1,3 m |
+| Bieg | 7,5 m | 3,2 m |
+| Sprint | 11 m | 11 m |
+
+Ściana tłumi hałas do 40%. Strażnik widzi na 8 m w smudze latarki, a wątpliwość narasta ok. pół sekundy, zanim podniesie alarm. Alarm oznacza zwykłą walkę, więc sprawę da się skończyć każdą drogą i z pustą kasą.
+
 ## Obraz i dźwięk
 
 Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska. Końce chusty powiewają w biegu, a cios wychodzi z wykroku. W menu Gienia stoi w pozie z logo.

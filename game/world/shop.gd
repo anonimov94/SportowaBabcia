@@ -15,6 +15,7 @@ var entries := {
 ## Closed for the night: shutters down, lamps off.
 var closed := false
 var _bunches: Array[Node3D] = []
+var _sacks: Array[Node3D] = []
 var _night: Array[Node3D] = []
 var _day: Array[Node3D] = []
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 		"counter": Spot.create(self, "Obsłuż klientkę", Vector3(-0.9, 0, -0.75), 1.5),
 		"door": Spot.create(self, "Zamknij sklep", Vector3(0, 0, 3.0), 1.5),
 		"cellar": Spot.create(self, "Zejdź do piwnicy", Vector3(3.4, 0, -4.0), 1.3),
+		"notebook": Spot.create(self, "Zajrzyj do zeszytu", Vector3(0.9, 0, -0.6), 1.3),
 	}
 	close(closed)
 
@@ -47,6 +49,11 @@ func close(shut: bool) -> void:
 func show_parsley(count: int) -> void:
 	for i in _bunches.size():
 		_bunches[i].visible = i < count
+
+
+func show_potatoes(count: int) -> void:
+	for i in _sacks.size():
+		_sacks[i].visible = i < count
 
 
 func _light_up() -> void:
@@ -137,6 +144,41 @@ func _counter() -> void:
 	_box(Vector3(-0.72, 1.09, 0.4), Vector3(1.1, 0.08, 0.5), Color("e89248"))
 	for i in 12:
 		_bunches.append(_bunch(Vector3(-1.16 + (i % 6) * 0.176, 1.12, 0.3 + (i / 6) * 0.2)))
+
+
+	# The notebook with a pencil.
+	_box(Vector3(0.98, 1.075, 0.36), Vector3(0.3, 0.05, 0.4), Color("2f5f9a"), Vector3(0, 0.25, 0))
+	_box(Vector3(0.98, 1.104, 0.36), Vector3(0.28, 0.012, 0.38), CREAM, Vector3(0, 0.25, 0))
+	for i in 5:
+		_box(Vector3(0.98, 1.112, 0.36) + Vector3(0, 0, -0.12 + i * 0.06).rotated(Vector3.UP, 0.25), Vector3(0.2, 0.004, 0.01), BLUE, Vector3(0, 0.25, 0))
+	_box(Vector3(1.0, 1.122, 0.4), Vector3(0.015, 0.015, 0.2), ORANGE, Vector3(0, 0.9, 0))
+	for i in 4:
+		_sacks.append(_sack(Vector3(1.35 + 0.62 * i, 0, 3.55), i))
+	_collision(Vector3(2.28, 0.4, 3.6), Vector3(2.4, 0.8, 0.5))
+
+
+## One batch of potatoes in jute.
+func _sack(at: Vector3, index: int) -> Node3D:
+	var sack := Node3D.new()
+	sack.position = at
+	var jute := StandardMaterial3D.new()
+	jute.albedo_color = Color("c69a5c").darkened(0.05 * index)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color("d9b36a")
+	for part in [[Vector3(0, 0.32, 0), Vector3(0.54, 0.7, 0.5), jute], [Vector3(0, 0.62, 0), Vector3(0.44, 0.16, 0.42), jute]] \
+			+ range(6).map(func(k): return [Vector3(0.12 * cos(k * 1.05), 0.7, 0.12 * sin(k * 1.05)), Vector3(0.15, 0.11, 0.12), skin]):
+		var ball := MeshInstance3D.new()
+		ball.mesh = SphereMesh.new()
+		ball.mesh.radial_segments = 12
+		ball.mesh.rings = 6
+		ball.mesh.radius = 0.5
+		ball.mesh.height = 1.0
+		ball.scale = part[1]
+		ball.position = part[0]
+		ball.material_override = part[2]
+		sack.add_child(ball)
+	add_child(sack)
+	return sack
 
 
 func _bunch(at: Vector3) -> Node3D:

@@ -22,11 +22,18 @@ const CONTROLS := [
 
 var page := &""
 var summary: Array = []
+var verdict := "SPRAWA ZAŁATWIONA"
+## Set when another day follows this case.
+var next_day := false
+## Pages of the notebook under the counter. Offers are [label, what].
+var notes: Array[String] = []
+var offers: Array = []
 var _box := VBoxContainer.new()
 var _logo := TextureRect.new()
 var _title := ""
 var _sure := false
 var _back := &"title"
+var _reading_from := &""
 var _bold := FontVariation.new()
 var _wide := FontVariation.new()
 
@@ -56,6 +63,8 @@ func can_continue() -> bool:
 
 
 func open(which: StringName) -> void:
+	if which == &"notebook" and page != &"notebook":
+		_reading_from = page
 	page = which
 	visible = true
 	_sure = false
@@ -77,6 +86,8 @@ func open(which: StringName) -> void:
 		&"pause":
 			_title = "PAUZA"
 			_add("Wróć do gry", &"resume")
+			if notes:
+				_add("Zeszyt", &"notebook")
 			_add("Od ostatniego zapisu", &"retry")
 			_add("Ustawienia", &"settings")
 			_add("Sterowanie", &"controls")
@@ -89,10 +100,21 @@ func open(which: StringName) -> void:
 			_add("Wyjdź do menu", &"title")
 			_back = &"fallen"
 		&"over":
-			_title = "SPRAWA ZAŁATWIONA"
+			_title = verdict
 			for line in summary:
 				_label(line, 21)
+			if next_day:
+				_add("Następny dzień", &"next")
+			if notes:
+				_add("Zajrzyj do zeszytu", &"notebook")
 			_add("Wróć do menu", &"title")
+		&"notebook":
+			_title = "ZESZYT POD LADĄ"
+			for line in notes:
+				_label(line, 21)
+			for offer in offers:
+				_add(offer[0], offer[1])
+			_add("Zamknij zeszyt", &"back")
 		&"settings":
 			_title = "USTAWIENIA"
 			_slider("Muzyka", &"music", 0.0, 1.0)
@@ -144,6 +166,11 @@ func go_back() -> void:
 			open(_back)
 		&"pause":
 			chosen.emit(&"resume")
+		&"notebook":
+			if _reading_from == &"":
+				chosen.emit(&"resume")
+			else:
+				open(_reading_from)
 
 
 func _add(label: String, what: StringName) -> void:
@@ -160,10 +187,10 @@ func _add(label: String, what: StringName) -> void:
 func _pick(what: StringName, entry: Button) -> void:
 	Sound.play(&"select", null, -6)
 	match what:
-		&"settings", &"controls":
+		&"settings", &"controls", &"notebook":
 			open(what)
 		&"back":
-			open(_back)
+			go_back()
 		&"new":
 			# Don't throw away somebody's progress by accident.
 			if can_continue() and not _sure:
@@ -180,6 +207,9 @@ func _label(text: String, pixels: int) -> void:
 	label.text = text
 	label.add_theme_font_size_override("font_size", pixels)
 	label.add_theme_color_override("font_color", PAPER)
+	if page == &"notebook":
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 860
 	_box.add_child(label)
 
 

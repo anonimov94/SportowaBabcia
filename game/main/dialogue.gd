@@ -52,9 +52,41 @@ const MORNING_AFTER := [
 	["Gienia", "Proszę zostawić na ladzie. Ja przekażę."],
 ]
 
+# --- "Dwie w cenie jednej" -----------------------------------------------------
+
+const COBBLER := [
+	["Szewc Mietek", "Dzień dobry, pani Gieniu. Ja po swoją partię ziemniaków. Trzydzieści złotych, jak w zeszycie."],
+	["Gienia", "Odłożone, panie Mietku. A co pan taki markotny?"],
+	["Szewc Mietek", "Dwa żuki pod sklepem i jedna faktura. Numer siedemdziesiąt trzy! Oryginał kwitu wisi na budce na parkingu, tylko patrol tam chodzi i nasłuchuje."],
+	["Szewc Mietek", "Opuści pani dziesiątkę, to do wieczora podkleję pani trampki filcem.",
+		["„Dwadzieścia i podklejamy trampki.”", "„Trzydzieści, jak w zeszycie.”"]],
+]
+const COBBLER_DISCOUNT := [
+	["Szewc Mietek", "Będą ciche jak kot na dywanie. Tylko proszę nie biegać, bo sprint słychać nawet w filcu."],
+	["Gienia", "Biegać? W moim wieku? Najwyżej za autobusem."],
+]
+const COBBLER_FULL := [
+	["Szewc Mietek", "Cena to cena. A ślusarz Zenek za dziesięć złotych okuwa laski metalem. Taka końcówka niejedną kratę podważy."],
+	["Gienia", "Mam to w zeszycie. Pomyślę, zanim zamknę."],
+]
+const CLOSING_SECOND := [
+	["Gienia", "Ziemniaki mogę kupić dwa razy. Tych samych to już nie."],
+]
+const STILL_OPEN := [
+	["Gienia", "Sklep otwarty, a ja na parking? Najpierw zamknę, potem interwencja."],
+]
+const GRATE_SHUT := [
+	["Gienia", "Krata siedzi mocno. Drewnianą laską jej nie ruszę, przydałoby się metalowe okucie."],
+]
+const RECEIPT := [
+	["Gienia", "Numer siedemdziesiąt trzy i moje własne pismo. Ktoś kasuje dwa razy za tę samą skrzynkę."],
+	["Gienia", "Oryginał idzie do zeszytu. A na budce zostawię przepis na rosół."],
+]
+
 const BARKS := {
 	&"counter": ["Szybciej, bo mi się rosół gotuje!", "Refleks jak w siedemdziesiątym pierwszym.", "Za wolno, młody."],
 	&"beaten": ["Emerytura mała, ale ambicje duże.", "Następny do kasy proszę.", "Reklamacji nie uwzględniam.", "Myślałeś, że to zwykły warzywniak?"],
+	&"noticed": ["No i masz. Kolano strzyknęło.", "Dobry wieczór. Ja tylko po kwit.", "Jaka głośna ta młodzież."],
 	&"surprise": ["Dobry wieczór. Paragonik?"],
 	&"crash": ["Szlaban był pierwszy.", "Beton na beton. Ładnie."],
 	&"throw": ["Zwrot towaru!", "Makulatura w środy.", "W siedemdziesiątym trzecim rzucałam oszczepem.", "Proszę nie blokować alejki."],

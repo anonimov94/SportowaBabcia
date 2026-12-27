@@ -6,9 +6,9 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Następny krok: S14, zamówienie na ziemniaki, ustalanie ceny i pierwsze ulepszenie** z [planu kampanii](docs/KAMPANIA.md). Zacznij od testu trzech wariantów z tabeli „Pierwsza próba ekonomii”.
+**Następny krok: S12, eksport dla Windows i przejście obu dni z gotowego pliku.** Wymaga zgody użytkownika na pobranie szablonów 4.7.2 (ok. 1,3 GB). Bez zgody zacznij S15 z [planu kampanii](docs/KAMPANIA.md) od bazaru z trzema drogami: brama, patrol i krata działają już na parkingu.
 
-**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). S12 czeka na zgodę użytkownika na pobranie szablonów eksportu 4.7.2 (ok. 1,3 GB). Do tego czasu idą naprzód prace, które ich nie potrzebują.
+**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -67,7 +67,7 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 
 | Sesje | Cel |
 |---|---|
-| S13–S14 | Sprawdzić chwyt i rzut (gotowe) oraz wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
+| S13–S14 | Gotowe: chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
 | S15–S17 | „Dwie w cenie jednej” na bazarze. Trzy drogi do budki kasjerki i walka z Siostrami Promocja. |
 | S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
 | S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście całej kampanii na jednym zapisie. |
@@ -158,5 +158,16 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Płynność.** Nocna walka w 1280 × 720 na RTX 5060 Ti: średnio ok. 540 FPS, 95. percentyl 2,25 ms. Przed dodaniem kartonów było 579 FPS.
 - **Testy.** Wszystkie testy z README przeszły, razem z próbą stabilności.
 - **Nie sprawdzono.** Wyczucia rzutu przez człowieka, odgłosu kartonów na słuch i fizycznego pada. Wynik pozostaje **11/14**. Następny krok to S14.
+
+**S14 · Zamówienie, cena i pierwsze ulepszenie.** Po podsumowaniu pierwszej sprawy przycisk „Następny dzień” zaczyna próbny wieczór „Dwie w cenie jednej”.
+
+- **Zmiany.** Szewc Mietek z własnym modelem, wybór ceny, worki ziemniaków, zeszyt pod ladą z ofertą i zwrotem, próbna krata w piwnicy. Nocą patrol z latarką, który słucha i patrzy, krąg zasięgu kroków, krata przy śmietnikach z zaułkiem i kwit na budce. Po jego zdjęciu gra wraca do sklepu z podsumowaniem.
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/evening_test.gd`. Trzy warianty z zapisu z pustą kasą kończą sprzedaż z 20, 20 i 30 zł, zawsze o jedną partię mniej i tak samo po restarcie. Z filcem cichy chód mija patrol bez alarmu, a sprint go wywołuje. Bez filcu patrol słyszy kroki na tej samej trasie. Okucie otwiera kratę. Bez ulepszenia zostaje brama. Pięć ziaren przeszło.
+- **Czy test umie zawieść.** Oblewają go dwa podłożone błędy: patrol głuchy na zwykłe kroki i zakup bez zapisu.
+- **Zapis.** Stary zapis bez nowych pól wczytuje się z czterema partiami ziemniaków, sprawdza to `state_test`.
+- **Obejrzano.** Sklep, rozmowę, zeszyt, próbną kratę, patrol, zaułek i budkę w 1280 × 720, wieczór i zeszyt także w 2560 × 1080. Poprawiono czapkę szewca, zbyt bladą smugę latarki, ciemną kratę i szyldy widoczne od tyłu w odbiciu lustrzanym.
+- **Płynność.** Pomiar dotyczy nocnej walki z pierwszej sprawy na RTX 5060 Ti: średnio 532 FPS w 2560 × 1061, 95. percentyl 2,27 ms.
+- **Testy.** Wszystkie testy z README przeszły, razem z półgodzinną próbą stabilności na dwóch ziarnach, która obejmuje nowe etapy.
+- **Nie sprawdzono.** Czy patrol i ceny są ciekawe dla gracza, fizycznego pada i odsłuchu. Wynik odbioru pierwszej misji pozostaje **11/14**. Następny krok to eksport dla Windows.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

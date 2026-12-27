@@ -3,7 +3,7 @@ extends "res://tests/mission_test.gd"
 ## restless player who presses anything in every part of the story, with returns to the
 ## menu, saves and retries. Pass "-- 73 5" for five minutes.
 
-const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue"]
+const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol"]
 const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_ESCAPE]
 const RESTLESS := 1200
 
@@ -60,7 +60,10 @@ func _restless(stage: StringName) -> void:
 	var saved := State.new()
 	saved.stage = stage
 	saved.tip = _dice.randf() < 0.5
-	if stage not in [&"morning", &"gang", &"basement"]:
+	saved.ferrule = _dice.randf() < 0.5
+	if stage in [&"evening", &"dusk", &"patrol"]:
+		saved.order = &"full" if saved.ferrule or _dice.randf() < 0.5 else &"discount"
+	if stage not in [&"morning", &"gang", &"basement", &"order", &"evening", &"dusk"]:
 		saved.outfit = &"tracksuit"
 	saved.save()
 	main._on_menu(&"continue")

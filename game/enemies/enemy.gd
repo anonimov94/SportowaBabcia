@@ -39,6 +39,8 @@ var cue: bool:
 		return tell.cue
 var tell: Node3D
 var awake := false
+## What he does until he notices Gienia. Returns the wished velocity.
+var beat := Callable()
 
 var _cooldown := 0.0
 var _step_index := 0
@@ -158,6 +160,8 @@ func _think(delta: float) -> Vector3:
 		State.IDLE:
 			if awake:
 				_enter(State.APPROACH)
+			elif beat.is_valid():
+				return beat.call(delta)
 		State.APPROACH:
 			_face(offset, delta * 9.0)
 			_react(offset)

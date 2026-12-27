@@ -107,6 +107,50 @@ func _run() -> void:
 		await _shot("throw_hit", 16)
 		await _shot("throw_boxes", 14)
 		await _shot("throw_end", 70)
+	if _wanted("order"):
+		await _stage(&"order")
+		await _shot("order", 40)
+		main._on_used("counter")
+		for i in 7:
+			main.hud.advance()
+			await _frames(3)
+		await _shot("order_talk", 90)
+	if _wanted("notebook"):
+		await _stage(&"evening", false, {"order": &"full", "money": 30})
+		await _shot("evening", 40)
+		main._open_notebook()
+		await _shot("notebook", 10)
+		main._on_menu(&"ferrule")
+		await _shot("notebook_bought", 10)
+		main._pause(false)
+	if _wanted("trial"):
+		await _stage(&"dusk", true, {"order": &"full", "ferrule": true})
+		main.player.place(Vector3(1.9, 0, -0.6), PI, Vector2(PI - 0.5, -0.2))
+		await _shot("trial", 20)
+		main._on_used("trial")
+		await _shot("trial_open", 40)
+	if _wanted("patrol"):
+		await _stage(&"patrol", true, {"order": &"discount"})
+		await _shot("patrol_yard", 70)
+		main.player.place(Vector3(7.0, 0, 8.6), -PI / 2, Vector2(-PI / 2, -0.12))
+		await _shot("patrol_grate", 20)
+		main.place.open_grate()
+		main.player.place(Vector3(10.7, 0, 8.4), 0.0, Vector2(0.0, -0.12))
+		await _shot("patrol_alley", 20)
+		main.player.place(Vector3(-4.6, 0, -7.4), -0.5, Vector2(-0.7, -0.22))
+		main.patrol.guard.global_position = Vector3(-1.0, 0, -10.6)
+		Input.action_press("move_forward")
+		Input.action_press("walk")
+		await _shot("patrol_sneak", 40)
+		Input.action_release("move_forward")
+		Input.action_release("walk")
+		main.player.place(Vector3(7.4, 0, -24.9), -0.9, Vector2(-1.9, -0.1))
+		await _shot("patrol_booth", 20)
+		main.player.place(Vector3(-1.4, 0, -13.0), PI, Vector2(0.4, -0.2))
+		await _shot("patrol_doubt", 24)
+	if _wanted("closed"):
+		await _stage(&"closed", false, {"order": &"full", "ferrule": true, "clue": true})
+		await _shot("closed", 60)
 	if _wanted("spar"):
 		await _stage(&"basement", true)
 		main.player.place(Vector3(-2.1, 0.06, -0.5), 0.2, Vector2(0.5, -0.2))
@@ -144,12 +188,14 @@ func _wanted(what: String) -> bool:
 	return only.is_empty() or what in only
 
 
-func _stage(stage: StringName, dressed := false) -> void:
+func _stage(stage: StringName, dressed := false, also := {}) -> void:
 	var state := State.new()
 	state.stage = stage
 	if dressed:
 		state.outfit = &"tracksuit"
 		state.tip = true
+	for field in also:
+		state.set(field, also[field])
 	state.save()
 	main._on_menu(&"continue")
 	while main.moving:

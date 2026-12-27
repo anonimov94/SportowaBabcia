@@ -99,6 +99,7 @@ func _sign(text: String, at: Vector3, scale: float, yaw: float, tint := CREAM) -
 	label.modulate = tint
 	label.outline_modulate = NAVY
 	label.outline_size = 8
+	label.double_sided = false
 	add_child(label)
 
 

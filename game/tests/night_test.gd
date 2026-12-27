@@ -4,7 +4,7 @@ extends SceneTree
 
 const Gienia := preload("res://player/visual/gienia.gd")
 const Neon := preload("res://world/neon.gd")
-const PLACES := ["shop", "basement", "parking"]
+const PLACES := ["shop", "basement", "parking", "basement+", "parking+"]
 
 var failed := false
 
@@ -16,7 +16,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for place_name: String in PLACES:
-		var place: Node3D = load("res://world/%s.gd" % place_name).new()
+		var place: Node3D = load("res://world/%s.gd" % place_name.trim_suffix("+")).new()
+		# With a plus: as on the second evening.
+		if place_name.ends_with("+"):
+			place.trial = true
 		root.add_child(place)
 		await process_frame
 		_check_lamps(place, place_name)

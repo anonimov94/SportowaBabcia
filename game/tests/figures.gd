@@ -48,7 +48,7 @@ func _run() -> void:
 	await _sheet("moves_blows", [&"bag1", &"bag2", &"bag3", &"cane1", &"cane2", &"cane3"], func(): return _gienia(&"tracksuit"))
 	await _sheet("women", [&"front", &"back"], func(): return _gienia(&"apron"))
 	await _sheet("halina", [&"front", &"face"], func(): return _gienia(&"halina"))
-	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz"]:
+	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc"]:
 		await _sheet("gang_" + kind, [&"front", &"quarter", &"back"], func(): return _thug(kind))
 	quit()
 

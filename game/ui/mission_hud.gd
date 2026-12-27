@@ -20,7 +20,7 @@ var objective := ""
 var place := ""
 var prompt := ""
 var money := -1
-var parsley := 0
+var stock := ""
 var hints := false
 ## Darkness over the whole screen while changing places.
 var fade := 0.0
@@ -205,7 +205,6 @@ func _goal() -> void:
 	_text(Vector2(MARGIN + 31, MARGIN + 57), objective, 22, PAPER)
 	if money >= 0:
 		var purse := "%d zł" % money
-		var stock := "pietruszka: %d" % parsley
 		var wide := _width(purse, 24) + _width(stock, 17) + 76
 		_plate(Vector2(size.x - wide - MARGIN - 10, MARGIN), wide, 48, INK)
 		_text(Vector2(size.x - wide - MARGIN + 14, MARGIN + 32), purse, 24, GOLD)

@@ -6,9 +6,13 @@
 
 Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.7.2. Rano sprzedajesz pietruszkę i odmawiasz haraczu. W piwnicy wkładasz czerwony dres, a po zmroku idziesz na parking rozmówić się z ludźmi Kartelu i Januszem Betonem. Przejście trwa kilka minut.
 
+Po podsumowaniu wybierz **Następny dzień**. Zaczyna się wtedy próbny wieczór drugiej sprawy, **„Dwie w cenie jednej”**. Szewc odbiera ziemniaki, a od ceny zależy, jak Gienia dostanie się do budki na parkingu.
+
 ![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
 
 ![Gienia trzyma ochroniarza nad głową, obok stoją puste kartony](docs/rzut.webp)
+
+![Gienia skrada się za patrolem, krąg pokazuje zasięg kroków](docs/patrol.webp)
 
 ![Pani Halina opowiada przy ladzie o nocnej dostawie](docs/sklep.webp)
 
@@ -43,6 +47,16 @@ Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, tera
 
 **Podpowiedzi.** Pomarańczowy wykrzyknik znaczy, że wróg bierze zamach. Gdy błyśnie pięść i zabrzmi krótki dzwonek, podnieś gardę, a potem oddaj z podwójną siłą albo naciśnij **E** i rzuć napastnikiem. Klawiszami ruchu wybierasz kierunek. Najbardziej boli rzut w kartony, a rzut w kompana przewraca obu. Póki Gienia trzyma wroga, drugi może przerwać chwyt ciosem. Janusza nie da się podnieść. Czerwonego wykrzyknika nie da się zablokować. Strzałka przy krawędzi pokazuje cios spoza kadru. Kontrę możesz poćwiczyć w piwnicy na manekinie. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
 
+**Drugi wieczór.** Są trzy drogi do kwitu na budce:
+
+| Umowa rano | Gotówka na start 0 zł | Co daje nocą |
+|---|---:|---|
+| Rabat dla szewca | 20 zł | Filc pod trampkami. Cichym chodem (**C**) przejdziesz za plecami patrolu. Sprint nadal słychać. |
+| Pełna cena i okucie laski z zeszytu | 20 zł | Laska podważa kratę przy śmietnikach. Zaułek omija patrol. |
+| Pełna cena bez zakupu | 30 zł | Zostaje walka przy bramie. |
+
+Krąg wokół Gieni pokazuje, jak daleko słychać kroki, a smuga latarki, co widzi strażnik. Znak zapytania nad głową rośnie, zanim podniesie alarm. Okucie można oddać do zamknięcia sklepu, a sprzęt wypróbować w piwnicy.
+
 W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
 
 ### Postępy i pozostałe prace
@@ -57,12 +71,13 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
 | S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
 | S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
+| S14 · Zamówienie i ulepszenie | Drugi dzień z zeszytem, ceną, dwoma ulepszeniami, patrolem i kratą. |
 
 [Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S14–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
+W [planie kampanii S15–S24](docs/KAMPANIA.md) trop z kwitu prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Zasady trzech dróg działają już na parkingu, a nowe miejsca są na etapie projektowania.
 
 ### Testy
 
@@ -82,6 +97,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
 | `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
 | `throw` | Pięć rzutów przy ścianie, pięć przerwanych chwytów, rzut w kompana i w kartony, trzy bójki oraz 40 rzutów po całym parkingu. |
+| `evening` | Drugi dzień w trzech wariantach z tego samego zapisu: kasę i towar po restarcie, zeszyt, patrol, kratę i bramę. |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
 | `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
 | `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |

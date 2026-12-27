@@ -14,6 +14,13 @@ const GANG := [
 	[&"napastnik", Vector3(3.4, 0, -10.6), PI - 0.4],
 	[&"biegacz", Vector3(7.6, 0, -11.6), PI + 0.3],
 ]
+## The second evening: one walks his round, two watch the gate.
+const GUARDS := [
+	[&"ochroniarz", Vector3(-1.0, 0, -7.4), 0.0],
+	[&"napastnik", Vector3(5.6, 0, -6.6), PI],
+	[&"biegacz", Vector3(7.4, 0, -6.8), PI],
+]
+const ROUND: Array[Vector3] = [Vector3(-1.0, 0, -7.4), Vector3(-1.0, 0, -19.4), Vector3(6.2, 0, -19.4), Vector3(6.2, 0, -10.0)]
 const BOSS_AT := Vector3(0.5, 0, -20.0)
 
 var spots := {}
@@ -21,7 +28,10 @@ var entries := {
 	"start": [Vector3(0, 0, 7.0), 0.0, Vector2(0.0, -0.16)],
 	"boss": [Vector3(3.6, 0, -8.6), 0.0, Vector2(0.2, -0.16)],
 }
+## The second case adds a grate by the bins, an alley behind it and the receipt on the booth.
+var trial := false
 var _gate: StaticBody3D
+var _grate: StaticBody3D
 var _soup: Node3D
 
 
@@ -41,7 +51,7 @@ func _ready() -> void:
 	_flush()
 	_blocks()
 	_flush()
-	_passage_gate()
+	_gate = _bars(Vector3(-5.9, 0, -0.1), 0.0)
 	_thermos()
 	# Something soft and loud to throw people into.
 	for pile in [[Vector3(1.0, 0, -12.4), 0.3], [Vector3(8.2, 0, -14.6), -0.2], [Vector3(-3.4, 0, -18.4), 0.6], [Vector3(4.2, 0, -21.8), 0.1]]:
@@ -53,12 +63,20 @@ func _ready() -> void:
 		"soup": Spot.create(self, "Wypij rosół z termosu", Vector3(2.3, 0, -6.4), 1.5),
 		"home": Spot.create(self, "Wróć do warzywniaka", Vector3(0, 0, 10.0), 1.5),
 	}
+	if trial:
+		_second_evening()
 
 
 func open_passage() -> void:
 	if _gate:
 		_gate.free()
 		_gate = null
+
+
+func open_grate() -> void:
+	if _grate:
+		_grate.free()
+		_grate = null
 
 
 func show_soup(there: bool) -> void:
@@ -270,12 +288,19 @@ func _garages() -> void:
 
 
 func _fence() -> void:
-	for wall in [
-		[Vector3(-9.15, 1.4, 5.6), Vector3(0.3, 2.8, 12)], [Vector3(9.15, 1.4, 5.6), Vector3(0.3, 2.8, 12)],
-		[Vector3(-10.65, 1.4, -4.0), Vector3(3.3, 2.8, 0.3)], [Vector3(10.65, 1.4, -4.0), Vector3(3.3, 2.8, 0.3)],
+	var walls := [
+		[Vector3(-9.15, 1.4, 5.6), Vector3(0.3, 2.8, 12)], [Vector3(-10.65, 1.4, -4.0), Vector3(3.3, 2.8, 0.3)],
 		[Vector3(-12.15, 1.4, -15), Vector3(0.3, 2.8, 22.3)], [Vector3(12.15, 1.4, -15), Vector3(0.3, 2.8, 22.3)],
 		[Vector3(-7.75, 1.4, -26), Vector3(8.8, 2.8, 0.3)], [Vector3(8.75, 1.4, -26), Vector3(6.8, 2.8, 0.3)],
-	]:
+	]
+	if trial:
+		# The right-hand wall has a gap for the grate. An alley runs behind it down to the booth.
+		walls += [[Vector3(9.15, 1.4, 3.8), Vector3(0.3, 2.8, 8.4)], [Vector3(9.15, 1.4, 10.6), Vector3(0.3, 2.8, 2.0)],
+			[Vector3(12.15, 1.4, 3.85), Vector3(0.3, 2.8, 15.4)], [Vector3(10.65, 1.4, 11.4), Vector3(3.3, 2.8, 0.3)],
+			[Vector3(9.15, 1.4, -8.3), Vector3(0.3, 2.8, 8.6)], [Vector3(9.15, 1.4, -16.9), Vector3(0.3, 2.8, 8.6)]]
+	else:
+		walls += [[Vector3(9.15, 1.4, 5.6), Vector3(0.3, 2.8, 12)], [Vector3(10.65, 1.4, -4.0), Vector3(3.3, 2.8, 0.3)]]
+	for wall in walls:
 		var size: Vector3 = wall[1]
 		_solid(wall[0], size, WALL.darkened(0.12))
 		_box(wall[0] + Vector3.UP * 1.42, size * Vector3(1, 0, 1) + Vector3(0.12, 0.12, 0.12), NAVY)
@@ -301,14 +326,15 @@ func _fence() -> void:
 		_collision(at + Vector3.UP * 0.6, Vector3(2.7, 1.2, 0.7))
 		get_child(-1).rotation.y = block[1]
 	_lamp_post(Vector3(-10.6, 0, -12), 1.0)
-	_lamp_post(Vector3(10.8, 0, -12.5), -1.0, CYAN)
+	_lamp_post(Vector3(11.7 if trial else 10.8, 0, -12.5), -1.0, CYAN)
 
 
 func _cars() -> void:
 	_car(Vector3(-9.0, 0, -8.7), PI / 2, Color("d8b13a"))
 	_car(Vector3(-9.0, 0, -14.4), PI / 2, Color("b9c3cf"))
 	_car(Vector3(-9.0, 0, -20.2), PI / 2, Color("4d7fae"))
-	_car(Vector3(10.2, 0, -8.0), 0.06, Color("6c8f4e"))
+	if not trial:
+		_car(Vector3(10.2, 0, -8.0), 0.06, Color("6c8f4e"))
 
 
 func _car(at: Vector3, yaw: float, paint: Color) -> void:
@@ -391,14 +417,16 @@ func _blocks() -> void:
 		_flush()
 
 
-func _passage_gate() -> void:
-	_gate = StaticBody3D.new()
-	_gate.position = Vector3(-5.9, 0, -0.1)
+## A barred door across a gap of a metre and a half.
+func _bars(at: Vector3, turn: float) -> StaticBody3D:
+	var door := StaticBody3D.new()
+	door.position = at
+	door.rotation.y = turn
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	shape.shape.size = Vector3(1.5, 2.6, 0.2)
 	shape.position.y = 1.3
-	_gate.add_child(shape)
+	door.add_child(shape)
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = Color("4a5876")
 	for i in 7:
@@ -407,8 +435,35 @@ func _passage_gate() -> void:
 		bar.mesh.size = Vector3(0.07, 2.2, 0.07) if i < 5 else Vector3(1.5, 0.08, 0.09)
 		bar.material_override = paint
 		bar.position = Vector3(-0.66 + i * 0.33, 1.1, 0) if i < 5 else Vector3(0, 0.3 + (i - 5) * 1.7, 0)
-		_gate.add_child(bar)
-	add_child(_gate)
+		door.add_child(bar)
+	add_child(door)
+	return door
+
+
+func _second_evening() -> void:
+	_grate = _bars(Vector3(9.15, 0, 8.8), PI / 2)
+	_box(Vector3(9.15, 2.7, 8.8), Vector3(0.34, 0.2, 1.7), NAVY)
+	_sign("PRZEJŚCIE TECHNICZNE", Vector3(8.96, 2.35, 8.8), 0.0026, -PI / 2, Color("ffba4a"))
+	_lit(Vector3(8.92, 2.72, 8.8), Vector3(0.12, 0.08, 0.6), Color("ffcf8f"))
+	_light(Vector3(8.3, 2.5, 8.8), Color("ffb765"), 1.8, 3.6)
+	# Weeds, pallets and one tired bulb: nobody has cleaned here since the eighties.
+	for i in 7:
+		_box(Vector3(11.6 - 0.1 * (i % 2), 0.08 + 0.13 * i, 1.2), Vector3(0.8, 0.09, 1.2), Color("a8683a").darkened(0.05 * (i % 3)))
+	_collision(Vector3(11.6, 0.5, 1.2), Vector3(0.9, 1.0, 1.2))
+	for i in 9:
+		_ball(Vector3(9.5 + 2.4 * (i % 2), 0.12, 6.0 - i * 3.1), Vector3(0.5, 0.34, 0.6), Color("3f7a46").darkened(0.05 * (i % 4)))
+	_lit(Vector3(11.9, 2.3, 4.2), Vector3(0.14, 0.2, 0.3), Color("ffcf8f"))
+	_light(Vector3(11.5, 2.3, 4.2), Color("ffb765"), 1.7, 5.5)
+	# The board with the receipt, on the back of the booth.
+	_box(Vector3(8.8, 1.5, -23.74), Vector3(1.1, 0.8, 0.06), Color("8a5a34"))
+	for i in 3:
+		_box(Vector3(8.48 + i * 0.32, 1.52 - 0.04 * (i % 2), -23.79), Vector3(0.24, 0.36, 0.02), CREAM if i == 1 else Color("c9d2e6"), Vector3(0, 0, 0.08 * (i - 1)))
+	_lit(Vector3(8.8, 2.1, -23.8), Vector3(0.7, 0.07, 0.14), Color("fff0c4"))
+	_light(Vector3(8.8, 1.95, -24.3), Color("ffd58a"), 1.8, 3.4)
+	_sign("KWITY", Vector3(8.8, 1.83, -23.79), 0.0022, PI, Color("ffba4a"))
+	_flush()
+	spots["grate"] = Spot.create(self, "Podważ kratę laską", Vector3(8.5, 0, 8.8), 1.3)
+	spots["receipt"] = Spot.create(self, "Zdejmij oryginał kwitu", Vector3(8.8, 0, -24.4), 1.3)
 
 
 func _thermos() -> void:

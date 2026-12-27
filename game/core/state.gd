@@ -5,8 +5,13 @@ extends RefCounted
 const VERSION := 1
 const PRICE := 3
 const REWARD := 73
-const STAGES: Array[StringName] = [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"done"]
-const FIELDS := ["stage", "parsley", "money", "tip", "outfit", "weapon", "health", "soup", "rewarded", "seconds", "hits", "counters", "falls"]
+const ORDER_PRICE := 30
+const DISCOUNT := 10
+const FERRULE_PRICE := 10
+const STAGES: Array[StringName] = [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"done",
+		&"order", &"evening", &"dusk", &"patrol", &"closed"]
+const FIELDS := ["stage", "parsley", "money", "tip", "outfit", "weapon", "health", "soup", "rewarded", "seconds", "hits", "counters", "falls",
+		"potatoes", "order", "ferrule", "clue", "alarm"]
 
 static var path := "user://zapis.json"
 
@@ -24,11 +29,62 @@ var seconds := 0.0
 var hits := 0
 var counters := 0
 var falls := 0
+## Second case: batches of potatoes, and how the cobbler paid for his. "discount" or "full".
+var potatoes := 4
+var order := &""
+## A steel tip on the cane prises grates open.
+var ferrule := false
+## The original receipt is in the notebook.
+var clue := false
+var alarm := false
+## Felt under the trainers is what the cobbler gives for the discount.
+var soles: bool:
+	get:
+		return order == &"discount"
 
 
 func sell_parsley() -> void:
 	parsley -= 1
 	money += PRICE
+
+
+func second_case() -> bool:
+	return STAGES.find(stage) >= STAGES.find(&"order")
+
+
+func next_day() -> void:
+	stage = &"order"
+	outfit = &"apron"
+	health = 100.0
+	soup = false
+
+
+## Returns false if the cobbler has already got his batch.
+func sell_potatoes(cheaper: bool) -> bool:
+	if order != &"":
+		return false
+	order = &"discount" if cheaper else &"full"
+	potatoes -= 1
+	money += ORDER_PRICE - (DISCOUNT if cheaper else 0)
+	return true
+
+
+## With her trainers at the cobbler's, Gienia doesn't get to the locksmith.
+func can_buy_ferrule() -> bool:
+	return stage == &"evening" and not ferrule and not soles and money >= FERRULE_PRICE
+
+
+## Buys the steel tip, or takes it back while the shop is still open.
+func trade_ferrule() -> bool:
+	if ferrule and stage == &"evening":
+		ferrule = false
+		money += FERRULE_PRICE
+	elif can_buy_ferrule():
+		ferrule = true
+		money -= FERRULE_PRICE
+	else:
+		return false
+	return true
 
 
 ## Returns false if this save has already been paid.

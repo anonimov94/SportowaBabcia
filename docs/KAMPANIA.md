@@ -2,7 +2,7 @@
 
 [Stan gry i sesje S01–S12](../PLAN.md) · [Pierwsza misja](GDD.md) · [Opis gry](BRIEF.md)
 
-**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S24 określa kolejność prac. S13 jest gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S14.
+**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S24 określa kolejność prac. S13 i S14 są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S15.
 
 ## Skąd się biorą podwójne dostawy?
 

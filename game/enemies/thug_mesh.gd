@@ -4,6 +4,9 @@ extends "res://player/visual/gienia_mesh.gd"
 const BEET := Color("b01f5c")
 const HAIR := Color("4a2c1c")
 const STUBBLE := Color("c98a62")
+const STEEL_TOOL := Color("b9c3cf")
+const ORANGE_TOOL := Color("ff902e")
+const WHISKERS := Color("c9ccd2")
 
 var kind: StringName
 var bare_arms := false
@@ -37,6 +40,12 @@ func _init(who: StringName) -> void:
 			girth = 1.16
 			shoe = Color("3a2c22")
 			shoe_line = Color("6b5240")
+		&"szewc":
+			# The cobbler doesn't belong to them. He only has the same tailor.
+			_wear(Color("7f96a8"), Color("4d6273"), Color("7f96a8"))
+			trousers = Color("5a4a3c")
+			shoe = Color("6b3f22")
+			shoe_line = CREAM
 	_begin(kind)
 
 
@@ -66,6 +75,15 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 			var angle := PI * i / 10.0
 			_ball(GOLD, Vector3(132 * cos(angle), 440 - 150 * sin(angle), -150 - 58 * sin(angle)), Vector3.ONE * 36)
 		badge = 226.0
+	elif kind == &"szewc":
+		# A leather apron with a pocket full of tools.
+		_skin(Color("8a5a34"), [[36, 217, 169], [120, 226, 174], [215, 240, 180], [300, 244, 168], [352, 222, 148]].map(func(row): return [row[0], row[1], row[2]]),
+				Vector2(-1.1, -0.7), Vector2(1.1, 0.7), 9)
+		var pocket := _spot(body, 0.3, 130.0, 20)
+		_box(Color("6b4326"), pocket, Vector3(96, 70, 26), 0.05)
+		for i in 3:
+			_box([STEEL_TOOL, ORANGE_TOOL, CREAM][i], pocket + Vector3(-28 + 28 * i, 46, 0), Vector3(12, 60, 12), 0.1 * (i - 1))
+		return super(parent)
 	# Cartel badge: a beetroot with two leaves.
 	var at := _spot(body, -0.42, badge, 16 if kind != &"janusz" else 46)
 	_ball(BEET, at, Vector3(82, 76, 40))
@@ -75,7 +93,7 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 
 
 func head(parent: Node3D) -> MeshInstance3D:
-	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16}[kind]
+	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0}[kind]
 	var tone: Color = SKIN if kind != &"janusz" else Color("ee9668")
 	var face := FACE.map(func(row): return [row[0], row[1] * (jaw if row[0] < 30 else 1.0), row[2] * (lerpf(1.0, jaw, 0.6) if row[0] < 30 else 1.0), 0, row[4]])
 	_skin(tone, face)
@@ -104,6 +122,11 @@ func head(parent: Node3D) -> MeshInstance3D:
 			_shades()
 			_tube(Color("5b1a1a"), [Vector3(-34, -112, -138), Vector3(8, -112, -148), Vector3(48, -92, -134)], [4, 8, 3], Vector3(0, -100, 0), 0.6)
 			_cap_backwards()
+		&"szewc":
+			_eyes(0.16, 0.45)
+			_nose(tone, 66, 0.0)
+			_moustache(WHISKERS, 84, -106, 34)
+			_flat_cap()
 		&"janusz":
 			_skin(STUBBLE.darkened(0.1), face.slice(6, 9), Vector2(-1.5, -1.3), Vector2(1.5, 1.3), 1.5)
 			_eyes(-0.42, 0.35)
@@ -160,6 +183,15 @@ func _peaked_cap() -> void:
 	_stroke(GOLD, [[80, 164, 167], [90, 164, 167]], range(9).map(func(i): return Vector2(lerpf(-1.1, 1.1, i / 8.0), 84)), 6, 0, 0.7)
 	_ball(GOLD, Vector3(0, 134, -188), Vector3(62, 56, 26))
 	_ball(BEET, Vector3(0, 132, -200), Vector3(28, 28, 14))
+
+
+## A tweed cap, pulled down to the ears. Grey hair shows at the back.
+func _flat_cap() -> void:
+	var tweed := Color("6d6250")
+	_skin(WHISKERS, [[-40, 158, 160], [20, 162, 166], [60, 160, 164]], Vector2(1.7, 1.5), Vector2(TAU - 1.7, TAU - 1.5), 6)
+	_skin(tweed, [[56, 160, 164], [66, 172, 182], [116, 184, 198], [166, 170, 184], [200, 112, 124], [212, 2, 2]])
+	_visor(tweed.darkened(0.12), 0.0)
+	_ball(tweed.darkened(0.2), Vector3(0, 211, 0), Vector3(34, 16, 34))
 
 
 func _cap_backwards() -> void:
