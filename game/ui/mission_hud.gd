@@ -446,7 +446,7 @@ func _prompt() -> void:
 
 func _remark() -> void:
 	if _bark_age < 2.6:
-		_middle(size.y - 170, _bark, 23, PAPER)
+		_middle(size.y - (232 if prompt else 170), _bark, 23, PAPER)
 
 
 func _notice() -> void:

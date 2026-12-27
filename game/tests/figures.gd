@@ -48,6 +48,7 @@ func _run() -> void:
 	await _sheet("moves_dodge", [&"flip1", &"flip2", &"roll1", &"roll2", &"down"], func(): return _gienia(&"tracksuit"))
 	await _sheet("moves_blows", [&"bag1", &"bag2", &"bag3", &"cane1", &"cane2", &"cane3"], func(): return _gienia(&"tracksuit"))
 	await _sheet("arsenal", [&"beater4", &"pin3", &"umbrella1", &"umbrella0", &"potatoes1", &"rack"], func(): return _gienia(&"tracksuit"))
+	await _sheet("krol", [&"front", &"quarter", &"back", &"face"], func(): return _thug(&"krol"))
 	await _sheet("women", [&"front", &"back"], func(): return _gienia(&"apron"))
 	await _sheet("halina", [&"front", &"face"], func(): return _gienia(&"halina"))
 	for kind: StringName in Sister.BLOWS:

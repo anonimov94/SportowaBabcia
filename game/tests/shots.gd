@@ -150,6 +150,8 @@ func _run() -> void:
 		await _shot("patrol_doubt", 24)
 	if _wanted("race"):
 		await _race()
+	if _wanted("plots"):
+		await _plots()
 	if _wanted("bazaar"):
 		await _bazaar()
 	if _wanted("closed"):
@@ -265,6 +267,62 @@ func _race() -> void:
 	await _until(func(): return main.menu.page == &"over" and not main.moving)
 	await _shot("race_summary", 60)
 
+
+## The allotments: story, collectors, walker, king, water and the end.
+func _plots() -> void:
+	await _stage(&"errand", false, {"respect": 90, "money": 95, "falls_before": 0})
+	await _shot("plots_shop", 60)
+	main._on_used("counter")
+	await _shot("plots_halina", 80)
+	main.hud._lines.clear()
+	await _stage(&"errand", false, {"respect": 90, "money": 95, "honours": ["favour_errand"]})
+	main._open_rack(true)
+	await _shot("plots_rack", 10)
+	main._on_menu(&"resume")
+	await _stage(&"plots", true, {"respect": 90, "owned": ["bag", "cane", "beater", "pin", "umbrella"], "weapon": &"beater"})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.PLOTS.size():
+		await _shot("plots_story%d" % i, 90)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _frames(20)
+	await _shot("plots_start", 10)
+	main.player.place(Vector3(0, 0, 7.6), 0.0, Vector2(0.1, -0.2))
+	main.chapter.whistle()
+	await _frames(24)
+	await _shot("plots_walker", 1)
+	await _frames(70)
+	main.player.combat._begin(main.player.combat.Weapons.DATA[&"beater"].light[0], 0)
+	await _shot("plots_fight", 12)
+	await _stage(&"king", true, {"respect": 90, "owned": ["bag", "cane", "umbrella"], "weapon": &"umbrella"})
+	main.player.place(Vector3(0, 0, -16.6), 0.0, Vector2(0.0, -0.2))
+	await _until(func(): return main.mode == &"talk")
+	await _shot("plots_king_talk", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	var king: Node3D = main.chapter.king
+	main.player.combat.enabled = false
+	king._until_call = 0.0
+	await _until(func(): return king.calling and king.clock > 0.5)
+	await _shot("plots_decree", 1)
+	await _until(func(): return not king.calling)
+	await _shot("plots_lane", 45)
+	await _shot("plots_water", 50)
+	king._dry = 0.0
+	king.wet(Vector3(4, 0, -16))
+	await _shot("plots_slip", 30)
+	king.health = 1.0
+	king.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
+	await _until(func(): return main.mode == &"talk")
+	await _shot("plots_beaten", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	main.chapter._open_water()
+	await _until(func(): return main.mode == &"talk")
+	await _shot("plots_end", 110)
 
 ## The square and every special moment of the duel.
 func _bazaar() -> void:

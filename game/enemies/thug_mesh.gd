@@ -50,6 +50,13 @@ func _init(who: StringName) -> void:
 			trousers = Color("5a4a3c")
 			shoe = Color("6b3f22")
 			shoe_line = CREAM
+		&"krol":
+			# A dressing gown worn like ermine.
+			_wear(Color("7a2f6f"), Color("f4ead2"), Color("f4ead2"))
+			trousers = Color("5f7f4a")
+			girth = 1.12
+			shoe = Color("2f6b3a")
+			shoe_line = Color("ffc93a")
 		&"trener":
 			_wear(Color("2f6a9a"), Color("1c4568"), CREAM)
 			shoe = CREAM
@@ -112,6 +119,17 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 		for i in 3:
 			_box([STEEL_TOOL, ORANGE_TOOL, CREAM][i], pocket + Vector3(-28 + 28 * i, 46, 0), Vector3(12, 60, 12), 0.1 * (i - 1))
 		return super(parent)
+	elif kind == &"krol":
+		# A round belly, a fur collar and a garden hose for a sash.
+		_ball(cloth, Vector3(0, 130, -44), Vector3(462, 350, 330))
+		for i in 13:
+			var angle := TAU * i / 13.0
+			_ball(CREAM, Vector3(176 * cos(angle), 404 + 16 * sin(angle * 3.0), -24 + 128 * sin(angle)), Vector3(100, 74, 90))
+			if i % 2:
+				_ball(Color("2b2430"), Vector3(188 * cos(angle), 398, -26 + 150 * sin(angle)), Vector3(18, 34, 18))
+		_stroke(Color("3f9a4e"), body, range(11).map(func(i): return Vector2(-0.95 + 1.9 * i / 10.0, 350 - 28.0 * i)), 17, 28, 0.9)
+		_ball(GOLD, _spot(body, 0.95, 84, 34), Vector3(60, 60, 60))
+		return super(parent)
 	elif kind == &"trener":
 		# A whistle on a cord.
 		_tube(CREAM, [Vector3(-90, 404, -120), Vector3(-40, 300, -186), Vector3(0, 232, -196), Vector3(40, 300, -186), Vector3(90, 404, -120)], 6)
@@ -143,7 +161,7 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 
 
 func head(parent: Node3D) -> MeshInstance3D:
-	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0, &"danka": 1.1, &"baska": 0.88}.get(kind, 1.0)
+	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"krol": 1.08, &"szewc": 1.0, &"danka": 1.1, &"baska": 0.88}.get(kind, 1.0)
 	var tone: Color = SKIN if kind != &"janusz" else Color("ee9668")
 	var face := FACE.map(func(row): return [row[0], row[1] * (jaw if row[0] < 30 else 1.0), row[2] * (lerpf(1.0, jaw, 0.6) if row[0] < 30 else 1.0), 0, row[4]])
 	_skin(tone, face)
@@ -186,6 +204,14 @@ func head(parent: Node3D) -> MeshInstance3D:
 				_tube(HAIR, [Vector3(side * 96, -104, -136), Vector3(side * 112, -140, -126), Vector3(side * 104, -178, -112)], [26, 24, 8], Vector3.ZERO, 0.7)
 			_box(GOLD, Vector3(18, -128, -166), Vector3(20, 16, 10))
 			_mullet()
+		&"krol":
+			_eyes(-0.2, 0.42)
+			_nose(Color("e0805c"), 78, 0.0)
+			_moustache(WHISKERS, 118, -100, 34)
+			for side in [-1, 1]:
+				_tube(WHISKERS, [Vector3(side * 104, -100, -140), Vector3(side * 148, -84, -128), Vector3(side * 162, -44, -116)], [20, 14, 5], Vector3.ZERO, 0.8)
+			_ball(WHISKERS, Vector3(0, -182, -112), Vector3(120, 96, 80))
+			_pepper_crown()
 		&"trener":
 			_eyes(0.1, 0.25)
 			_nose(tone, 70, 0.1)
@@ -325,6 +351,18 @@ func _shades() -> void:
 		_tube(BLUE, [Vector3(side * 142, 10, -122), Vector3(side * 162, 8, -60), Vector3(side * 158, 0, 10)], 9, Vector3.ZERO)
 
 
+## Red and yellow peppers on a wire ring. Leczo in waiting.
+func _pepper_crown() -> void:
+	_tube(Color("8a9a4a"), range(17).map(func(i): return Vector3(158 * cos(TAU * i / 16.0), 124, 150 * sin(TAU * i / 16.0))), 17, Vector3(0, 124, 0), 1.0, 6, 2)
+	for i in 9:
+		var angle := TAU * i / 9.0
+		var tint: Color = [RED, Color("ffc93a"), Color("4fae4a")][i % 3]
+		var out := Vector3(cos(angle), 0, sin(angle))
+		_ball(tint, out * 154 + Vector3(0, 178, 0), Vector3(86, 118, 86))
+		_ball(tint, out * 162 + Vector3(0, 236, 0), Vector3(48, 66, 48))
+		_tube(Color("5d8a3a"), [out * 154 + Vector3(0, 120, 0), out * 150 + Vector3(0, 96, 0)], [14, 9])
+
+
 func _office_glasses() -> void:
 	for side in [-1, 1]:
 		_tube(BLUE, range(13).map(func(i): return Vector3(side * 62 + 48 * cos(TAU * i / 12.0), 2 + 40 * sin(TAU * i / 12.0), -172)), 7, Vector3(0, 0, 9000), 1.0, 6, 2)
@@ -371,6 +409,9 @@ func arm(parent: Node3D, side: int) -> MeshInstance3D:
 
 func weapons(parent: Node3D) -> Dictionary:
 	match kind:
+		&"krol":
+			_rake()
+			return {&"rake": _joint(parent, "Rake")}
 		&"danka":
 			_tote()
 			return {&"tote": _joint(parent, "Tote")}
@@ -378,6 +419,13 @@ func weapons(parent: Node3D) -> Dictionary:
 			_handbell()
 			return {&"handbell": _joint(parent, "Handbell")}
 	return {}
+
+
+func _rake() -> void:
+	_tube(WOOD, [Vector3(0, 260, 0), Vector3(0, -200, 0), Vector3(0, -760, 0)], [17, 19, 19])
+	_tube(STEEL_TOOL, [Vector3(-210, -776, 0), Vector3(0, -760, 0), Vector3(210, -776, 0)], 17)
+	for i in 8:
+		_tube(STEEL_TOOL, [Vector3(-203 + i * 58, -776, 0), Vector3(-203 + i * 58, -800, -30), Vector3(-203 + i * 58, -806, -86)], [11, 11, 6])
 
 
 ## The checked market bag every family has in the cellar. Size XXL.

@@ -20,6 +20,9 @@ const DATA := {
 		"cooldown": 1.5, "combo": [DASH], "retreat": 0.9, "flanker": true},
 	&"janusz": {"name": "Janusz Beton", "title": "król strzeżonego parkingu", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
 		"cooldown": 0.9, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true},
+	# Blows of the king of the allotments are in king.gd.
+	&"krol": {"name": "Zygmunt III Wąż", "title": "król działkowców", "tint": Color("ffc93a"), "health": 210.0, "speed": 2.5, "ring": 2.6, "size": 1.24,
+		"cooldown": 1.0, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true, "prop": &"rake"},
 	# The Promocja sisters. Their blows are in sister.gd.
 	&"danka": {"name": "Danka Rabat", "health": 200.0, "speed": 2.5, "ring": 2.4, "size": 1.14,
 		"cooldown": 1.3, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true, "prop": &"tote"},

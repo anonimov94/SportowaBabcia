@@ -47,7 +47,7 @@ const WALKER := [
 const PLOTS := [
 	["Gienia", "Ogródki działkowe Jutrzenka. Dostałam tu poletko za zasługi. Zasługi były tajne, to i poletko małe."],
 	["Gienia", "Rosną tu pomidory, plotki i emerytury. Obcego poznaje się po czystych butach."],
-	["Gienia", "Widzę trzy pary czystych butów."],
+	["Gienia", "Widzę dwie pary czystych butów. A przy kompoście, założę się, następne."],
 ]
 const KING_TALK := [
 	[KING, "Stać! Kto wchodzi na moje włości bez opłaty za rosę?"],
