@@ -6,9 +6,11 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Następny krok: S12, eksport dla Windows i przejście obu dni z gotowego pliku.** Wymaga zgody użytkownika na pobranie szablonów 4.7.2 (ok. 1,3 GB). Bez zgody zacznij S15 z [planu kampanii](docs/KAMPANIA.md) od bazaru z trzema drogami: brama, patrol i krata działają już na parkingu.
+**Gotowy plik dla Windows** powstaje poleceniem z rozdziału „Eksport” w [README](README.md) i przechodzi oba dni. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
-**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem.
+**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), bazar z trzema drogami.** Zacznij od testu przejścia bazaru każdą z nich. Brama, patrol i krata działają już na parkingu.
+
+**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem. Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -169,5 +171,16 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Płynność.** Pomiar dotyczy nocnej walki z pierwszej sprawy na RTX 5060 Ti: średnio 532 FPS w 2560 × 1061, 95. percentyl 2,27 ms.
 - **Testy.** Wszystkie testy z README przeszły, razem z półgodzinną próbą stabilności na dwóch ziarnach, która obejmuje nowe etapy.
 - **Nie sprawdzono.** Czy patrol i ceny są ciekawe dla gracza, fizycznego pada i odsłuchu. Wynik odbioru pierwszej misji pozostaje **11/14**. Następny krok to eksport dla Windows.
+
+**S12 · Gotowy plik dla Windows.** `build/windows/SportowaBabcia.exe`, 113 MB, bez instalacji i bez Godota.
+
+- **Zmiany.** Ikona z logo (`game/ui/ikona.png`), nazwa gry we właściwościach pliku i `tools/play_export.py`, który przechodzi grę w gotowym pliku. Szablony eksportu pobrano z wydania Godot 4.7.2 na GitHubie, suma SHA-512 zgodna z oficjalną listą.
+- **Próba.** `python tools/play_export.py build/windows/SportowaBabcia.exe`. Pierwszy dzień obiema drogami kończy się z 103 zł. Po zamknięciu programu drugi proces wczytuje ten zapis i kończy drugi dzień z 123 zł bez alarmu. Trzy warianty wieczoru przechodzą także w tym pliku. Windows 11, RTX 5060 Ti, okno 1280 × 720.
+- **Jak działa.** Wersja wydana nie przyjmuje skryptów z wiersza poleceń i nie zawiera testów. Narzędzie kopiuje plik do katalogu tymczasowego i dokłada obok `override.cfg` z automatem. Plik gry pozostaje bez zmian, a zapisy gracza są nietknięte.
+- **Czy próba umie zawieść.** Osobno zbudowana gra z patrolem, który słyszy filc, została odrzucona.
+- **Problemy.** Pierwsza próba drugiego dnia zamknęła program błędem pamięci. Powodem był automat, który pytał o mapę postaci spoza świata gry. Porównanie z poprawką i bez niej to potwierdziło, gra nie wymagała zmian. Podsumowanie drugiego wieczoru liczy ciosy i upadki z obu dni łącznie, warto je rozdzielić przy S15.
+- **Czysty start.** Sam plik bez dodatków i bez zapisu uruchamia się i zamyka z kodem 0.
+- **Testy.** Wszystkie krótkie testy z README przeszły po zmianie ustawień projektu. Półgodzinnej próby nie powtarzano, bo kod gry się nie zmienił.
+- **Nie sprawdzono.** Innego komputera, dźwięku w gotowym pliku, fizycznego pada, eksportów Linux i Web. Plik nie ma podpisu cyfrowego, więc Windows może ostrzec przy pierwszym uruchomieniu na innym komputerze. Wynik pozostaje **11/14**. Następny krok to S15.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.
