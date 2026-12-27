@@ -11,8 +11,26 @@ var main: Node
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var tip := args.size() > 1 and args[1] == "tip"
+	_sandbox()
+	await _mission(tip)
+	_clean()
+	if not failed:
+		print("OK: cała misja, %s, %d s gry" % ["skrót przez garaże" if tip else "główna brama", frames / 60])
+	quit(1 if failed else 0)
+
+
+## Saves and settings of the test never touch the player's own.
+func _sandbox() -> void:
 	State.path = "user://test_misja_%d.json" % OS.get_process_id()
 	Settings.path = "user://test_misja_%d.cfg" % OS.get_process_id()
+
+
+func _clean() -> void:
+	State.erase()
+	DirAccess.remove_absolute(Settings.path)
+
+
+func _mission(tip: bool) -> void:
 	State.erase()
 	await _open()
 	_check(main.menu.visible and main.mode == &"menu", "Menu na początku")
@@ -104,11 +122,6 @@ func _run() -> void:
 	_check(await _wait(120, func(): return main.mode == &"over"), "Podsumowanie misji")
 	await _reload()
 	_check(main.state.money == money + State.REWARD, "Nagroda po odczycie nie powiela się")
-	State.erase()
-	DirAccess.remove_absolute(Settings.path)
-	if not failed:
-		print("OK: cała misja, %s, %d s gry" % ["skrót przez garaże" if tip else "główna brama", frames / 60])
-	quit(1 if failed else 0)
 
 
 ## Three counters on the sparring dummy finish the lesson.

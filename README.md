@@ -84,6 +84,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
 | `menu` | Logo i przyciski w czterech rozmiarach okna, od 1024 × 768 do 2560 × 1080. |
 | `mission` | Całą misję od menu do rozliczenia, z odczytami i porażką. Dodaj `-- 73 tip` dla skrótu albo `-- 73 gate` dla bramy. |
+| `soak` | Pół godziny gry obiema drogami i losowe klawisze w każdym miejscu: blokady, kasę, powroty do menu i wycieki pamięci. Trwa ok. 50 s. |
 | `restart` | Zapis i ustawienia po zamknięciu programu. Uruchom dwa razy: z `-- zapis`, potem z `-- odczyt`. |
 
 W testach `enemies` i `boss` walczy prosty automat, który może przegrać pojedyncze starcie. Liczba po `--` zmienia przebieg losowy.
