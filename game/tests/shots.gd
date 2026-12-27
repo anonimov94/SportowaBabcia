@@ -148,6 +148,16 @@ func _run() -> void:
 		await _shot("patrol_booth", 20)
 		main.player.place(Vector3(-1.4, 0, -13.0), PI, Vector2(0.4, -0.2))
 		await _shot("patrol_doubt", 24)
+	if _wanted("race"):
+		await _race()
+	if _wanted("plots"):
+		await _plots()
+	if _wanted("queue"):
+		await _queue()
+	if _wanted("views"):
+		await _views()
+	if _wanted("disco"):
+		await _disco()
 	if _wanted("bazaar"):
 		await _bazaar()
 	if _wanted("closed"):
@@ -224,6 +234,194 @@ func _shot(label: String, wait: int) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(folder.path_join(label + ".png"))
 
+
+## 1971: every line of the story, the run itself and the podium.
+func _race() -> void:
+	await _stage(&"race", false, {"outfit": &"young", "respect": 65, "money": 40})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.RACE.size():
+		await _shot("race_story%d" % i, 80)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _until(func(): return main.chapter.running)
+	await _shot("race_start", 1)
+	var stadium: Node3D = main.place
+	for row in [["race_hop", 19.2, true, 12], ["race_trip", 27.4, false, 14], ["race_bend", 47.0, false, 20], ["race_ditch", 51.7, true, 13], ["race_back", 84.0, false, 20]]:
+		var from: float = row[1]
+		main.player.place(stadium.at(from, stadium.LANES[stadium.LANE]), stadium.heading(from), Vector2(stadium.heading(from), -0.2))
+		for i in 3:
+			main.chapter.rivals[i].along = from + 2.0 - i * 1.6
+		main.chapter._along = from
+		Input.action_press("move_forward")
+		Input.action_press("sprint")
+		await _frames(8)
+		if row[2]:
+			main.player.combat._dodge(-main.player.gienia.global_basis.z)
+		await _shot(row[0], row[3])
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	for rival in main.chapter.rivals:
+		rival.along = 60.0
+	main.chapter._finish()
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.RACE_WON.size():
+		await _shot("race_won%d" % i, 80)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _until(func(): return main.menu.page == &"over" and not main.moving)
+	await _shot("race_summary", 60)
+
+
+## The allotments: story, collectors, walker, king, water and the end.
+func _plots() -> void:
+	await _stage(&"errand", false, {"respect": 90, "money": 95, "falls_before": 0})
+	await _shot("plots_shop", 60)
+	main._on_used("counter")
+	await _shot("plots_halina", 80)
+	main.hud._lines.clear()
+	await _stage(&"errand", false, {"respect": 90, "money": 95, "honours": ["favour_errand"]})
+	main._open_rack(true)
+	await _shot("plots_rack", 10)
+	main._on_menu(&"resume")
+	await _stage(&"plots", true, {"respect": 90, "owned": ["bag", "cane", "beater", "pin", "umbrella"], "weapon": &"beater"})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.PLOTS.size():
+		await _shot("plots_story%d" % i, 90)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _frames(20)
+	await _shot("plots_start", 10)
+	main.player.place(Vector3(0, 0, 7.6), 0.0, Vector2(0.1, -0.2))
+	main.chapter.whistle()
+	await _frames(24)
+	await _shot("plots_walker", 1)
+	await _frames(70)
+	main.player.combat._begin(main.player.combat.Weapons.DATA[&"beater"].light[0], 0)
+	await _shot("plots_fight", 12)
+	await _stage(&"king", true, {"respect": 90, "owned": ["bag", "cane", "umbrella"], "weapon": &"umbrella"})
+	main.player.place(Vector3(0, 0, -16.6), 0.0, Vector2(0.0, -0.2))
+	await _until(func(): return main.mode == &"talk")
+	await _shot("plots_king_talk", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	var king: Node3D = main.chapter.king
+	main.player.combat.enabled = false
+	king._until_call = 0.0
+	await _until(func(): return king.calling and king.clock > 0.5)
+	await _shot("plots_decree", 1)
+	await _until(func(): return not king.calling)
+	await _shot("plots_lane", 45)
+	await _shot("plots_water", 50)
+	king._dry = 0.0
+	king.wet(Vector3(4, 0, -16))
+	await _shot("plots_slip", 30)
+	king.health = 1.0
+	king.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
+	await _until(func(): return main.mode == &"talk")
+	await _shot("plots_beaten", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	main.chapter._open_water()
+	await _until(func(): return main.mode == &"talk")
+	await _shot("plots_end", 110)
+
+## 1981: the story, the first jumpers, a fight and the invitation to the Circle.
+func _queue() -> void:
+	await _stage(&"queue", false, {"outfit": &"coat", "respect": 125})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.QUEUE.size():
+		await _shot("queue_story%d" % i, 90)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _until(func(): return main.squad.members.size() > 0)
+	await _shot("queue_first", 50)
+	main.player.camera.yaw = PI * 0.75
+	await _shot("queue_come", 60)
+	var foe: Node3D = main.squad.members[0]
+	main.player.place(foe.global_position + Vector3(0.9, 0, -0.9), PI * 0.75, Vector2(PI * 0.75, -0.2))
+	main.player.combat._begin(main.player.combat.Weapons.DATA[&"potatoes"].light[0], 0)
+	await _shot("queue_fight", 15)
+	main.chapter._lost_a_roll(foe)
+	main.player.place(Vector3(-0.6, 0, 1.5), 0.0, Vector2(0.0, -0.2))
+	await _shot("queue_lost", 25)
+	main.chapter.over = true
+	main.squad.clear()
+	main.chapter._held()
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.QUEUE_WON.size():
+		await _shot("queue_won%d" % i, 80)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+
+## Where each story camera starts and passes halfway: nothing may stand in its way.
+func _views() -> void:
+	for stage: StringName in [&"race", &"plots", &"queue", &"yard"]:
+		await _stage(stage, true)
+		await _until(func(): return main.mode == &"talk")
+		main.chapter.set_process(false)
+		main.hud.visible = false
+		for i in main.place.views.size():
+			var view: Array = main.place.views[i]
+			for step in 3:
+				main._talk_camera.position = view[0].lerp(view[1], step / 2.0)
+				main._talk_camera.look_at(view[2])
+				await _shot("views_%s_%d%d" % [stage, i, step], 3)
+		main.hud.visible = true
+
+
+## Block B at night: story, strips, a loudspeaker, Sebix, his drop and the silence.
+func _disco() -> void:
+	await _stage(&"yard", true, {"respect": 125, "owned": ["bag", "cane", "beater", "umbrella"], "weapon": &"beater"})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.YARD.size():
+		await _shot("disco_story%d" % i, 90)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	main.player.place(Vector3(0, 0, 4.0), 0.0, Vector2(0.0, -0.24))
+	await _until(func(): return range(5).any(main.place.dancefloor.warned))
+	await _shot("disco_warn", 40)
+	await _until(func(): return main.place.dancefloor._hot.any(func(hot): return hot > 0.0))
+	await _shot("disco_boom", 3)
+	var speaker: Node3D = main.place.speakers[0]
+	main.player.place(speaker.global_position + Vector3(1.3, 0, 0), PI / 2, Vector2(PI / 2 + 0.5, -0.2))
+	main.player.combat._begin(main.player.combat.Weapons.DATA[&"beater"].light[0], 0)
+	await _shot("disco_speaker", 12)
+	await _stage(&"sebix", true, {"respect": 125, "weapon": &"cane"})
+	main.player.place(Vector3(0, 0, -1.4), 0.0, Vector2(0.0, -0.2))
+	await _until(func(): return main.mode == &"talk")
+	await _shot("disco_talk", 60)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	var sebix: Node3D = main.chapter.sebix
+	main.player.combat.enabled = false
+	await _until(func(): return sebix.threat and sebix.clock > 0.3)
+	await _shot("disco_blow", 1)
+	sebix._until_drop = 0.0
+	await _until(func(): return sebix.calling and sebix.clock > 0.7)
+	await _shot("disco_slider", 1)
+	await _until(func(): return range(5).any(main.place.dancefloor.warned))
+	await _shot("disco_drop", 30)
+	sebix.health = 1.0
+	sebix.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
+	await _until(func(): return main.mode == &"talk")
+	await _shot("disco_beaten", 60)
+	main.hud._lines.clear()
+	main.hud.film = ""
+	main.mode = &"play"
+	main.place.lights_out()
+	main.chapter.tell(main.chapter.CAPTION, main.chapter.Story.YARD_END, func(_a): pass, [[Vector3(-3.0, 1.6, 3.0), Vector3(-2.4, 2.6, 4.4), Vector3(0, 2.4, -8)]])
+	await _shot("disco_end", 100)
+	await _stage(&"quiet", false, {"respect": 165, "money": 120, "outfit": &"apron"})
+	await _shot("disco_summary", 60)
 
 ## The square and every special moment of the duel.
 func _bazaar() -> void:

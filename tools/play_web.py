@@ -1,4 +1,4 @@
-"""Plays both days in a browser.
+"""Plays both days, the market and the album in a browser.
 
     python tools/play_web.py GODOT [folder for pictures]
 

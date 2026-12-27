@@ -3,9 +3,11 @@ extends "res://tests/mission_test.gd"
 ## restless player who presses anything in every part of the story, with returns to the
 ## menu, saves and retries. Pass "-- 73 5" for five minutes.
 
-const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"bazaar"]
-const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_ESCAPE]
+const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"bazaar", &"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
+const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_G, KEY_ESCAPE]
 const RESTLESS := 1200
+## How far from the middle of each place Gienia can get: x, z to the north, z to the south.
+const BOUNDS := {"stadium": Vector3(14, 54, 4), "allotment": Vector3(10, 27, 16), "queue": Vector3(11.5, 5.5, 11), "courtyard": Vector3(9.5, 9, 11.5)}
 
 var _dice := RandomNumberGenerator.new()
 var _seen := {}
@@ -63,8 +65,20 @@ func _restless(stage: StringName) -> void:
 	saved.ferrule = _dice.randf() < 0.5
 	if stage in [&"evening", &"dusk", &"patrol"]:
 		saved.order = &"full" if saved.ferrule or _dice.randf() < 0.5 else &"discount"
-	if stage not in [&"morning", &"gang", &"basement", &"order", &"evening", &"dusk"]:
+	if stage == &"race":
+		saved.outfit = &"young"
+	elif stage == &"queue":
+		saved.outfit = &"coat"
+	elif stage in [&"plots", &"king", &"yard", &"sebix"] or stage not in [&"morning", &"gang", &"basement", &"order", &"evening", &"dusk"] and not State.new().NEXT.has(stage) and stage not in [&"errand", &"noise", &"quiet"]:
 		saved.outfit = &"tracksuit"
+	if STAGES.find(stage) > STAGES.find(&"bazaar"):
+		# Somebody who has been shopping, with half of the walker in use.
+		saved.money = 200
+		saved.owned = ["bag", "cane", "beater", "pin", "umbrella", "potatoes"]
+		saved.weapon = StringName(saved.owned[_dice.randi() % 6])
+		saved.spare = StringName(saved.owned.filter(func(name): return name != String(saved.weapon))[_dice.randi() % 5])
+		saved.respect = _dice.randi() % 200
+		saved.rush = true
 	saved.save()
 	main._on_menu(&"continue")
 	await _settle()
@@ -112,6 +126,7 @@ func _sane(stage: StringName) -> void:
 	if not main.player:
 		return
 	var at: Vector3 = main.player.global_position
-	_check(at.is_finite() and absf(at.x) < 14.0 and absf(at.z) < 28.0 and at.y > -0.5 and at.y < 4.0, "%s: Gienia poza światem %s" % [stage, at])
+	var bounds: Vector3 = BOUNDS.get(main.place_name, Vector3(14, 28, 28))
+	_check(at.is_finite() and absf(at.x) < bounds.x and at.z > -bounds.y and at.z < bounds.z and at.y > -0.5 and at.y < 4.0, "%s: Gienia poza światem %s" % [stage, at])
 	_check(main.player.combat.health >= 0.0 and main.player.combat.health <= 100.0, "%s: zdrowie %.0f" % [stage, main.player.combat.health])
 	_check(main.state.money >= 0 and main.state.parsley >= 0, "%s: kasa %d, pietruszka %d" % [stage, main.state.money, main.state.parsley])

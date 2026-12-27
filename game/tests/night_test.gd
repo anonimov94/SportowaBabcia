@@ -1,10 +1,11 @@
 extends SceneTree
 ## Lights of every place: at most eight lamps on one mesh (the renderer drops the rest),
-## signs that face the player, calm neon and reflections without characters.
+## signs that face the player, calm neon and reflections without characters. And after
+## leaving a place nothing of it may stay in memory.
 
 const Gienia := preload("res://player/visual/gienia.gd")
 const Neon := preload("res://world/neon.gd")
-const PLACES := ["shop", "basement", "parking", "basement+", "parking+", "bazaar"]
+const PLACES := ["shop", "basement", "parking", "basement+", "parking+", "bazaar", "stadium", "allotment", "queue", "courtyard"]
 
 var failed := false
 
@@ -16,6 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for place_name: String in PLACES:
+		var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 		var place: Node3D = load("res://world/%s.gd" % place_name.trim_suffix("+")).new()
 		# With a plus: as on the second evening.
 		if place_name.ends_with("+"):
@@ -27,6 +29,10 @@ func _run() -> void:
 			await _check_neon(place)
 			_check_mirrors(place)
 		place.free()
+		await process_frame
+		await process_frame
+		var left := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - orphans
+		_check(left <= 0, "%s: %d porzuconych węzłów po wyjściu" % [place_name, left])
 	if failed:
 		quit(1)
 		return

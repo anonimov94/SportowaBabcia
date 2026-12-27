@@ -41,6 +41,14 @@ var phase := Phase.WINDUP
 var clock := 0.0
 var combo := 0
 var weapon := Weapons.BAG
+## In her left hand.
+var spare := Weapons.CANE
+## "Pośpiech na autobus" is learnt in the album.
+var can_rush := false
+## Without weapons she can only dodge and guard.
+var unarmed := false
+## How hard a blow lands at this moment. The dance floor has a say in it.
+var tempo := Callable()
 var health := MAX
 var stamina := MAX
 var counter := 0.0
@@ -77,14 +85,14 @@ func _ready() -> void:
 	_query.collision_mask = 4
 	_query.collide_with_areas = true
 	_query.collide_with_bodies = false
-	gienia.hold(weapon)
+	gienia.hold(weapon, spare)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled or not body.control:
 		return
 	for action in [&"attack_light", &"attack_heavy", &"dodge", &"switch_weapon", &"interact"]:
-		if event.is_action_pressed(action):
+		if event.is_action_pressed(action) and (action == &"dodge" or not unarmed):
 			_action = action
 			_action_age = 0.0
 	if event.is_action_pressed("block"):
@@ -171,8 +179,11 @@ func _enter(next: State) -> void:
 func _choose(direction: Vector3) -> bool:
 	match _action:
 		&"attack_light":
-			_begin(Weapons.DATA[weapon].light[0], 0)
-			return true
+			if can_rush and Vector2(body.velocity.x, body.velocity.z).length() > 5.0 and stamina >= Weapons.RUSH.stamina:
+				_spend(Weapons.RUSH.stamina)
+				_begin(Weapons.RUSH, 0)
+				return true
+			return _light(0)
 		&"attack_heavy":
 			var heavy: Dictionary = Weapons.DATA[weapon].heavy
 			_action = &""
@@ -183,8 +194,10 @@ func _choose(direction: Vector3) -> bool:
 			return _dodge(direction)
 		&"switch_weapon":
 			_action = &""
-			weapon = Weapons.other(weapon)
-			gienia.hold(weapon)
+			var other := spare
+			spare = weapon
+			weapon = other
+			gienia.hold(weapon, spare)
 			Sound.play(&"swap", null, -6)
 			weapon_changed.emit()
 		&"interact":
@@ -197,6 +210,16 @@ func _choose(direction: Vector3) -> bool:
 		_enter(State.BLOCK)
 		return true
 	return false
+
+
+## A light blow. Some weapons are heavy enough to tire her even then.
+func _light(index: int) -> bool:
+	var spec: Dictionary = Weapons.DATA[weapon].light[index]
+	_action = &""
+	if spec.has("cost") and not _spend(spec.cost):
+		return false
+	_begin(spec, index)
+	return true
 
 
 ## The enemy she could lift right now: his blow was just turned away and he still reels.
@@ -300,7 +323,10 @@ func _begin(spec: Dictionary, step_index: int) -> void:
 	var ahead: Vector3 = -gienia.global_basis.z
 	# Out of a run she carries her speed into the blow.
 	var reach: float = spec.lunge + maxf(0.0, speed - 2.0) * 0.3
-	if target:
+	if spec.has("ram"):
+		ahead = Vector3(body.velocity.x, 0, body.velocity.z).normalized()
+		reach = spec.lunge
+	elif target:
 		var offset := target.global_position - body.global_position
 		offset.y = 0
 		ahead = offset.normalized()
@@ -328,8 +354,8 @@ func _attack(delta: float, direction: Vector3) -> void:
 			return
 		var lights: Array = Weapons.DATA[weapon].light
 		if _action == &"attack_light" and not _spec.has("heavy") and combo + 1 < lights.size() and clock > length * 0.35:
-			_begin(lights[combo + 1], combo + 1)
-			return
+			if _light(combo + 1):
+				return
 	if clock >= length:
 		clock = 0.0
 		if phase == Phase.RECOVER:
@@ -337,7 +363,7 @@ func _attack(delta: float, direction: Vector3) -> void:
 		else:
 			phase = (phase + 1) as Phase
 			if phase == Phase.ACTIVE:
-				Sound.play(&"whoosh_cane" if weapon == Weapons.CANE else &"whoosh_bag", null, -5)
+				Sound.play(Weapons.DATA[weapon].sound, null, -5)
 
 
 # Follow the weapon between physics frames, so a fast swing can't skip a target.
@@ -346,6 +372,13 @@ func _sweep() -> void:
 	if _segment.is_empty():
 		_segment = now
 	var space := body.get_world_3d().direct_space_state
+	if _spec.has("ram"):
+		# Shoulder first: whoever touches her goes down.
+		_query.shape.radius = _spec.ram
+		_query.transform.origin = body.global_position + Vector3.UP * 0.9
+		for found in space.intersect_shape(_query, 8):
+			_land(found.collider.get_parent())
+		return
 	_query.shape.radius = Weapons.DATA[weapon].radius
 	for i in 3:
 		var t := (i + 1) / 3.0
@@ -367,14 +400,21 @@ func _land(target: Node) -> void:
 		"push": _spec.push,
 		"from": body.global_position,
 		"heavy": _spec.has("heavy"),
-		"finisher": combo == 2,
+		"finisher": combo + 1 == Weapons.DATA[weapon].light.size(),
 		"weapon": weapon,
+		"sound": Weapons.DATA[weapon].hit,
 		"counter": counter > 0.0,
 	}
+	for effect in ["stun", "fells", "breaks"]:
+		if _spec.has(effect):
+			hit[effect] = _spec[effect]
+	if tempo.is_valid():
+		hit.damage *= tempo.call()
 	var result: StringName = target.take_hit(hit)
 	if result == &"none":
 		return
 	counter = 0.0
+	stamina = minf(MAX, stamina + _spec.get("refund", 0.0))
 	struck.emit(target, hit, result)
 
 
@@ -425,7 +465,9 @@ func take_hit(hit: Dictionary) -> StringName:
 	away.y = 0
 	away = away.normalized()
 	var facing: Vector3 = -gienia.global_basis.z
-	if state == State.BLOCK and facing.dot(-away) > 0.1 and not hit.get("unblockable", false):
+	# An open umbrella keeps out water and sound, which nothing else can stop.
+	var holds: bool = not hit.get("unblockable", false) or (hit.get("splash", false) and Weapons.DATA[weapon].has("shelter"))
+	if state == State.BLOCK and facing.dot(-away) > 0.1 and holds:
 		var rested := _raised > GUARD_REST
 		if clock < parry_window and rested:
 			counter = COUNTER_WINDOW
@@ -435,7 +477,7 @@ func take_hit(hit: Dictionary) -> StringName:
 			stamina = minf(MAX, stamina + 15.0)
 			hurt.emit(0.0, &"parried")
 			return &"parried"
-		stamina = maxf(0.0, stamina - hit.damage * 0.9)
+		stamina = maxf(0.0, stamina - hit.damage * 0.9 * Weapons.DATA[weapon].get("guard", 1.0))
 		_rested = 0.0
 		if stamina > 0.0:
 			body.velocity += away * hit.push * 0.6
@@ -447,6 +489,15 @@ func take_hit(hit: Dictionary) -> StringName:
 	_wound(hit.damage, away, 0.62 if hit.get("heavy", false) else 0.3, hit.push)
 	hurt.emit(hit.damage, &"hit")
 	return &"hit"
+
+
+## She trips over something. Nobody gets hurt, only the clock suffers.
+func stumble(time: float, forward: Vector3) -> void:
+	_action = &""
+	_enter(State.STAGGER)
+	_stagger_time = time
+	drive = forward * 3.0
+	gienia.flinch(1.0)
 
 
 func _wound(damage: float, away: Vector3, reel: float, push: float) -> void:

@@ -2,11 +2,59 @@
 
 [Stan gry i sesje S01–S12](../PLAN.md) · [Pierwsza misja](GDD.md) · [Opis gry](BRIEF.md)
 
-**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13, S14 i S15 są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S16.
+**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13, S14, S15 i Album Gieni (A1–A5) są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S16.
 
 Pomysły na broń, umiejętności, bazar i rozdziały S25–S37 pochodzą z rozmowy z ChatGPT z 27.12.2026. Wybór i dopasowanie do działającej gry są nasze. Na końcu jest lista tego, co odrzuciliśmy.
 
-**Granica zakresu.** Najpierw bazar, który da się przejść z przyjemnością trzy razy, za każdym razem inną drogą. Do tego czasu nie dokładamy nowych broni, umiejętności ani miejsc.
+**Granica zakresu.** Do 27.12.2026 obowiązywała zasada „najpierw cały bazar”. Tego dnia padła prośba o kolejne poziomy, zarobki, respekt na osiedlu, chodzik na broń i o to, żeby Gienia opowiadała przez misje o swoim życiu. Dlatego przed resztą bazaru powstał **Album Gieni**, opisany niżej. S16 i S17 czekają bez zmian.
+
+## Album Gieni · A1–A5, gotowe
+
+> „Pani redaktor pyta, skąd u mnie taka kondycja. Pani siada, naleję kompotu. Tylko proszę nie nagrywać, bo kto inny ma tajemnice, a kto inny trofea.”
+
+Po dwóch kluczach Gienia siada z albumem. Każda karta to misja. Dwie karty dzieją się dawno temu i uczą czegoś, co zostaje na dzisiejsze interwencje. Dwie dzieją się teraz.
+
+| Karta | Miejsce | Co robi gracz | Co zostaje |
+|---|---|---|---|
+| **1971 · Numer 73** | Stadion Kolejarza, Spartakiada | Bieg przez płotki i rów z wodą przeciw trzem rywalkom. Skok w dobrej chwili dodaje rozpędu, zahaczony płotek zabiera czas. | Ruch „Pośpiech na autobus”: cios ze sprintu rozpycha wrogów |
+| **Dzisiaj · Słoiki zwrotne** | ROD Jutrzenka | Inkasenci wody, potem Król Działkowców. Dysza pokazuje, gdzie poleci strumień. Gienia ucieka z pasa albo sama kieruje zraszacz na Króla. | Woda wraca na działki, przychodzi zapłata i respekt |
+| **1981 · Pan tu nie stał!** | Kolejka pod Społem, zima | Obrona kolejki po papier toaletowy. Cwaniacy idą prosto do drzwi, trzy fale z dwóch stron. | Broń: siatka z ziemniakami |
+| **Dzisiaj · Cisza nocna** | Podwórko między blokami | Trzy kolumny do uciszenia, potem DJ Sebix. Pasy podłogi świecą w rytmie, bas uderza na raz. Ciosy w rytmie są mocniejsze. | Cisza, ostatnia karta albumu |
+
+**Skąd numer 73.** W 1971 roku Gienia goniła autobus linii 73. Dogoniła go na trzecim przystanku. Trener siedział przy tylnej szybie. Numerów startowych było siedemdziesiąt dwa, więc odkręcił tabliczkę z autobusu. Nagrodę, talon na pralkę, odebrał za nią skarbnik Burak i „miał przekazać”. Pralki nie ma do dzisiaj, a jego syn podpisuje faktury jej numerem.
+
+**Respekt na osiedlu.** Punkty zapisane razem z kasą, wypłacane raz za misję. Dodatek za styl: bez upadku.
+
+| Od | Ranga | Co daje |
+|---:|---|---|
+| 0 | Babcia z warzywniaka | nic, dzień jak co dzień |
+| 20 | Pani Gienia | wyższy utarg każdego ranka |
+| 60 | Nasza Gienia | raz na poziom sąsiadka rzuca słoik rosołu, gdy jest źle |
+| 120 | Postrach klatki B | chodzik wraca na zawołanie prawie dwa razy szybciej |
+| 180 | Legenda Żelazogrodu | drugi słoik na poziom |
+
+Przy ladzie zawsze ten sam wybór: **pieniądze albo respekt**. Skrzynka za darmo po sąsiedzku czy za gotówkę.
+
+**Chodzik.** Dostała go z przychodni po biodrze. Ślusarz Zenek dospawał uchwyty. Mieści wszystko, czego Gienia nie ma w rękach. Stoi na poziomie i czeka, a na zawołanie (G, krzyżak w górę) przyjeżdża i po drodze kosi lekkich. Przy chodziku (E) gra staje, wybiera się broń do ręki. W sklepie można dokupić nową.
+
+| Broń | Skąd | Zasada | Wada |
+|---|---|---|---|
+| Torebka | od początku | bez zmian | |
+| Laska | od początku | bez zmian | |
+| Trzepaczka | 45 zł | Cztery szybkie, szerokie ciosy, trafienie oddaje kondycję | Słabo bije |
+| Wałek do ciasta | 35 zł | Trafiony długo stoi oszołomiony, trzeci cios przełamuje tarczę | Trzeba podejść blisko |
+| Parasolka | 60 zł | Blok prawie nie męczy, zatrzymuje wodę i bas | Wolna |
+| Siatka z ziemniakami | karta 1981 | Przewraca lekkich każdym ciosem | Ciężka: lekki cios też kosztuje kondycję |
+
+Każdy poziom da się przejść torebką i laską, z pustą kasą.
+
+| Sesja | Zakres |
+|---|---|
+| A1 | Respekt, zarobki, starsze zapisy, chodzik i cztery bronie |
+| A2 | 1971 · Numer 73 |
+| A3 | Słoiki zwrotne |
+| A4 | 1981 · Pan tu nie stał! |
+| A5 | Cisza nocna, domknięcie albumu |
 
 ## Skąd się biorą podwójne dostawy?
 
@@ -116,6 +164,8 @@ Danka jest cięższa, zastępuje drogę i atakuje z przodu. Baśka jest szybka, 
 
 ## S18–S20 · Słoiki zwrotne
 
+*Król Działkowców, zraszacze i przywrócenie wody są gotowe od A3. Poniżej zostają pomysły na wersję z torbą pełną słoików i drugą drogą.*
+
 **Ogródki działkowe.** Pani Halina z siedemnastki poznała pieczątkę. Ktoś pobiera od działkowców opłatę za wodę, choć zawór jest zakręcony od tygodnia. Halina otworzy furtkę od zaplecza, jeśli Gienia przyniesie jej słoiki na przetwory.
 
 | Sesja | Co zbudować | Jak sprawdzić |
@@ -125,6 +175,8 @@ Danka jest cięższa, zastępuje drogę i atakuje z przodu. Baśka jest szybka, 
 | S20 | Król Działkowców obraca zraszacze, żeby odciąć drogę do zaworu. Kierunek następnego strumienia zdradza ruch dyszy. Po wygranej Gienia przywraca wodę. | Wygrać od strony furtki i od frontu. Po wczytaniu rano sprawdzić działający kran, dostawę ogórków i bilet na imprezę DJ-a Sebixa niezależnie od decyzji o słoikach. |
 
 ## S21–S24 · Cisza nocna
+
+*DJ Sebix, suwak i świecące pasy są gotowe od A5. Poniżej zostają pomysły na magazyn, deszcz i nagranie.*
 
 **Podwórko i garaże.** Kartel pod osłoną osiedlowej imprezy wywozi dokumenty z lokali. Gienia od razu rozpoznaje głos DJ-a Sebixa. Co środę kupuje u niej jednego pora i prosi o fakturę na nagłośnienie.
 
@@ -160,7 +212,7 @@ Każda broń zmienia zasady starcia i ma wadę. Oferta pojawia się w zeszycie, 
 |---|---:|---|---|---|
 | Spojrzenie dezaprobaty | 25 | Lekcy wrogowie przed Gienią przerywają atak i spuszczają wzrok | Nie działa na bossów ani na wrogów za plecami | S24, wyćwiczone na klientach, którzy ugniatają pomidory |
 | Koniec dyskusji | 100 | Widowiskowe zakończenie walki z osłabionym wrogiem | Pudło zużywa cały Rozmach | S24, po podsumowaniu trzech spraw |
-| Pośpiech na autobus | 25 | Doskok przez pół areny w jednym kierunku | Nie da się skręcić ani zatrzymać | S31, kolejarz Władek |
+| Pośpiech na autobus (prostsza wersja działa od A2 jako cios ze sprintu) | 25 | Doskok przez pół areny w jednym kierunku | Nie da się skręcić ani zatrzymać | S31, kolejarz Władek |
 | Babcia Sensei | 40 | Po kontrze świat zwalnia na chwilę | Spóźniony blok zabiera 5 Rozmachu | S33, Dziadek Zenon |
 
 „Moc rosołu” pozostaje posiłkiem z S21, a „Mistrzyni trzepaka” ruchem z S19. „Torebka przeznaczenia”, „Laska sprawiedliwości”, „Emerytalny szał” i „Promocja stulecia” to cztery odmiany szybkiej serii. Wrócimy do nich, jeśli cztery powyższe umiejętności okażą się za mało.

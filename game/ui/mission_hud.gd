@@ -25,6 +25,17 @@ var place := ""
 var prompt := ""
 var money := -1
 var stock := ""
+## "65 · Nasza Gienia" next to the till, or nothing.
+var standing := ""
+## Caption of a film scene. While it is set, only the story is on the screen.
+var film := ""
+## An old photograph: warm light and dark corners.
+var memory := false
+## Runners as [share of the course, colour], Gienia last.
+var race: Array = []
+var walker: Node3D
+## Something the level counts down or up, as [label, share, colour].
+var gauge: Array = []
 var hints := false
 ## Only in a browser: the mouse doesn't turn the camera until the player clicks.
 var loose_mouse := false
@@ -151,13 +162,24 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if active:
+	if active and memory:
+		_old_paper()
+	if active and film:
+		_curtains()
+		if _lines:
+			_dialogue()
+	elif active:
 		_edges()
 		_over_heads()
 		_arrows()
 		_goal()
 		if show_vitals and player and not _lines:
 			_vitals()
+			_call_plate()
+		if race:
+			_race()
+		if gauge and not _lines:
+			_gauge()
 		if is_instance_valid(boss) and boss.awake and boss.health > 0.0:
 			_boss_bar()
 		if _rivals_awake():
@@ -218,10 +240,12 @@ func _goal() -> void:
 	_text(Vector2(MARGIN + 31, MARGIN + 57), objective, 22, PAPER)
 	if money >= 0:
 		var purse := "%d zł" % money
-		var wide := _width(purse, 24) + _width(stock, 17) + 76
+		var wide := _width(purse, 24) + _width(stock, 17) + 76 + (_width(standing, 17) + 26 if standing else 0.0)
 		_plate(Vector2(size.x - wide - MARGIN - 10, MARGIN), wide, 48, INK)
 		_text(Vector2(size.x - wide - MARGIN + 14, MARGIN + 32), purse, 24, GOLD)
 		_text(Vector2(size.x - wide - MARGIN + 38 + _width(purse, 24), MARGIN + 31), stock, 17, PAPER)
+		if standing:
+			_text(Vector2(size.x - MARGIN - 26 - _width(standing, 17), MARGIN + 31), standing, 17, GOLD)
 
 
 func _bar(at: Vector2, width: float, height: float, share: float, tint: Color, ghost := 0.0) -> void:
@@ -258,8 +282,62 @@ func _boss_bar() -> void:
 	var width := minf(620, size.x - 480)
 	var at := Vector2(size.x - width - MARGIN - 12, 58)
 	_plate(at + Vector2(-20, -34), width + 34, 62, INK)
-	_text(at + Vector2(4, -13), "JANUSZ BETON · król strzeżonego parkingu", 18, GOLD)
-	_bar(at, width, 18, boss.health / boss.max_health, Color("b9c3cf") if boss.state != boss.State.DAZED else GOLD, _boss_health)
+	_text(at + Vector2(4, -13), (boss.data.name.to_upper() + " · " + boss.data.title) if boss.data.has("title") else boss.data.name.to_upper(), 18, GOLD)
+	_bar(at, width, 18, boss.health / boss.max_health, boss.data.get("tint", Color("b9c3cf")) if boss.state != boss.State.DAZED else GOLD, _boss_health)
+
+
+## Under the goal: how the race stands.
+func _race() -> void:
+	var at := Vector2(size.x - 470 - MARGIN, MARGIN)
+	_plate(at, 460, 74, INK)
+	var own: float = race[-1][0]
+	var ahead := race.slice(0, -1).filter(func(row): return row[0] > own).size()
+	_text(at + Vector2(30, 28), "%d. miejsce" % (ahead + 1), 22, GOLD if ahead == 0 else PAPER)
+	_plate(at + Vector2(28, 48), 400, 6, Color("fff5d944"))
+	for i in race.size():
+		var last := i == race.size() - 1
+		draw_circle(at + Vector2(30 + 396 * clampf(race[i][0], 0.0, 1.0), 51), 10 if last else 7, race[i][1])
+		if last:
+			draw_arc(at + Vector2(30 + 396 * clampf(race[i][0], 0.0, 1.0), 51), 10, 0, TAU, 20, PAPER, 2.0, true)
+
+
+func _gauge() -> void:
+	var wide := 300.0
+	var at := Vector2(size.x - wide - MARGIN - 30, MARGIN + (66 if is_instance_valid(boss) else 0))
+	_plate(at, wide + 20, 62, INK)
+	_text(at + Vector2(30, 25), gauge[0], 17, GOLD)
+	_bar(at + Vector2(24, 36), wide - 30, 13, clampf(gauge[1], 0.0, 1.0), gauge[2])
+
+
+## The walker above her health: ready, on its way or resting.
+func _call_plate() -> void:
+	if not is_instance_valid(walker):
+		return
+	var at := Vector2(MARGIN + 18, size.y - 160)
+	var label := "chodzik jedzie" if walker.rolling else "chodzik za %d s" % ceili(walker.waiting()) if walker.waiting() > 0.0 else "zawołaj chodzik"
+	_plate(at, _width(label, 16) + 74, 34, INK)
+	var ready: bool = not walker.rolling and walker.waiting() == 0.0
+	_plate(at + Vector2(8, 5), 28, 24, GOLD if ready else Color("5a6380"))
+	_text(at + Vector2(17, 23), "↑" if gamepad else "G", 16, Color("11162e"))
+	_text(at + Vector2(52, 23), label, 16, PAPER if ready else Color("9fb0d0"))
+
+
+func _curtains() -> void:
+	var high := size.y * 0.09
+	draw_rect(Rect2(0, 0, size.x, high), Color("0a0d1c"))
+	draw_rect(Rect2(0, size.y - high, size.x, high), Color("0a0d1c"))
+	_text(Vector2(MARGIN + 20, high * 0.66), film, 21, GOLD)
+
+
+func _old_paper() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("d99a4e", 0.13))
+	var dark := Color("3a2208", 0.42)
+	var clear := Color(dark, 0.0)
+	var depth := size * 0.2
+	for side in [[Vector2.ZERO, Vector2(size.x, 0), Vector2(0, depth.y)], [Vector2(0, size.y), size, Vector2(0, -depth.y)],
+			[Vector2.ZERO, Vector2(0, size.y), Vector2(depth.x, 0)], [Vector2(size.x, 0), size, Vector2(-depth.x, 0)]]:
+		draw_polygon(PackedVector2Array([side[0], side[1], side[1] + side[2], side[0] + side[2]]),
+				PackedColorArray([dark, dark, clear, clear]))
 
 
 func _rivals_awake() -> bool:
@@ -368,7 +446,7 @@ func _prompt() -> void:
 
 func _remark() -> void:
 	if _bark_age < 2.6:
-		_middle(size.y - 170, _bark, 23, PAPER)
+		_middle(size.y - (232 if prompt else 170), _bark, 23, PAPER)
 
 
 func _notice() -> void:
@@ -380,8 +458,10 @@ func _notice() -> void:
 	if _toast_age < 2.8:
 		var alpha := clampf(minf(_toast_age * 5.0, (2.8 - _toast_age) * 3.0), 0, 1)
 		var width := _width(_toast, 20) + 60
-		_plate(Vector2((size.x - width) / 2, 116), width, 42, Color(INK, INK.a * alpha))
-		draw_string(_bold, Vector2(0, 144), _toast, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(GOLD, alpha))
+		# Below the gauge when a boss pushes it down, and below the prompt if there is one.
+		var low := 0.0 if not gauge or not is_instance_valid(boss) else 96.0 if prompt else 48.0
+		_plate(Vector2((size.x - width) / 2, 116 + low), width, 42, Color(INK, INK.a * alpha))
+		draw_string(_bold, Vector2(0, 144 + low), _toast, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(GOLD, alpha))
 
 
 func _dialogue() -> void:

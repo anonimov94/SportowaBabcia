@@ -1,7 +1,7 @@
 extends SceneTree
-## Frame times during a night fight with three enemies, or in the duel at the market. Run in
-## a window, without vsync:
-## godot --path game --disable-vsync --script res://tests/perf_probe.gd -- [seconds] [bazar]
+## Frame times during a night fight with three enemies, in the duel at the market or at the
+## disco. Run in a window, without vsync:
+## godot --path game --disable-vsync --script res://tests/perf_probe.gd -- [seconds] [bazar|dyskoteka]
 
 const State := preload("res://core/state.gd")
 
@@ -17,17 +17,21 @@ func _run() -> void:
 	State.path = "user://test_perf.json"
 	var state := State.new()
 	var args := OS.get_cmdline_user_args()
-	var market := args.size() > 1 and args[1] == "bazar"
-	state.stage = &"bazaar" if market else &"night"
+	var where := args[1] if args.size() > 1 else ""
+	state.stage = {"bazar": &"bazaar", "dyskoteka": &"yard"}.get(where, &"night")
+	state.falls = 1
 	state.outfit = &"tracksuit"
 	state.save()
 	var main: Node = load("res://main/main.tscn").instantiate()
 	root.add_child(main)
 	main._on_menu(&"continue")
 	await create_timer(1.5).timeout
-	if market:
+	if where == "bazar":
 		main.player.place(Vector3(0.5, 0, -2.4), 0.0, Vector2(0.0, -0.2))
 		main._promotion(0)
+	elif where == "dyskoteka":
+		main.player.place(Vector3(0, 0, 3.0), 0.0, Vector2(0.0, -0.2))
+		main.squad.alert()
 	else:
 		main.player.place(Vector3(5.8, 0, -7.4), 0.0, Vector2(0.3, -0.2))
 		main.squad.alert()

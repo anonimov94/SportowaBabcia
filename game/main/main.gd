@@ -13,12 +13,26 @@ const Actor := preload("res://world/actor.gd")
 const Gienia := preload("res://player/visual/gienia.gd")
 const Patrol := preload("res://enemies/patrol.gd")
 const Steps := preload("res://player/visual/steps.gd")
+const Mornings := preload("res://main/mornings.gd")
 const PLACES := {
 	"shop": preload("res://world/shop.gd"),
 	"basement": preload("res://world/basement.gd"),
 	"parking": preload("res://world/parking.gd"),
 	"bazaar": preload("res://world/bazaar.gd"),
+	"stadium": preload("res://world/stadium.gd"),
+	"allotment": preload("res://world/allotment.gd"),
+	"queue": preload("res://world/queue.gd"),
+	"courtyard": preload("res://world/courtyard.gd"),
 }
+## Places of the album direct themselves.
+const CHAPTERS := {
+	"stadium": preload("res://main/race.gd"),
+	"allotment": preload("res://main/plots.gd"),
+	"queue": preload("res://main/line.gd"),
+	"courtyard": preload("res://main/disco.gd"),
+}
+## Clothes she can fight in.
+const ARMED: Array[StringName] = [&"tracksuit", &"coat"]
 ## Where each saved stage starts.
 const STARTS := {
 	&"morning": ["shop", "start"], &"gang": ["shop", "start"], &"basement": ["basement", "start"],
@@ -27,6 +41,10 @@ const STARTS := {
 	&"order": ["shop", "start"], &"evening": ["shop", "start"], &"dusk": ["basement", "start"],
 	&"patrol": ["parking", "start"], &"closed": ["shop", "start"],
 	&"bazaar": ["bazaar", "start"], &"keys": ["shop", "start"],
+	&"race": ["stadium", "start"], &"medal": ["shop", "start"], &"errand": ["shop", "start"],
+	&"plots": ["allotment", "start"], &"king": ["allotment", "boss"], &"jars": ["shop", "start"],
+	&"queue": ["queue", "start"], &"paper": ["shop", "start"], &"noise": ["shop", "start"],
+	&"yard": ["courtyard", "start"], &"sebix": ["courtyard", "boss"], &"quiet": ["shop", "start"],
 }
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
@@ -44,6 +62,10 @@ var player: CharacterBody3D
 var squad: Node
 var boss: Node3D
 var patrol: Node3D
+## Directs the places of the album. Older places are directed below.
+var chapter: Node
+## Gienia waits for a signal.
+var hold := false
 var nearby: Node3D
 ## True while the screen is dark between places.
 var moving := false
@@ -106,6 +128,8 @@ func _input(event: InputEvent) -> void:
 			Sound.play(&"tick", null, -12)
 			hud.advance()
 			get_viewport().set_input_as_handled()
+	elif mode == &"play" and chapter and event.is_action_pressed("call_walker"):
+		chapter.whistle()
 	elif mode == &"play" and event.is_action_pressed("interact") and nearby and not player.combat.catch():
 		Sound.play(&"select", null, -9)
 		nearby.used.emit()
@@ -130,7 +154,7 @@ func _physics_process(delta: float) -> void:
 	if get_tree().paused or not player:
 		return
 	hud.active = mode != &"menu" and mode != &"over"
-	player.control = mode == &"play" and not moving
+	player.control = mode == &"play" and not moving and not hold
 	nearby = null
 	hud.prompt = ""
 	if mode != &"play" or moving:
@@ -188,6 +212,8 @@ func _on_menu(what: StringName) -> void:
 			get_tree().change_scene_to_file("res://course/course.tscn")
 		&"quit":
 			get_tree().quit()
+		_:
+			_trade(what)
 
 
 func _pause(on: bool) -> void:
@@ -205,6 +231,12 @@ func _pause(on: bool) -> void:
 func _write_notes() -> void:
 	menu.notes.clear()
 	menu.offers.clear()
+	if state.album():
+		menu.notes.append("Kasa: %d zł" % state.money)
+		menu.notes.append("Respekt: %d · %s%s" % [state.respect, state.rank_name(), ", do następnej rangi %d" % state.to_next_rank() if state.to_next_rank() else ""])
+		menu.notes.append(State.RANKS[state.rank()][2])
+		menu.notes.append(chapter.Story.NOTES[state.stage] if chapter else "")
+		return
 	if not state.second_case():
 		return
 	menu.notes.append("Kasa: %d zł      Partie ziemniaków: %d" % [state.money, state.potatoes])
@@ -232,6 +264,57 @@ func _write_notes() -> void:
 		menu.offers.append(["Kup okucie laski · %d zł" % State.FERRULE_PRICE, &"ferrule"])
 	elif state.ferrule and state.stage == &"evening":
 		menu.offers.append(["Oddaj okucie · %d zł" % State.FERRULE_PRICE, &"ferrule"])
+
+
+# --- The walker ------------------------------------------------------------------
+
+## Everything on the walker. In the shop there are things to buy as well.
+func _open_rack(shop: bool) -> void:
+	_fill_rack(shop)
+	_normal_speed()
+	get_tree().paused = true
+	menu.open(&"arsenal")
+	_grab_mouse(false)
+
+
+func _fill_rack(shop: bool) -> void:
+	menu.rack.clear()
+	for weapon: StringName in State.Weapons.DATA:
+		var data: Dictionary = State.Weapons.DATA[weapon]
+		if String(weapon) in state.owned:
+			var hand := "   · prawa ręka" if weapon == state.weapon else "   · lewa ręka" if weapon == state.spare else ""
+			menu.rack.append([data.name + hand, data.rule, StringName("take_" + weapon)])
+		elif shop and data.has("price"):
+			var short: int = data.price - state.money
+			menu.rack.append(["Kup: %s   · %d zł%s" % [data.name, data.price, "" if short <= 0 else ", brakuje %d" % short], data.rule, StringName("buy_" + weapon)])
+
+
+func _trade(what: StringName) -> void:
+	var weapon := StringName(String(what).get_slice("_", 1))
+	if what.begins_with("take_") and state.take(weapon):
+		_arm()
+		Sound.play(&"swap", null, -6)
+		_pause(false)
+	elif what.begins_with("buy_"):
+		if state.buy(weapon):
+			Sound.play(&"till")
+			_save(state.stage)
+			_show_till()
+			_arm()
+		else:
+			Sound.play(&"tired", null, -5)
+		_fill_rack(true)
+		menu.open(&"arsenal")
+
+
+## Puts the chosen weapons in her hands and the rest on the walker.
+func _arm() -> void:
+	var armed: bool = state.outfit in ARMED
+	player.combat.weapon = state.weapon
+	player.combat.spare = state.spare
+	player.gienia.hold(state.weapon if armed else &"", state.spare)
+	if chapter:
+		chapter.stock()
 
 
 func _open_notebook() -> void:
@@ -328,6 +411,15 @@ func _clear() -> void:
 	hud.player = null
 	hud.squad = null
 	hud.hints = false
+	hud.film = ""
+	hud.memory = false
+	hud.race = []
+	hud.gauge = []
+	hud.walker = null
+	hud.standing = ""
+	menu.defeat = menu.DEFEAT
+	hold = false
+	chapter = null
 	boss = null
 	patrol = null
 	nearby = null
@@ -384,7 +476,11 @@ func _build(where: String, entry: String) -> void:
 	combat.struck.connect(_on_struck)
 	combat.hurt.connect(_on_hurt)
 	combat.defeated.connect(_on_defeated)
-	combat.weapon_changed.connect(func(): state.weapon = combat.weapon)
+	combat.weapon_changed.connect(func():
+		if state.outfit == &"tracksuit":
+			state.weapon = combat.weapon
+			state.spare = combat.spare)
+	combat.can_rush = state.rush and state.outfit == &"tracksuit"
 	combat.health = clampf(state.health, 1.0, 100.0)
 	_dress()
 	_apply_settings()
@@ -394,6 +490,11 @@ func _build(where: String, entry: String) -> void:
 		world.add_child(Steps.new(player, state.soles))
 	for spot in place.spots:
 		place.spots[spot].used.connect(_on_used.bind(spot))
+	if state.album():
+		chapter = CHAPTERS.get(where, Mornings).new()
+		chapter.main = self
+		world.add_child(chapter)
+		return
 	match where:
 		"shop":
 			_enter_shop()
@@ -406,12 +507,11 @@ func _build(where: String, entry: String) -> void:
 
 
 func _dress() -> void:
-	var ready_to_fight: bool = state.outfit == &"tracksuit"
+	var ready_to_fight: bool = state.outfit in ARMED
 	if player.gienia.outfit != state.outfit:
 		player.gienia.wear(state.outfit)
 	player.combat.enabled = ready_to_fight
-	player.combat.weapon = state.weapon
-	player.gienia.hold(state.weapon if ready_to_fight else &"")
+	_arm()
 	hud.show_vitals = ready_to_fight
 
 
@@ -423,6 +523,7 @@ func _goal(where: String, what: String) -> void:
 func _show_till(on := true) -> void:
 	hud.money = state.money if on else -1
 	hud.stock = "ziemniaki: %d" % state.potatoes if state.second_case() else "pietruszka: %d" % state.parsley
+	hud.standing = "respekt %d · %s" % [state.respect, state.rank_name()] if state.respect else ""
 
 
 func _save(stage: StringName) -> void:
@@ -540,6 +641,8 @@ func _enter_shop() -> void:
 
 
 func _on_used(spot: String) -> void:
+	if chapter and chapter.used(spot):
+		return
 	match spot:
 		"counter":
 			place.spots.counter.enabled = false
@@ -647,6 +750,7 @@ func _after_potatoes(answer: int) -> void:
 ## The evening is over once the receipt is safe. Nobody has to walk back.
 func _after_receipt(_answer: int) -> void:
 	state.clue = true
+	state.honour(&"receipt")
 	state.outfit = &"apron"
 	player.combat.health = 100.0
 	Sound.play(&"victory")
@@ -674,6 +778,7 @@ func _after_reward(_answer: int) -> void:
 	if state.pay_reward():
 		Sound.play(&"till")
 		hud.popup(player.global_position + Vector3(0, 1.7, 0.9), "+%d zł" % State.REWARD, GOLD, 34)
+	state.honour(&"parsley")
 	_show_till()
 	_save(&"done")
 	_customer.walk(Vector3(0, 0, 3.6), 0.4, true)
@@ -684,19 +789,21 @@ func _after_reward(_answer: int) -> void:
 func _finish() -> void:
 	mode = &"over"
 	_write_notes()
-	menu.next_day = state.stage == &"done" or state.stage == &"closed"
-	menu.next_label = "Następny wieczór" if state.stage == &"closed" else "Następny dzień"
+	menu.next_day = state.stage in State.NEXT
+	menu.next_label = {&"closed": "Następny wieczór", &"keys": "Otwórz album Gieni"}.get(state.stage, "Następny dzień")
 	menu.verdict = "KWIT ODZYSKANY" if state.clue else "SPRAWA ZAŁATWIONA"
 	menu.summary = [
 		"„Dwie w cenie jednej” · pierwszy wieczór",
 		"Z alarmem: patrol długo popamięta torebkę" if state.alarm else "Bez alarmu: nikt nie wie, że Gienia tam była",
 		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
 		"W kasie: %d zł     W zeszycie: oryginał kwitu numer 73" % state.money,
+		_standing(),
 	] if state.clue else [
 		"„Awantura o pietruszkę” · koniec pierwszej sprawy",
 		"Czas: %d min %02d s" % [int(state.seconds) / 60, int(state.seconds) % 60],
 		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
 		"W kasie: %d zł     Trop: faktura numer 73" % state.money,
+		_standing(),
 	]
 	if state.stage == &"keys":
 		menu.verdict = "DWA KLUCZE"
@@ -704,10 +811,15 @@ func _finish() -> void:
 			"„Dwie w cenie jednej” · wieczór na bazarze",
 			"Siostry Promocja: wyprzedane. Oba klucze od budki kasjerki są u Gieni.",
 			"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
-			"W kasie: %d zł     Ciąg dalszy: co leży w budce" % state.money,
+			"W kasie: %d zł     Gienia siada z albumem. Ma co opowiadać." % state.money,
+			_standing(),
 		]
 	menu.open(&"over")
 	_grab_mouse(false)
+
+
+func _standing() -> String:
+	return "Respekt na osiedlu: %d · %s" % [state.respect, state.rank_name()]
 
 
 # --- The cellar ----------------------------------------------------------------------
@@ -809,7 +921,9 @@ func _on_joined(foe: Node3D) -> void:
 
 
 func _on_cleared() -> void:
-	if state.stage == &"night":
+	if chapter:
+		chapter.cleared()
+	elif state.stage == &"night":
 		_save(&"boss")
 		_goal("Noc · Parking", "Znajdź szefa parkingu")
 		_later(1.0, _wait_for_boss)
@@ -820,6 +934,7 @@ func _on_cleared() -> void:
 		place.fight_on(false)
 		player.combat.health = 100.0
 		state.outfit = &"apron"
+		state.honour(&"bazaar")
 		_save(&"keys")
 		_later(1.7, func():
 			_talk(Lines.SISTERS_BEATEN, func(_answer):
@@ -846,6 +961,9 @@ func _wait_for_boss() -> void:
 
 func _meet_boss() -> void:
 	player.combat.focus = null
+	if chapter:
+		chapter.met()
+		return
 	if place_name == "bazaar":
 		_talk(Lines.SISTERS, _promotion, boss)
 		return

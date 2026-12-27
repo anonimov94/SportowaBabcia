@@ -7,6 +7,9 @@ signal joined(foe: Node3D)
 
 const Enemy := preload("res://enemies/enemy.gd")
 const Boss := preload("res://enemies/boss.gd")
+const King := preload("res://enemies/king.gd")
+const Cutter := preload("res://enemies/cutter.gd")
+const Sebix := preload("res://enemies/sebix.gd")
 const SIGHT := 8.5
 
 var members: Array[Node3D] = []
@@ -56,7 +59,16 @@ func add(kind: StringName, at: Vector3, heading: float) -> CharacterBody3D:
 
 
 func _create(kind: StringName) -> CharacterBody3D:
-	return Boss.new() if kind == &"janusz" else Enemy.new()
+	match kind:
+		&"janusz":
+			return Boss.new()
+		&"krol":
+			return King.new()
+		&"sebix":
+			return Sebix.new()
+		&"cwaniak", &"spryciarz", &"kierownik":
+			return Cutter.new()
+	return Enemy.new()
 
 
 func clear() -> void:
@@ -81,6 +93,8 @@ func _physics_process(_delta: float) -> void:
 	if alerted or not _player or not watching:
 		return
 	for foe in members:
+		if foe.health <= 0.0:
+			continue
 		var offset := _player.global_position - foe.global_position
 		offset.y = 0
 		var ahead: Vector3 = -foe.figure.global_basis.z

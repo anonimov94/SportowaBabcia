@@ -2,6 +2,7 @@ extends RefCounted
 ## Everything the mission has to remember. The file is versioned. The previous good
 ## copy is kept, so a damaged save costs at most one checkpoint.
 
+const Weapons := preload("res://combat/weapons.gd")
 const VERSION := 1
 const PRICE := 3
 const REWARD := 73
@@ -9,9 +10,33 @@ const ORDER_PRICE := 30
 const DISCOUNT := 10
 const FERRULE_PRICE := 10
 const STAGES: Array[StringName] = [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"done",
-		&"order", &"evening", &"dusk", &"patrol", &"closed", &"bazaar", &"keys"]
+		&"order", &"evening", &"dusk", &"patrol", &"closed", &"bazaar", &"keys",
+		&"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
+## What follows each summary, and what Gienia wears then.
+const NEXT := {
+	&"done": [&"order", &"apron"], &"closed": [&"bazaar", &"tracksuit"], &"keys": [&"race", &"young"],
+	&"medal": [&"errand", &"apron"], &"jars": [&"queue", &"coat"], &"paper": [&"noise", &"apron"],
+}
+## Points on the estate, the name that goes with them and what it brings.
+const RANKS := [
+	[0, "Babcia z warzywniaka", "Sąsiedzi mówią dzień dobry."],
+	[20, "Pani Gienia", "Wyższy utarg każdego ranka."],
+	[60, "Nasza Gienia", "Raz na poziom sąsiadka rzuci słoik rosołu, kiedy jest źle."],
+	[120, "Postrach klatki B", "Chodzik wraca na zawołanie prawie dwa razy szybciej."],
+	[180, "Legenda Żelazogrodu", "Drugi słoik na poziom. I miejsce na ławce zawsze wolne."],
+]
+## Respect and money for each mission, paid once.
+const MISSIONS := {
+	&"parsley": [20, 0], &"receipt": [20, 0], &"bazaar": [25, 0],
+	&"race": [20, 40], &"plots": [30, 60], &"queue": [25, 35], &"yard": [35, 80],
+}
+## Extra respect for a mission without a fall.
+const STYLE := 5
+## A favour at the counter: respect for a neighbour's deed, or cash.
+const FAVOUR := 10
+const FEE := 20
 const FIELDS := ["stage", "parsley", "money", "tip", "outfit", "weapon", "health", "soup", "rewarded", "seconds", "hits", "counters", "falls",
-		"potatoes", "order", "ferrule", "clue", "alarm"]
+		"potatoes", "order", "ferrule", "clue", "alarm", "respect", "honours", "owned", "spare", "rush", "falls_before"]
 
 static var path := "user://zapis.json"
 
@@ -37,6 +62,17 @@ var ferrule := false
 ## The original receipt is in the notebook.
 var clue := false
 var alarm := false
+var respect := 0
+## Missions already paid for.
+var honours := []
+## Weapons in her hands and on the walker.
+var owned := ["bag", "cane"]
+## The one in her left hand.
+var spare := &"cane"
+## She has remembered how to run for a bus.
+var rush := false
+## Falls before the current page of the album.
+var falls_before := 0
 ## Felt under the trainers is what the cobbler gives for the discount.
 var soles: bool:
 	get:
@@ -52,13 +88,103 @@ func second_case() -> bool:
 	return STAGES.find(stage) >= STAGES.find(&"order")
 
 
+## The album opens after the market.
+func album() -> bool:
+	return STAGES.find(stage) >= STAGES.find(&"race")
+
+
 func next_day() -> void:
-	# The third day has no morning yet: the evening at the market comes at once.
-	var market := stage == &"closed"
-	stage = &"bazaar" if market else &"order"
-	outfit = &"tracksuit" if market else &"apron"
+	var next: Array = NEXT.get(stage, NEXT[&"done"])
+	stage = next[0]
+	outfit = next[1]
 	health = 100.0
 	soup = false
+	falls_before = falls
+	if album() and outfit == &"apron":
+		money += takings()
+
+
+# --- Respect -------------------------------------------------------------------
+
+func rank() -> int:
+	var found := 0
+	for i in RANKS.size():
+		if respect >= RANKS[i][0]:
+			found = i
+	return found
+
+
+func rank_name() -> String:
+	return RANKS[rank()][1]
+
+
+## Points missing to the next rank, zero at the top.
+func to_next_rank() -> int:
+	return RANKS[rank() + 1][0] - respect if rank() + 1 < RANKS.size() else 0
+
+
+## What the shop earns before the day begins.
+func takings() -> int:
+	return 14 + 6 * rank()
+
+
+## How many times a neighbour helps with a jar of broth in one level.
+func jars() -> int:
+	return [0, 0, 1, 1, 2][rank()]
+
+
+## Returns what this mission has brought, or nothing if it was paid before.
+func honour(mission: StringName) -> Dictionary:
+	if String(mission) in honours:
+		return {}
+	honours.append(String(mission))
+	var before := rank()
+	var paid := {"respect": MISSIONS[mission][0] + (STYLE if falls == falls_before else 0), "money": MISSIONS[mission][1]}
+	respect += paid.respect
+	money += paid.money
+	paid.promoted = rank() > before
+	return paid
+
+
+## A favour at the counter, settled once a day: as a gift or for cash.
+func favour(day: StringName, gift: bool) -> bool:
+	if favoured(day):
+		return false
+	honours.append("favour_" + day)
+	if gift:
+		respect += FAVOUR
+	else:
+		money += FEE
+	return true
+
+
+func favoured(day: StringName) -> bool:
+	return "favour_" + day in honours
+
+
+# --- Weapons -------------------------------------------------------------------
+
+func can_buy(weapon: StringName) -> bool:
+	var price: int = Weapons.DATA[weapon].get("price", 0)
+	return price > 0 and String(weapon) not in owned and money >= price
+
+
+func buy(weapon: StringName) -> bool:
+	if not can_buy(weapon):
+		return false
+	money -= Weapons.DATA[weapon].price
+	owned.append(String(weapon))
+	return true
+
+
+## Into the right hand. What was there goes to the left, and the rest back on the walker.
+func take(chosen: StringName) -> bool:
+	if String(chosen) not in owned:
+		return false
+	if chosen != weapon:
+		spare = weapon
+		weapon = chosen
+	return true
 
 
 ## Returns false if the cobbler has already got his batch.
@@ -124,7 +250,22 @@ static func read() -> RefCounted:
 	for field in FIELDS:
 		if record.has(field):
 			state.set(field, type_convert(record[field], typeof(state.get(field))))
+	state._mend(not record.has("respect"))
 	return state
+
+
+## Finished cases count in a save from before the album. Nobody holds one thing in both hands.
+func _mend(older: bool) -> void:
+	if older:
+		falls_before = -1
+		for row in [[&"done", &"parsley"], [&"closed", &"receipt"], [&"keys", &"bazaar"]]:
+			if STAGES.find(stage) >= STAGES.find(row[0]):
+				honour(row[1])
+		falls_before = falls
+	if not Weapons.DATA.has(weapon) or String(weapon) not in owned:
+		weapon = Weapons.BAG
+	if not Weapons.DATA.has(spare) or spare == weapon:
+		spare = Weapons.CANE if weapon == Weapons.BAG else Weapons.BAG
 
 
 static func erase() -> void:

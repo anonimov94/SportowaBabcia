@@ -12,6 +12,25 @@ Po podsumowaniu wybierz **Następny dzień**. Zaczyna się wtedy próbny wieczó
 
 **Następny wieczór** prowadzi na bazar pod wiaduktem. Dwóch kluczy do budki kasjerki pilnują Siostry Promocja, Danka Rabat i Baśka Gratis. Plac jest na razie z prostych brył, a walka jest już pełna.
 
+Z dwoma kluczami w kieszeni Gienia siada nad **albumem** i opowiada swoje życie. Każda karta to osobny poziom, z zapłatą i respektem na osiedlu:
+
+| Karta | Co robisz |
+|---|---|
+| **1971 · Numer 73** | Bieg przez płotki i rów z wodą na stadionie Kolejarza. Dowiesz się, skąd wziął się numer i kto zabrał pralkę. |
+| **Dzisiaj · Słoiki zwrotne** | Działki Jutrzenka, inkasenci wody i Zygmunt III Wąż, król w koronie z papryki. |
+| **1981 · Pan tu nie stał!** | Zimowa kolejka po papier toaletowy. Nikt nie wejdzie bokiem. |
+| **Dzisiaj · Cisza nocna** | Trzy kolumny do uciszenia i DJ Sebix, który bije w rytmie. |
+
+Publiczna strona ma jeszcze wersję sprzed bazaru i albumu.
+
+![Osiemnastoletnia Gienia skacze przez płotki na stadionie w 1971 roku](docs/album-1971.webp)
+
+![Gienia pod strumieniem zraszacza naprzeciw króla działkowców w koronie z papryki](docs/album-dzialki.webp)
+
+![Kolejka pod Społem zimą 1981 roku, w witrynach stoi ocet](docs/album-1981.webp)
+
+![Dyskoteka na podwórku, pasy pod nogami ostrzegają przed basem](docs/album-dyskoteka.webp)
+
 ![Baśka dzwoni i wzywa siostrę, wokół niej rozchodzą się żółte kręgi](docs/bazar.webp)
 
 ![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
@@ -42,7 +61,8 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 | Blok, a przy błysku pięści kontra | Prawy przycisk myszy | LT |
 | Chwyt i rzut, zaraz po kontrze | E | A |
 | Unik | Spacja | B |
-| Torebka / laska | Q | Krzyżak w prawo |
+| Broń z drugiej ręki | Q | Krzyżak w prawo |
+| Zawołanie chodzika, od albumu | G | Krzyżak w górę |
 | Pilnowanie celu | Tab lub środkowy przycisk | R3 |
 | Użycie i rozmowa | E | A |
 | Pauza | Esc | Start |
@@ -70,6 +90,26 @@ Krąg wokół Gieni pokazuje, jak daleko słychać kroki, a smuga latarki, co wi
 - **Korba markizy.** Naciśnij **E** i postój chwilę. Opadające płótno zasłania Gienię na 6 s i na moment zatrzymuje siostrę, która pod nim stoi. Cios przerywa kręcenie.
 - **Ostatnia siostra** już nie dzwoni, ale walczy ostrzej. Danka mocniej odpycha, a Baśka po chybionym ciosie się potyka.
 
+**Album Gieni.**
+
+- **Pieniądze i respekt.** Za każdą kartę dostajesz jedno i drugie. Kto przejdzie ją bez upadku, dostaje 5 punktów więcej. Przy ladzie wybierasz: przysługa dla sąsiadów (+10 respektu) albo gotówka (+20 zł).
+- **Rangi.** Od 20 punktów rośnie poranny utarg. Od 60 sąsiadka rzuca słoik rosołu, gdy jest źle. Od 120 chodzik wraca prawie dwa razy szybciej, a od 180 są dwa słoiki na poziom.
+- **Chodzik z arsenałem.** Stoi w sklepie i jeździ na interwencje. Zawołaj go (**G**), a przyjedzie i po drodze rozepchnie lekkich. Przy nim (**E**) gra staje i wybierasz broń. Nową kupisz w sklepie.
+
+| Broń | Skąd | Zasada |
+|---|---|---|
+| Trzepaczka | 45 zł | Cztery szybkie, szerokie ciosy. Trafienie oddaje kondycję. |
+| Wałek do ciasta | 35 zł | Oszałamia, a trzeci cios przełamuje gardę. Trzeba podejść blisko. |
+| Parasolka | 60 zł | Blok prawie nie męczy, zatrzymuje też wodę i bas. Bije wolno. |
+| Siatka z ziemniakami | karta 1981 | Przewraca lekkich każdym ciosem. Męczy. |
+
+- **Płotki.** Biegnij (**Shift**) i skacz (**Spacja**) tuż przed płotkiem. Czysty skok dodaje rozpędu. Zostaje po tym ruch „Pośpiech na autobus”: lekki cios w sprincie.
+- **Zraszacze.** Dysza najpierw się obraca, potem leje. Zejdź z jej drogi albo sam ją kopnij (**E**) w stronę króla. Na mokrym się ślizga.
+- **Kolejka.** Cwaniacy idą prosto do drzwi. Trafiony zaczyna się kłócić i na chwilę o nich zapomina.
+- **Dyskoteka.** Pas, który miga, zaraz zagrzmi. Każda uciszona kolumna to jeden pas mniej. Cios w rytmie boli o połowę bardziej. Gdy Sebix podnosi suwak, przerwij mu mocnym ciosem albo biegnij na ciemny pas.
+
+Każdą kartę da się przejść torebką i laską, z pustą kasą.
+
 W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
 
 ### Postępy i pozostałe prace
@@ -82,16 +122,18 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S09 · Docelowa oprawa | Gienia według logo, nowe twarze Kartelu, ciosy z wykroku, neony, latarnie i odbicia w kałużach. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
-| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą oba dni i wieczór na bazarze. Otwarte: fizyczny pad, odsłuch i eksport Linux. |
+| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą wszystko, od nowej gry do ostatniej karty albumu. Otwarte: fizyczny pad, odsłuch i eksport Linux. |
 | S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
 | S14 · Zamówienie i ulepszenie | Drugi dzień z zeszytem, ceną, dwoma ulepszeniami, patrolem i kratą. |
 | S15 · Siostry Promocja | Plac bazaru w prostych bryłach i walka z dwiema siostrami: dzwonek, koszyki, markiza i dwa klucze. |
+| A1 · Respekt i chodzik | Punkty, pięć rang, utarg, przysługi, cztery nowe bronie i chodzik na zawołanie. |
+| A2–A5 · Album Gieni | Cztery poziomy: wyścig 1971, działki, kolejka 1981 i dyskoteka, z trzema nowymi typami przeciwników i dwoma bossami. |
 
 [Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S16–S37](docs/KAMPANIA.md) klucze sióstr prowadzą do budki kasjerki, a potem przez ogródki działkowe i imprezę DJ-a Sebixa aż do przetwórni Barona Buraka. Są tam też nowe bronie i umiejętności. Najbliższy krok to trzy drogi na bazar. Ich zasady działają już na parkingu.
+W [planie kampanii S16–S37](docs/KAMPANIA.md) klucze sióstr prowadzą do budki kasjerki i dalej aż do przetwórni Barona Buraka, który ma pralkę Gieni. Są tam też kolejne bronie i umiejętności. Najbliższy krok to trzy drogi na bazar. Ich zasady działają już na parkingu.
 
 ### Testy
 
@@ -114,6 +156,14 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `evening` | Drugi dzień w trzech wariantach z tego samego zapisu: kasę i towar po restarcie, zeszyt, patrol, kratę i bramę. |
 | `duet` | Siostry Promocja: zapowiedzi ciosów, dzwonek, przerwanie, ostatnią siostrę, koszyki i pojedynki z kontrami i samą gardą. Jedną próbę wybiera dopisek, np. `-- 73 dzwonek`. |
 | `bazaar` | Drogę od podsumowania do dwóch kluczy z jedną porażką, zapis, stojak i markizę. Dopiski: `-- 73 walka`, `-- 73 bez`, `-- 73 sprzet`. |
+| `respect` | Punkty, rangi, utarg, przysługi, jednorazowe nagrody i starsze zapisy. |
+| `arsenal` | Każdą nową broń, cios z rozbiegu i chodzik. Dopiski: `rece`, `trzepaczka`, `walek`, `parasolka`, `siatka`, `autobus`, `chodzik`. |
+| `race` | Bieg czysty, bez skoków, z potknięciami i na najtrudniejszym poziomie. Dopiski: `czysto`, `bez`, `trudno`, `latwo`. |
+| `plots` | Działki: przysługę, inkasentów, króla, zraszacze, parasolkę, rosół i zakupy. Dopiski: `calosc`, `gotowka`, `poslizg`, `parasolka`, `krzyk`, `kopniak`, `rosol`, `zakupy`. |
+| `queue` | Kolejkę obronioną, zostawioną samą sobie i kłótnię z cwaniakiem. Dopiski: `obrona`, `bierna`, `klotnia`. |
+| `disco` | Dyskotekę: ostrzeżenia, rytm, suwak, kolumny i parasolkę. Dopiski: `calosc`, `pasy`, `parasolka`, `rytm`, `suwak`, `kolumny`. |
+| `album` | Cztery karty na jednym zapisie, z zakupem, porażką i restartem. |
+| `fair` | Uczciwe walki albumu torebką i laską, bez leczenia. Podaj ziarno i miejsce, np. `-- 1 king`, `sebix`, `plots` albo `yard`. |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
 | `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
 | `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |
@@ -132,6 +182,7 @@ Zrzuty scen i postaci oraz pomiar płynności wymagają karty graficznej.
 godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd -- 20 bazar
+godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd -- 20 dyskoteka
 godot --path game --resolution 1520x720 --script res://tests/figures.gd -- KATALOG
 ```
 
@@ -157,13 +208,13 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 
 Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64. Do uruchomienia `SportowaBabcia.exe` nie potrzeba Godota ani innych plików. Plik nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie na innym komputerze.
 
-Gotowy plik sprawdzisz automatem. Przechodzi oba dni, wieczór na bazarze i trzy warianty sprzedaży w ok. minutę, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
+Gotowy plik sprawdzisz automatem. Przechodzi oba dni, wieczór na bazarze, cały album i trzy warianty sprzedaży w ok. półtorej minuty, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
 
 ```sh
 python tools/play_export.py build/windows/SportowaBabcia.exe KATALOG
 ```
 
-Wersję w przeglądarce sprawdza drugi automat, w ok. dwie minuty. Sam eksportuje grę, otwiera ją w osobnym Chrome bez okna i dodatkowo pilnuje przejmowania myszy. Wymaga Node 22 i Chrome.
+Wersję w przeglądarce sprawdza drugi automat, w ok. trzy minuty. Sam eksportuje grę, otwiera ją w osobnym Chrome bez okna i dodatkowo pilnuje przejmowania myszy. Wymaga Node 22 i Chrome.
 
 ```sh
 python tools/play_web.py ŚCIEŻKA_DO_GODOTA KATALOG
