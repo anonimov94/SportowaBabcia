@@ -83,6 +83,7 @@ func _enter_square(way: StringName) -> void:
 func _alarm() -> void:
 	state.alarm = true
 	place.lock()
+	squad.prepare(place, player)
 	place.spots.grate.enabled = false
 	Sound.play(&"shutter", place.GAP_AT, -4)
 	main._goal(PLACE, "Alarm! Rozpraw się z ochroną")

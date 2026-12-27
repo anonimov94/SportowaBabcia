@@ -175,20 +175,45 @@ func _part_czeslaw() -> void:
 ## The patrol notices her. The gap and the side door shut, the gate still leads to the square.
 func _part_alarm() -> void:
 	await _evening({"money": 35, "stew": &"crate"})
+	_check(not _shut(main.place.GAP_AT) and not _shut(main.place.DOOR_AT) and _shut(main.place.GATE_AT), "Przed alarmem luka jest otwarta, a brama zamknięta")
 	await _past_patrol([KEY_SHIFT])
 	_check(main.squad.alerted and main.state.alarm, "Patrol wykrył Gienię")
 	await _ticks(40)
-	_check(main.place.locked, "Po alarmie luka i furtka są zamknięte")
+	_check(main.place.locked and _shut(main.place.GAP_AT) and _shut(main.place.DOOR_AT), "Po alarmie luka i furtka są zamknięte")
 	_check(not main.place.spots.grate.enabled, "Po alarmie krata zostaje zamknięta")
 	_check(not main.place.gate_open, "Brama czeka na wynik walki")
 	await _win(func(): return main.squad._standing() == 0)
 	await _ticks(30)
-	_check(main.place.gate_open, "Ochrona miała klucz")
+	_check(main.place.gate_open and not _shut(main.place.GATE_AT), "Ochrona miała klucz")
 	await _walk_to(Vector3(2.85, 0, -0.4), 0.6)
 	await _on_the_square(&"gate")
 	_check(main.state.money == 35 and main.state.stew == &"crate", "Sprzedaż bez powtórki: %d zł" % main.state.money)
 	await _facing_the_gate()
+	# The alarm finds her by the door at the far end of the tracks. The guards come the way
+	# she came, and the train doesn't ask who is standing there.
+	await _evening({"ferrule": true})
+	await _walk_to(Vector3(1.6, 0, 13.0))
+	await _walk_to(Vector3(10.9, 0, 12.4))
+	await _use("grate")
+	for point in TRACKS.slice(0, 4):
+		await _wait(60 * 30, func(): return main.place.train.until() > 6.0)
+		await _walk_to(point, 0.5)
+	main.squad.alert()
+	await _ticks(20)
+	var reached := func(): return main.squad.members.any(func(foe): return foe.health > 0.0 and foe.global_position.x > 12.4)
+	_check(await _wait(60 * 25, reached), "Ochrona dochodzi przez otwartą kratę")
+	await _win(func(): return main.squad._standing() == 0)
+	await _ticks(30)
+	await _walk_to(Vector3(2.85, 0, -0.4), 0.6)
+	await _on_the_square(&"gate")
 	_report("alarm: patrol, zamknięta luka, walka i dalej przez bramę")
+
+
+## Does something stand in this opening?
+func _shut(at: Vector3) -> bool:
+	var across := Vector3.RIGHT if at.x > 12.0 else Vector3.BACK
+	var ray := PhysicsRayQueryParameters3D.create(at + across * 0.5 + Vector3.UP, at - across * 0.5 + Vector3.UP, 1)
+	return not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 ## No money, no felt, no steel tip, nothing from Mr Czesław.
@@ -210,7 +235,27 @@ func _facing_the_gate() -> void:
 	_check(main.squad.alerted and main.squad.danka.state != main.squad.danka.State.STAGGER, "Siostry od razu gotowe")
 
 
+## The same run at the same distance, once with a stall between them and once without.
+func _walls_muffle() -> void:
+	await _evening()
+	var patrol: Node3D = main.patrol
+	patrol.set_physics_process(false)
+	patrol.guard.beat = Callable()
+	for clear in [false, true]:
+		player.place(Vector3(-6.4, 0, 7.0), -PI / 2, Vector2(-PI / 2, -0.16))
+		await _ticks(2)
+		_key(KEY_W, true)
+		await _ticks(40)
+		var here := player.global_position
+		patrol.guard.global_position = here + (Vector3(4.6, 0, 0) if clear else Vector3(0, 0, -4.6))
+		await _ticks(1)
+		_check(patrol.hears(patrol.guard) == clear, "Bieg %s" % ("słychać na otwartej alejce" if clear else "cichnie za straganem"))
+		_key(KEY_W, false)
+		await _ticks(20)
+
+
 func _part_patrol() -> void:
+	await _walls_muffle()
 	# The same steps at the same moment of his round. Only the felt differs.
 	await _evening()
 	await _past_patrol([KEY_C])
@@ -330,9 +375,12 @@ func _part_pociag() -> void:
 	_check(await _wait(600, func(): return not train.loud), "Pociąg odjechał")
 	_check(combat.health == 100.0, "Obok torów jest bezpiecznie")
 	# On the tracks it sweeps her aside, once, and not to death.
+	var blows := [0]
+	train.swept.connect(func(_who): blows[0] += 1)
 	await _walk_to(Vector3(15.3, 0, 7.0), 0.4)
 	_check(await _wait(60 * 30, func(): return combat.health < 100.0), "Pociąg potrąca")
 	await _wait(600, func(): return not train.loud)
+	_check(blows[0] == 1, "Uderzeń pociągu: %d" % blows[0])
 	_check(combat.health >= 60.0 and combat.health <= 80.0, "Zdrowie po pociągu: %.0f" % combat.health)
 	_check(player.global_position.x < 14.2, "Odrzucona z torów: %.1f" % player.global_position.x)
 	# It drowns the steps the patrol would have heard.
