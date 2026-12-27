@@ -25,6 +25,8 @@ func enter() -> void:
 	squad.watching = false
 	squad.alarmed.connect(_alarm)
 	place.show_soup(not state.soup)
+	place.photo.visible = not state.photo
+	place.spots.photo.enabled = not state.photo
 	place.train.player = player
 	place.train.squad = squad
 	place.train.swept.connect(_on_swept)
@@ -85,6 +87,7 @@ func _alarm() -> void:
 	place.lock()
 	squad.prepare(place, player)
 	place.spots.grate.enabled = false
+	place.spots.photo.enabled = false
 	Sound.play(&"shutter", place.GAP_AT, -4)
 	main._goal(PLACE, "Alarm! Rozpraw się z ochroną")
 	hud.toast("Luka i furtka zatrzaśnięte. Klucz do bramy ma ochrona.")
@@ -92,6 +95,7 @@ func _alarm() -> void:
 
 
 func cleared() -> void:
+	place.spots.photo.enabled = not state.photo
 	place.open_gate()
 	squad.prepare(place, player)
 	Sound.play(&"gate", place.GATE_AT)
@@ -99,6 +103,14 @@ func cleared() -> void:
 
 
 func used(spot: String) -> bool:
+	if spot == "photo":
+		if place.spots.photo.enabled:
+			place.spots.photo.enabled = false
+			main.mode = &"talk"
+			# Looking at the print must not let the patrol spot her or the train hit her.
+			main.world.process_mode = Node.PROCESS_MODE_DISABLED
+			hud.inspect(&"photo", _pocket_photo)
+		return true
 	if spot != "grate":
 		return false
 	if squad.alerted:
@@ -113,6 +125,14 @@ func used(spot: String) -> bool:
 	hud.toast("Karta pana Czesława działa. Uważaj na nocny pociąg." if state.card else "Okucie podważa zamek. Uważaj na nocny pociąg.")
 	main._goal(PLACE, "Przejdź wzdłuż torów. Dzwonek ostrzega przed pociągiem")
 	return true
+
+
+func _pocket_photo() -> void:
+	state.photo = true
+	place.photo.hide()
+	main.world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	main.mode = &"play"
+	main._save(&"market")
 
 
 func _on_swept(who: Node3D) -> void:

@@ -10,6 +10,7 @@ const Tell := preload("res://combat/tell.gd")
 const MARGIN := 24.0
 const LETTERS_PER_SECOND := 70.0
 
+var evidence := preload("res://ui/evidence.gd").new()
 var player: CharacterBody3D
 var squad: Node
 var boss: Node3D
@@ -63,13 +64,14 @@ var _bark_age := INF
 
 
 func _ready() -> void:
+	add_child(evidence)
 	_bold.base_font = ThemeDB.fallback_font
 	_bold.variation_embolden = 0.65
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func talking() -> bool:
-	return not _lines.is_empty()
+	return evidence.visible or not _lines.is_empty()
 
 
 ## Lines are [speaker, text] or [speaker, text, [answers]]. `done` gets the last answer.
@@ -80,7 +82,13 @@ func say(lines: Array, done := Callable()) -> void:
 	_open_line()
 
 
+func inspect(item: StringName, done: Callable) -> void:
+	_done = done
+	evidence.display(item)
+
+
 func hush() -> void:
+	evidence.display(&"")
 	_lines.clear()
 	choices = []
 	_done = Callable()
@@ -101,6 +109,15 @@ func _open_line() -> void:
 
 ## The first press completes the line, the next one moves on.
 func advance() -> void:
+	if evidence.visible:
+		if evidence.page == &"photo":
+			evidence.display(&"back")
+		else:
+			evidence.display(&"")
+			var closed := _done
+			_done = Callable()
+			closed.call()
+		return
 	if _letters < _length:
 		_letters = _length
 		return
@@ -162,6 +179,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if evidence.visible:
+		return
 	if active and memory:
 		_old_paper()
 	if active and film:

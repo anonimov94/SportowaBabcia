@@ -6,6 +6,9 @@ const Weapons := preload("res://combat/weapons.gd")
 const VERSION := 1
 const PRICE := 3
 const REWARD := 73
+## The cashier returns the second charge for one delivery.
+const REFUND := 30
+const STAMP := "ROD Jutrzenka, działka 17"
 const ORDER_PRICE := 30
 const DISCOUNT := 10
 const FERRULE_PRICE := 10
@@ -14,11 +17,11 @@ const STEW_PRICE := 30
 const SCALES := 2
 const EXTRA := 5
 const STAGES: Array[StringName] = [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"done",
-		&"order", &"evening", &"dusk", &"patrol", &"closed", &"saturday", &"market", &"bazaar", &"keys",
+		&"order", &"evening", &"dusk", &"patrol", &"closed", &"saturday", &"market", &"bazaar", &"keys", &"invoice",
 		&"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
 ## What follows each summary, and what Gienia wears then.
 const NEXT := {
-	&"done": [&"order", &"apron"], &"closed": [&"saturday", &"apron"], &"keys": [&"race", &"young"],
+	&"done": [&"order", &"apron"], &"closed": [&"saturday", &"apron"], &"invoice": [&"race", &"young"],
 	&"medal": [&"errand", &"apron"], &"jars": [&"queue", &"coat"], &"paper": [&"noise", &"apron"],
 }
 ## Points on the estate, the name that goes with them and what it brings.
@@ -40,7 +43,8 @@ const STYLE := 5
 const FAVOUR := 10
 const FEE := 20
 const FIELDS := ["stage", "parsley", "money", "tip", "outfit", "weapon", "health", "soup", "rewarded", "seconds", "hits", "counters", "falls",
-		"potatoes", "order", "ferrule", "clue", "alarm", "respect", "honours", "owned", "spare", "rush", "falls_before", "stew", "way"]
+		"potatoes", "order", "ferrule", "clue", "alarm", "respect", "honours", "owned", "spare", "rush", "falls_before", "stew", "way",
+		"hits_before", "counters_before", "partial_stats", "photo"]
 
 static var path := "user://zapis.json"
 
@@ -63,7 +67,7 @@ var potatoes := 4
 var order := &""
 ## A steel tip on the cane prises grates open.
 var ferrule := false
-## The original receipt is in the notebook.
+## The parking receipt is the carbon copy of invoice 73.
 var clue := false
 var alarm := false
 var respect := 0
@@ -75,8 +79,13 @@ var owned := ["bag", "cane"]
 var spare := &"cane"
 ## She has remembered how to run for a bus.
 var rush := false
-## Falls before the current page of the album.
+## Lifetime totals at the start of this evening or album page.
+var hits_before := 0
+var counters_before := 0
 var falls_before := 0
+var partial_stats := false
+## Optional photo of the Koło at the market.
+var photo := false
 ## Saturday's order: "honest" brings an old driver's card, "crate" leaves a solid crate.
 var stew := &""
 ## How she got to the square of the market: "gate", "back" or "tracks".
@@ -108,14 +117,34 @@ func album() -> bool:
 
 
 func next_day() -> void:
-	var next: Array = NEXT.get(stage, NEXT[&"done"])
+	if not NEXT.has(stage):
+		return
+	var next: Array = NEXT[stage]
 	stage = next[0]
 	outfit = next[1]
 	health = 100.0
 	soup = false
+	hits_before = hits
+	counters_before = counters
+	partial_stats = false
 	falls_before = falls
 	if album() and outfit == &"apron":
 		money += takings()
+
+
+func score() -> String:
+	var since := " (od wczytania)" if partial_stats else ""
+	return "Celne ciosy: %d     Kontry: %d%s     Upadki: %d" % [hits - hits_before, counters - counters_before, since, falls - falls_before]
+
+
+## One checkpoint owns the exchange. No payment on loading, including old album saves.
+func settle_invoice() -> bool:
+	if stage != &"keys" or not clue:
+		return false
+	stage = &"invoice"
+	money += REFUND
+	outfit = &"apron"
+	return true
 
 
 # --- Respect -------------------------------------------------------------------
@@ -275,6 +304,16 @@ static func read() -> RefCounted:
 		if record.has(field):
 			state.set(field, type_convert(record[field], typeof(state.get(field))))
 	state._mend(not record.has("respect"))
+	# Old saves have lifetime hits and counters but no starting values for this evening.
+	if not record.has("hits_before") and state.second_case():
+		state.hits_before = state.hits
+		state.counters_before = state.counters
+		state.partial_stats = true
+	# Reaching Saturday requires the parking receipt, even in a short v1 record.
+	if STAGES.find(state.stage) >= STAGES.find(&"closed"):
+		state.clue = true
+	if state.stage == &"keys":
+		state.outfit = &"tracksuit"
 	return state
 
 

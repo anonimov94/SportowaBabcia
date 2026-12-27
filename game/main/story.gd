@@ -27,7 +27,9 @@ const RACE_WON := [
 # --- Słoiki zwrotne ----------------------------------------------------------------
 
 const ERRAND := [
-	["Pani Halina", "Pani Gieniu, na działkach susza! Zawór zakręcony, a jakiś w koronie chodzi i kasuje za wodę. Od łebka i od ogórka."],
+	["Pani Halina", "Ta marchewka jest jakaś krzywa."],
+	["Gienia", "A pani chciała marchewkę czy linijkę? Zaraz, Halinko. Kto odbiera moje skrzynki na pani siedemnastce?"],
+	["Pani Halina", "Skrzynki? U nas nawet wody nie ma! Zawór zakręcony, a jakiś w koronie chodzi i kasuje za wodę. Od łebka i od ogórka."],
 	["Gienia", "W koronie? Ze złota?"],
 	["Pani Halina", "Z papryki. Da mi pani skrzynkę pustych słoików? Może choć kompot uratujemy.",
 		["„Bierze pani, po sąsiedzku.”  +10 respektu", "„Dwadzieścia złotych i po kłopocie.”  +20 zł"]],

@@ -115,7 +115,7 @@ export async function launch(url, { profile, size = [1280, 720], fast = false } 
 			writeFileSync(path, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
 		},
 		async close() {
-			await send("Browser.close").catch(() => {});
+			await Promise.race([send("Browser.close").catch(() => {}), gone, sleep(1200)]);
 			await Promise.race([gone, sleep(5000)]);
 			if (chrome.exitCode === null) chrome.kill();
 		},

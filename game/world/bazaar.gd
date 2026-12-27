@@ -23,7 +23,9 @@ const RACK_AT := Vector3(7.4, 0, -6.6)
 const CHARGES := 2
 
 var spots := {}
+var shutter: Node3D
 var entries := {
+	"keys": [Vector3(-0.45, 0, -4.7), 0.0, Vector2(0, -0.10)],
 	"start": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)],
 	"gate": [Vector3(2.0, 0, -1.3), 0.0, Vector2(0.0, -0.16)],
 	"back": [Vector3(-7.1, 0, -2.4), -0.72, Vector2(-0.72, -0.16)],
@@ -47,6 +49,7 @@ func _ready() -> void:
 	spots = {
 		"rack": Spot.create(self, "Pchnij stojak z koszykami", RACK_AT + Vector3(0, 0, 0.9), 1.6),
 		"crank": awning.spot,
+		"cashier": Spot.create(self, "Otwórz oba zamki", Vector3(-0.45, 0, -9.95), 1.55),
 	}
 	spots.rack.in_fight = true
 
@@ -156,20 +159,50 @@ func _fence() -> void:
 	_flush()
 
 
-## Two locks, two keys.
+## The footprint stays the same in both views of the market.
 func _booth() -> void:
-	_solid(Vector3(0, 1.45, -DEEP + 0.4), Vector3(4.0, 2.9, 1.6), Color("6d7488"))
-	_box(Vector3(0, 3.0, -DEEP + 0.5), Vector3(4.5, 0.2, 2.2), DARK)
-	_lit(Vector3(-0.55, 1.75, -DEEP + 1.21), Vector3(1.9, 0.95, 0.04), Color("ffdf9a"))
-	for x in [-1.2, -0.55, 0.1]:
-		_box(Vector3(x, 1.75, -DEEP + 1.24), Vector3(0.05, 0.95, 0.04), DARK)
-	_box(Vector3(-0.55, 1.2, -DEEP + 1.34), Vector3(2.2, 0.08, 0.32), WOOD)
-	_box(Vector3(1.35, 1.1, -DEEP + 1.21), Vector3(0.9, 2.1, 0.04), CONCRETE.darkened(0.15))
-	for y in [0.95, 1.35]:
-		_box(Vector3(1.05, y, -DEEP + 1.25), Vector3(0.16, 0.2, 0.06), Color("d8a13a"))
-	_sign("KASA", Vector3(0, 3.45, -DEEP + 1.3), 0.0075, 0.0, Color("ffd98a"))
-	_box(Vector3(0, 2.58, -DEEP + 1.22), Vector3(3.7, 0.42, 0.05), FUCHSIA.darkened(0.25))
-	_sign("DWIE W CENIE JEDNEJ", Vector3(0, 2.58, -DEEP + 1.26), 0.0038, 0.0)
+	_collision(Vector3(0, 1.45, -11.6), Vector3(4.0, 2.9, 1.6))
+	_box(Vector3(0, 1.45, -12.28), Vector3(4, 2.9, 0.24), WOOD.darkened(0.35))
+	_box(Vector3(0, 3.0, -11.5), Vector3(4.5, 0.2, 2.2), DARK)
+	for x in [-1.83, 1.36]:
+		_box(Vector3(x, 1.45, -11.6), Vector3(0.34 if x < 0 else 1.28, 2.9, 1.6), TEAL.darkened(0.4))
+	_box(Vector3(0, 0.51, -11.42), Vector3(4.0, 1.02, 1.24), TEAL.darkened(0.28))
+	for i in 12:
+		_box(Vector3(-1.6 + i * 0.20, 0.5, -10.78), Vector3(0.024, 1.0, 0.03), TEAL)
+	_box(Vector3(-0.47, 2.58, -11.5), Vector3(2.4, 0.68, 1.4), TEAL.darkened(0.4))
+	_box(Vector3(1.35, 1.08, -10.77), Vector3(0.91, 2.16, 0.06), NAVY)
+	_box(Vector3(1.35, 1.53, -10.72), Vector3(0.72, 0.92, 0.04), BLUE)
+	_box(Vector3(1.12, 0.97, -10.67), Vector3(0.18, 0.04, 0.09), CREAM)
+	_box(Vector3(-0.47, 1.03, -10.9), Vector3(2.58, 0.09, 0.86), WOOD)
+	_lit(Vector3(-0.47, 2.21, -11.22), Vector3(1.98, 0.035, 0.24), Color("fff3bf"))
+	# Binders, till, stamp and a stack of carbon copies.
+	for y in [1.32, 1.83]:
+		_box(Vector3(-0.5, y, -12.02), Vector3(2.38, 0.05, 0.28), WOOD)
+		for i in 14:
+			var x := -1.52 + i * 0.152
+			_box(Vector3(x, y + 0.23, -12.02), Vector3(0.137, 0.4, 0.24), [RED, DARK, TEAL, BLUE][i % 4])
+			_box(Vector3(x, y + 0.31, -11.89), Vector3(0.085, 0.11, 0.02), CREAM)
+	_box(Vector3(-1.24, 1.19, -10.97), Vector3(0.51, 0.24, 0.38), CREAM)
+	_box(Vector3(-1.24, 1.38, -11.05), Vector3(0.47, 0.15, 0.16), DARK)
+	_sign("%d,00" % preload("res://core/state.gd").REFUND, Vector3(-1.24, 1.38, -10.96), 0.0013, 0.0, Color("96ffba"))
+	_box(Vector3(-0.43, 1.09, -10.78), Vector3(0.34, 0.035, 0.25), CREAM, Vector3(0, 0.23, 0))
+	_box(Vector3(0.26, 1.11, -10.9), Vector3(0.2, 0.07, 0.13), NAVY)
+	_ball(Vector3(0.26, 1.21, -10.9), Vector3(0.09, 0.18, 0.09), RED)
+	_box(Vector3(0, 3.45, -10.9), Vector3(2.25, 0.77, 0.17), NAVY)
+	_sign("KASA", Vector3(0, 3.45, -10.78), 0.0075, 0.0, Color("ffd98a"))
+	for y in [3.1, 3.8]:
+		_lit(Vector3(0, y, -10.79), Vector3(2.2, 0.028, 0.02), Color("ffbf64"))
+	_box(Vector3(0, 2.58, -10.76), Vector3(3.7, 0.42, 0.05), FUCHSIA.darkened(0.25))
+	_sign("DWIE W CENIE JEDNEJ", Vector3(0, 2.58, -10.72), 0.0038, 0.0)
+	_flush()
+	shutter = preload("res://world/shutter.gd").new()
+	shutter.position = Vector3(-0.47, 2.26, -10.68)
+	add_child(shutter)
+
+
+func unlock() -> void:
+	preload("res://world/actor.gd").create(self, &"kasjerka", Vector3(-0.43, 0, -11.46), PI + 0.16)
+	shutter.lift()
 
 
 func _stalls() -> void:

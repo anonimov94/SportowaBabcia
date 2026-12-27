@@ -57,7 +57,7 @@ const MORNING_AFTER := [
 const COBBLER := [
 	["Szewc Mietek", "Dzień dobry, pani Gieniu. Ja po swoją partię ziemniaków. Trzydzieści złotych, jak w zeszycie."],
 	["Gienia", "Odłożone, panie Mietku. A co pan taki markotny?"],
-	["Szewc Mietek", "Dwa żuki pod sklepem i jedna faktura. Numer siedemdziesiąt trzy! Oryginał kwitu wisi na budce na parkingu, tylko patrol tam chodzi i nasłuchuje."],
+	["Szewc Mietek", "Dwa żuki pod sklepem i jedna faktura. Numer siedemdziesiąt trzy! Kopia wisi na budce na parkingu, tylko patrol tam chodzi i nasłuchuje."],
 	["Szewc Mietek", "Opuści pani dziesiątkę, to do wieczora podkleję pani trampki filcem.",
 		["„Dwadzieścia i podklejamy trampki.”", "„Trzydzieści, jak w zeszycie.”"]],
 ]
@@ -80,7 +80,7 @@ const GRATE_SHUT := [
 ]
 const RECEIPT := [
 	["Gienia", "Numer siedemdziesiąt trzy i moje własne pismo. Ktoś kasuje dwa razy za tę samą skrzynkę."],
-	["Gienia", "Oryginał idzie do zeszytu. A na budce zostawię przepis na rosół."],
+	["Gienia", "Przez kalkę. Kopię wepnę do zeszytu. Po oryginał pójdę na bazar."],
 ]
 
 const SISTERS := [
@@ -93,13 +93,26 @@ const SISTERS := [
 const SISTERS_BEATEN := [
 	["Danka Rabat", "Klucze od budki mamy..."],
 	["Baśka Gratis", "...po jednym. Żeby żadna nie podbierała."],
-	["Gienia", "No. I teraz poproszę o paragon. Oryginał, nie kopię!"],
+	["Gienia", "Dwa klucze w cenie jednego. Pierwsza uczciwa promocja na tym bazarze."],
+]
+
+const CASHIER := [
+	["Kasjerka", "Pani z reklamacją? Przyjmujemy w soboty. Od ósmej do ósmej pięć."],
+	["Gienia", "Zdążymy. Tu jest kopia faktury numer 73. Proszę mi dać oryginał."],
+	["Kasjerka", "Jedna skrzynka, dwie wpłaty… Zatrzymam kopię. Tu ma pani zwrot i oryginał."],
+	["Gienia", "A ten ślad pod spodem?"],
+	["Kasjerka", "Pieczątka odbiorcy. Proszę odgiąć róg."],
+]
+const LEAD := [
+	["Gienia", "Siedemnastka. Przecież tam Halina hoduje ogórki. Od kiedy bierze je ode mnie?"],
 ]
 
 # --- Saturday ------------------------------------------------------------------
 
 const CZESLAW := [
-	["Pan Czesław", "Dzień dobry, pani Gieniu. Włoszczyznę na niedzielny rosół. Trzydzieści złotych, jak co sobotę."],
+	["Pan Czesław", "Poproszę ziemniaki, które nie pamiętają poprzedniego sezonu."],
+	["Gienia", "To pan szuka archeologa. A na rosół jak zwykle?"],
+	["Pan Czesław", "Włoszczyznę na niedzielny rosół. Trzydzieści złotych, jak co sobotę."],
 	["Pan Czesław", "Trzydzieści lat woziłem ludzi siedemdziesiątką trójką. Nikt mnie nie dogonił. Raz tylko jedna dziewczyna. Na piechotę."],
 	["Gienia", "Coś takiego. Widocznie jej się spieszyło."],
 	["Gienia", "Panie Czesławie, w zeszłym tygodniu waga policzyła panu dwa złote za dużo. Pan nie zauważył. Ja tak.",

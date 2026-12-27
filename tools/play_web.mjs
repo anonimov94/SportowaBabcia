@@ -6,7 +6,9 @@ import { dropProfile, launch, newProfile, serve, sleep } from "./chrome.mjs";
 
 const [folder, pictures, only] = process.argv.slice(2);
 const VISITS = [["dzien1", "dzien2", "bazar", "album1", "album2"], ["dzien1_tip"], ["warianty"], ["drogi"], ["mysz"]];
-const LIMIT = 170;
+// Software WebGL: render at scene changes and checks instead of every physics step.
+const software = process.env.BABCIA_SOFTWARE === "1";
+const LIMIT = software ? 600 : 170;
 
 async function answer(page, request) {
 	const [verb, ...rest] = request.split(" ");
@@ -22,7 +24,9 @@ async function answer(page, request) {
 }
 
 async function play(site, profile, part) {
-	const args = JSON.stringify(part === "mysz" ? ["--", "73", part] : ["--fixed-fps", "60", "--", "73", part]);
+	const flags = part === "mysz" ? [] : ["--fixed-fps", "60"];
+	if (software && part !== "mysz") flags.push("--disable-render-loop");
+	const args = JSON.stringify([...flags, "--", "73", part]);
 	writeFileSync(join(folder, `${part}.html`), readFileSync(join(folder, "index.html"), "utf8").replace('"args":[]', `"args":${args}`));
 	const begin = Date.now();
 	const page = await launch(site.url + part + ".html", { profile, fast: part !== "mysz" });
@@ -53,7 +57,7 @@ async function play(site, profile, part) {
 }
 
 const site = await serve(folder);
-const results = await Promise.all(VISITS.filter((visit) => !only || visit.includes(only)).map(async (visit) => {
+async function runVisit(visit) {
 	const profile = newProfile();
 	try {
 		for (const part of visit) if (!(await play(site, profile, part))) return false;
@@ -61,6 +65,15 @@ const results = await Promise.all(VISITS.filter((visit) => !only || visit.includ
 	} finally {
 		await dropProfile(profile);
 	}
-}));
+}
+
+// SwiftShader needs too much memory to run five complete WebGL games at once.
+const visits = VISITS.filter((visit) => !only || visit.includes(only));
+const results = [];
+if (software) {
+	for (const visit of visits) results.push(await runVisit(visit));
+} else {
+	results.push(...await Promise.all(visits.map(runVisit)));
+}
 site.close();
 process.exit(results.every(Boolean) ? 0 : 1);

@@ -6,6 +6,7 @@ extends "res://world/bazaar.gd"
 const Neon := preload("res://world/neon.gd")
 const Cartons := preload("res://world/cartons.gd")
 const Train := preload("res://world/train.gd")
+const PHOTO_AT := Vector3(7.5, 0, 11.28)
 const SOUTH := 14.4
 const TRACK := 14.7
 const GATE_AT := Vector3(2.825, 0, 0.4)
@@ -29,6 +30,7 @@ var views: Array = [
 	[Vector3(-11.4, 2.2, 7.4), Vector3(-10.9, 1.9, 6.2), Vector3(-7.9, 1.1, 1.0)],
 	[Vector3(9.9, 2.1, 12.2), Vector3(10.4, 1.9, 11.4), Vector3(12.9, 1.3, 8.6)],
 ]
+var photo: Sprite3D
 var train: Node3D
 var gate_open := false
 var grate_open := false
@@ -50,7 +52,8 @@ func _ready() -> void:
 	_island(Vector3(-4.8, 0, 4.5), 6.8, 0, "CZOSNEK · RAJSTOPY")
 	_island(Vector3(-4.8, 0, 9.5), 6.8, 1, "KASETY · ZEGARKI")
 	_island(Vector3(7.1, 0, 4.5), 5.0, 2, "KAPCIE · FIRANKI")
-	_island(Vector3(7.1, 0, 9.5), 5.0, 3, "PROSZEK Z RAJCHU")
+	_island(Vector3(7.1, 0, 9.5), 5.0, 3, "STAROCIE")
+	_antiques()
 	_caravan()
 	_tracks()
 	_ways()
@@ -62,6 +65,7 @@ func _ready() -> void:
 		Cartons.create(self, pile[0], pile[1])
 	train = Train.create(self, Vector3(TRACK, 0, 0))
 	spots = {
+		"photo": Spot.create(self, "Obejrzyj stare zdjęcie", PHOTO_AT, 1.25),
 		"grate": Spot.create(self, "Otwórz kratę przy torach", GRATE_AT + Vector3(-0.7, 0, 0), 1.3),
 		"soup": Spot.create(self, "Wypij rosół z termosu", Vector3(11.1, 0, 3.0), 1.4),
 	}
@@ -186,6 +190,42 @@ func _market_walls() -> void:
 
 
 ## Two stalls back to back under one roof, with cloth sides nobody sees through.
+## A radio, a brass clock and the print, on the quiet side facing the entrance.
+func _antiques() -> void:
+	var radio := Vector3(5.58, 1.37, 10.1)
+	_box(radio, Vector3(1.33, 0.67, 0.58), WOOD.darkened(0.35))
+	_box(radio + Vector3(0, 0, 0.295), Vector3(1.2, 0.53, 0.025), CREAM)
+	for i in 12:
+		_box(radio + Vector3(-0.54 + 0.055 * i, 0, 0.32), Vector3(0.02, 0.46, 0.03), WOOD)
+	_lit(radio + Vector3(0.33, 0.11, 0.32), Vector3(0.41, 0.165, 0.03), GLOW)
+	for x in [0.2, 0.45]:
+		_ball(radio + Vector3(x, -0.1, 0.34), Vector3.ONE * 0.15, DARK)
+	var clock := Vector3(6.87, 1.4, 10.17)
+	_ball(clock, Vector3(0.69, 0.7, 0.36), ORANGE)
+	_ball(clock + Vector3(0, 0, 0.08), Vector3(0.61, 0.61, 0.28), CREAM)
+	_box(clock + Vector3(0, 0.1, 0.23), Vector3(0.025, 0.2, 0.02), NAVY)
+	_box(clock + Vector3(0.06, 0, 0.23), Vector3(0.15, 0.035, 0.02), NAVY)
+	for side in [-1, 1]:
+		_ball(clock + Vector3(side * 0.22, 0.32, 0), Vector3(0.24, 0.14, 0.22), ORANGE)
+	_box(Vector3(8.64, 1.07, 10.2), Vector3(1.28, 0.07, 0.6), RED.darkened(0.38))
+	_flush()
+	photo = Sprite3D.new()
+	photo.texture = preload("res://ui/kolo.webp")
+	photo.pixel_size = 1.03 / photo.texture.get_width()
+	photo.rotation_degrees = Vector3(-22, -13, -4)
+	photo.position = Vector3(8.64, 1.46, 10.23)
+	photo.shaded = false
+	add_child(photo)
+	var rim := Sprite3D.new()
+	rim.texture = GradientTexture2D.new()
+	rim.texture.gradient = Gradient.new()
+	rim.texture.gradient.colors = PackedColorArray([CREAM, CREAM])
+	rim.pixel_size = 1.11 / rim.texture.get_width()
+	rim.scale.y = 0.7
+	rim.position.z = -0.005
+	photo.add_child(rim)
+
+
 func _island(at: Vector3, wide: float, look: int, goods: String) -> void:
 	var cloth: Array = CLOTHS[look]
 	_collision(at + Vector3.UP * 1.3, Vector3(wide, 2.6, 2.2))
@@ -199,6 +239,8 @@ func _island(at: Vector3, wide: float, look: int, goods: String) -> void:
 			_box(at + Vector3(x, 2.62, side * 0.66), Vector3(wide / count, 0.05, 1.42), cloth[i % 2], Vector3(side * 0.24, 0, 0))
 			_box(at + Vector3(x, 2.36, side * 1.36), Vector3(wide / count, 0.22, 0.03), cloth[i % 2].darkened(0.12))
 		for i in int(wide / 0.8):
+			if goods == "STAROCIE" and side > 0:
+				continue
 			_goods(at + Vector3(i * 0.8 - wide / 2 + 0.5, 1.03, side * 0.66), i + look + (side + 1))
 		# Things on hangers: tights, tea towels, a tracksuit top nobody bought.
 		for i in int(wide / 0.55):
@@ -211,8 +253,11 @@ func _island(at: Vector3, wide: float, look: int, goods: String) -> void:
 			_box(at + Vector3(end * (wide / 2 - 0.02), 1.3, i * 0.52 - 0.78), Vector3(0.05, 2.5, 0.52), cloth[i % 2].darkened(0.08))
 	_flush()
 	for side in [-1, 1]:
-		_box(at + Vector3(0, 2.92, side * 1.0), Vector3(wide * 0.62, 0.4, 0.06), DARK)
-		_sign(goods, at + Vector3(0, 2.92, side * 1.04), 0.0032, 0.0 if side > 0 else PI, Color("ffd98a"))
+		var sign_at := at + Vector3(0, 2.92, side * 1.0)
+		if goods == "STAROCIE" and side > 0:
+			sign_at = at + Vector3(0, 2.12, 1.38)
+		_box(sign_at, Vector3(wide * 0.62, 0.4, 0.06), DARK)
+		_sign(goods, sign_at + Vector3(0, 0, side * 0.04), 0.0032, 0.0 if side > 0 else PI, Color("ffd98a"))
 	_flush()
 
 

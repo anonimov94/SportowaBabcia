@@ -160,6 +160,8 @@ func _run() -> void:
 		await _disco()
 	if _wanted("bazaar"):
 		await _bazaar()
+	if _wanted("cashier"):
+		await _cashier()
 	if _wanted("market"):
 		await _market()
 	if _wanted("closed"):
@@ -233,7 +235,10 @@ func _shot(label: String, wait: int) -> void:
 	await _frames(wait)
 	if not _wanted(label.get_slice("_", 0).rstrip("0123456789")) and not _wanted(label):
 		return
-	await RenderingServer.frame_post_draw
+	if not RenderingServer.is_render_loop_enabled():
+		RenderingServer.force_draw()
+	else:
+		await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(folder.path_join(label + ".png"))
 
 
@@ -536,5 +541,33 @@ func _bazaar() -> void:
 	duet.danka.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
 	await _until(func(): return main.mode == &"talk")
 	await _shot("bazaar_beaten", 60)
-	await _stage(&"keys", false, {"order": &"full", "clue": true})
+	await _stage(&"invoice", false, {"order": &"full", "clue": true})
 	await _shot("bazaar_summary", 60)
+
+func _cashier() -> void:
+	await _stage(&"market", true, {"order": &"discount", "clue": true})
+	while main.mode == &"talk":
+		main.hud.advance()
+	main.player.place(Vector3(main.place.PHOTO_AT.x, 0, 11.87), 0.0, Vector2(0, -0.17))
+	await _shot("cashier_stall", 205)
+	main._on_used("photo")
+	await _shot("cashier_print", 24)
+	main.hud.advance()
+	await _shot("cashier_back", 24)
+	main.hud.advance()
+	await _stage(&"keys", true, {"order": &"discount", "clue": true, "way": &"back", "money": 151, "stew": &"honest",
+			"photo": true, "respect": 65, "hits": 47, "counters": 6, "falls": 1})
+	await _shot("cashier_square", 155)
+	main.player.place(Vector3(-0.55, 0, -9.32), 0.0, Vector2(0, -0.10))
+	await _shot("cashier_locked", 22)
+	main._on_used("cashier")
+	await _shot("cashier_window", 75)
+	while not main.hud.evidence.visible and main.hud.talking():
+		main.hud.advance()
+	await _shot("cashier_invoice", 36)
+	main.hud.advance()
+	while main.mode == &"talk":
+		main.hud.advance()
+	await _shot("cashier_end", 68)
+	main.menu.open(&"notebook")
+	await _shot("cashier_notes", 8)

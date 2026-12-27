@@ -99,7 +99,7 @@ func _older_saves() -> void:
 ## The album follows the market. Mornings bring takings, evenings in the past do not.
 func _days() -> void:
 	var state := State.new()
-	state.stage = &"keys"
+	state.stage = &"invoice"
 	state.respect = 65
 	state.money = 100
 	state.falls = 3

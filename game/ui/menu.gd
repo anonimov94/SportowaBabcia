@@ -29,6 +29,7 @@ var verdict := "SPRAWA ZAŁATWIONA"
 var next_day := false
 var next_label := "Następny dzień"
 ## Pages of the notebook under the counter. Offers are [label, what].
+var photo := false
 var notes: Array[String] = []
 var offers: Array = []
 ## The walker: rows of [label, rule, what].
@@ -296,6 +297,13 @@ func _draw() -> void:
 		var at := Vector2(maxf(64, size.x * 0.07), 116)
 		draw_string(_wide, at, _title, HORIZONTAL_ALIGNMENT_LEFT, -1, 48, GOLD)
 		draw_rect(Rect2(at + Vector2(0, 18), Vector2(300, 6)), RED)
+
+
+		if page == &"notebook" and photo:
+			draw_set_transform(Vector2(size.x - 168, 146), 0.09)
+			draw_rect(Rect2(-126, -86, 252, 183), PAPER)
+			draw_texture_rect(preload("res://ui/kolo.webp"), Rect2(-117, -78, 234, 156), false)
+			draw_set_transform(Vector2.ZERO)
 
 
 func _theme() -> Theme:

@@ -1,0 +1,48 @@
+name: Przejście gry na Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/s17-budka-kasjerki]
+    paths:
+      - "game/**"
+      - "tools/play_export.py"
+      - ".github/workflows/windows-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+      BABCIA_HEADLESS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pobierz Godot 4.7.2 i szablon x86-64
+        shell: pwsh
+        run: |
+          $base = "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable"
+          $templates = "$env:APPDATA\Godot\export_templates\4.7.2.stable"
+          Set-Location $env:RUNNER_TEMP
+          curl.exe -fsSL --retry 3 "${base}_win64.exe.zip" -o godot.zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive godot.zip -DestinationPath engine
+          curl.exe -fsSL --retry 3 "${base}_export_templates.tpz" -o templates.tpz
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          7z e -tzip templates.tpz "-o$templates" "templates/windows_release_x86_64*.exe" templates/version.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Zbuduj plik i przejdź kampanię z osobnym zapisem
+        shell: pwsh
+        run: |
+          $godot = (Get-ChildItem "$env:RUNNER_TEMP\engine" -Filter "*_console.exe" -Recurse | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force build/windows | Out-Null
+          & $godot --headless --path game --import
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $godot --headless --path game --export-release "Windows Desktop"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/play_export.py build/windows/SportowaBabcia.exe

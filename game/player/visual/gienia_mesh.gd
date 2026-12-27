@@ -40,6 +40,8 @@ const LOOKS := {
 	&"kolejka2": {"cloth": Color("8a4448"), "stripe": Color("8a4448"), "trim": Color("3a2a2e"), "trousers": Color("4a4452"), "kerchief": Color("d9a54a"), "shoe": Color("3a3030")},
 	&"kolejka3": {"cloth": Color("66744a"), "stripe": Color("66744a"), "trim": Color("e6dcc0"), "trousers": Color("4b4238"), "kerchief": Color("5f86a8"), "shoe": Color("3a3030")},
 	&"kierowniczka": {"cloth": Color("e8e4da"), "stripe": Color("e8e4da"), "trim": Color("9fb0b8"), "trousers": Color("5c6a78"), "kerchief": Color("5c6a78"), "hair": Color("c98a5a"), "hair_shade": Color("8f5a3a")},
+	&"kasjerka": {"cloth": Color("1f7879"), "stripe": Color("1f7879"), "trim": Color("f5d698"), "kerchief": Color("a43132"),
+		"hair": Color("9f5532"), "hair_shade": Color("542a1c"), "cat_eyes": false, "collared": true},
 	&"jadwiga": {"cloth": Color("35564a"), "stripe": Color("35564a"), "trim": Color("d9a54a"), "trousers": Color("2c3550"), "kerchief": Color("d9a54a"), "cat_eyes": true, "collared": true},
 	&"tancerka": {"youthful": true, "cloth": Color("e8509a"), "stripe": Color("ffd23f"), "trim": Color("8a2a6a"), "trousers": Color("3a2a5a"), "kerchief": Color("45e0ff"), "hair": Color("5a2a6a"), "hair_shade": Color("36163f"), "shoe": Color("ffd23f")},
 }

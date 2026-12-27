@@ -110,7 +110,7 @@ func _run() -> void:
 			await _picture()
 			print("Po drugim dniu: %d zł, etap %s, alarm %s" % [main.state.money, main.state.stage, main.state.alarm])
 		"bazar":
-			# Again a new process. Saturday in the shop, the tracks, one defeat, then both keys.
+			# Again a new process. Saturday in the shop, the tracks, one defeat, both keys and the cashier.
 			await _open()
 			await _press("Kontynuuj")
 			_check(await _wait(400, func(): return main.menu.page == &"over"), "Podsumowanie drugiego dnia")
@@ -159,6 +159,12 @@ func _picture() -> void:
 		# These would cost seconds of start time, so the page cuts them out of the shaders.
 		for kind in ["SpotLight3D", "AreaLight3D", "LightmapGI"]:
 			_check(root.find_children("*", kind, true, false).is_empty(), "Strona wycina z grafiki %s, a gra go używa" % kind)
+	if OS.has_feature("web") and not RenderingServer.is_render_loop_enabled():
+		RenderingServer.force_draw()
+		if SHOTS:
+			_taken += 1
+			await _ask("zdjecie %s_%02d" % [OS.get_cmdline_user_args()[1], _taken])
+		return
 	if SHOTS == "" or DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw
@@ -243,7 +249,8 @@ def play(game: Path, data: Path, part: str) -> tuple[bool, str]:
     log = data / f"{part}.log"
     env = os.environ | {"APPDATA": str(data), "XDG_DATA_HOME": str(data)}
     try:
-        code = subprocess.run([game, "--fixed-fps", "60", "--log-file", log, "--", "73", part], env=env, cwd=game.parent, timeout=170).returncode
+        display = ["--headless"] if os.environ.get("BABCIA_HEADLESS") == "1" else []
+        code = subprocess.run([game, *display, "--fixed-fps", "60", "--log-file", log, "--", "73", part], env=env, cwd=game.parent, timeout=170).returncode
     except subprocess.TimeoutExpired:
         code = "przekroczony czas"
     text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else "brak dziennika"

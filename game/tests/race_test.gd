@@ -21,7 +21,7 @@ func _run() -> void:
 func _enter_stadium(difficulty := 1) -> void:
 	Settings.set_value(&"difficulty", difficulty)
 	var saved := State.new()
-	saved.stage = &"keys"
+	saved.stage = &"invoice"
 	saved.money = 40
 	saved.rewarded = true
 	saved.save()

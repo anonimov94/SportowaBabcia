@@ -42,7 +42,8 @@ const STARTS := {
 	&"epilogue": ["shop", "start"], &"done": ["shop", "start"],
 	&"order": ["shop", "start"], &"evening": ["shop", "start"], &"dusk": ["basement", "start"],
 	&"patrol": ["parking", "start"], &"closed": ["shop", "start"],
-	&"saturday": ["shop", "start"], &"market": ["market", "start"], &"bazaar": ["bazaar", "start"], &"keys": ["shop", "start"],
+	&"saturday": ["shop", "start"], &"market": ["market", "start"], &"bazaar": ["bazaar", "start"], &"keys": ["bazaar", "keys"],
+	&"invoice": ["shop", "start"],
 	&"race": ["stadium", "start"], &"medal": ["shop", "start"], &"errand": ["shop", "start"],
 	&"plots": ["allotment", "start"], &"king": ["allotment", "boss"], &"jars": ["shop", "start"],
 	&"queue": ["queue", "start"], &"paper": ["shop", "start"], &"noise": ["shop", "start"],
@@ -191,12 +192,15 @@ func _on_menu(what: StringName) -> void:
 			state.save()
 			_resume()
 		&"continue", &"retry":
-			var falls: int = state.falls if state else 0
+			var previous: RefCounted = state
 			state = State.read()
 			if not state:
 				state = State.new()
 			if what == &"retry":
-				state.falls = maxi(state.falls, falls)
+				if previous:
+					state.hits = maxi(state.hits, previous.hits)
+					state.counters = maxi(state.counters, previous.counters)
+					state.falls = maxi(state.falls, previous.falls)
 				state.health = 100.0
 				state.save()
 			_resume()
@@ -239,11 +243,13 @@ func _pause(on: bool) -> void:
 func _write_notes() -> void:
 	menu.notes.clear()
 	menu.offers.clear()
+	menu.photo = state.photo
 	if state.album():
 		menu.notes.append("Kasa: %d zł" % state.money)
 		menu.notes.append("Respekt: %d · %s%s" % [state.respect, state.rank_name(), ", do następnej rangi %d" % state.to_next_rank() if state.to_next_rank() else ""])
 		menu.notes.append(State.RANKS[state.rank()][2])
 		menu.notes.append(chapter.Story.NOTES[state.stage] if chapter else "")
+		_evidence_notes()
 		return
 	if not state.second_case():
 		return
@@ -266,10 +272,7 @@ func _write_notes() -> void:
 		menu.notes.append("Pan Czesław: rosół za 35 zł. Zostawił solidną skrzynkę. Kto pod nią stoi i trzyma C, tego latarka nie widzi.")
 	elif state.stage == &"saturday":
 		menu.notes.append("Pan Czesław: włoszczyzna na niedzielny rosół, umówione %d zł. Odbiór dzisiaj." % State.STEW_PRICE)
-	if state.clue:
-		menu.notes.append("Dowód: oryginał kwitu numer 73, moje pismo, dwa razy skasowany.")
-	else:
-		menu.notes.append("Trop: oryginał kwitu numer 73 wisi na budce na parkingu.")
+	_evidence_notes()
 	if state.stage in [&"saturday", &"market", &"bazaar"]:
 		menu.notes.append("Trop: drugi raz kasują na bazarze pod wiaduktem. Budka kasjerki ma dwa zamki, a klucze noszą Siostry Promocja.")
 	elif state.stage == &"keys":
@@ -279,6 +282,19 @@ func _write_notes() -> void:
 		menu.offers.append(["Kup okucie laski · %d zł" % State.FERRULE_PRICE, &"ferrule"])
 	elif state.ferrule and state.stage == &"evening":
 		menu.offers.append(["Oddaj okucie · %d zł" % State.FERRULE_PRICE, &"ferrule"])
+
+
+func _evidence_notes() -> void:
+	if state.stage == &"invoice" or state.album():
+		menu.notes.append("Oryginał faktury nr 73 · " + State.STAMP)
+		if state.stage == &"invoice":
+			menu.notes.append("Zapytaj panią Halinę, kto podpisał odbiór na jej działce.")
+	elif state.clue:
+		menu.notes.append("Kopia faktury nr 73 z parkingu. Jedna dostawa, dwie wpłaty.")
+	else:
+		menu.notes.append("Trop: kopia faktury nr 73 wisi na budce na parkingu.")
+	if state.photo:
+		menu.notes.append("Zdjęcie Koła Gospodyń · Gienia i Zenon. „%s”" % hud.evidence.DEDICATION)
 
 
 # --- The walker ------------------------------------------------------------------
@@ -420,6 +436,7 @@ func _resume() -> void:
 # --- Places ----------------------------------------------------------------------
 
 func _clear() -> void:
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hud.hush()
 	hud.boss = null
 	hud.rivals.clear()
@@ -675,9 +692,9 @@ func _enter_shop() -> void:
 			place.spots.counter.label = "Obsłuż pana Czesława"
 			place.spots.counter.enabled = true
 			_later(0.6, func(): Sound.play(&"bell"))
-		&"keys":
+		&"invoice":
 			Sound.music(&"day")
-			_goal("Następny poranek · Warzywniak", "Dwa klucze od budki")
+			_goal("Niedziela · Warzywniak", "Faktura rozliczona")
 			_finish()
 
 
@@ -759,6 +776,8 @@ func _on_used(spot: String) -> void:
 			_talk(Lines.RECEIPT, _after_receipt)
 		"soup":
 			_drink_soup()
+		"cashier":
+			_open_booth()
 		"rack":
 			place.tip_rack(squad, player)
 		"crank":
@@ -854,28 +873,28 @@ func _finish() -> void:
 	mode = &"over"
 	_write_notes()
 	menu.next_day = state.stage in State.NEXT
-	menu.next_label = {&"keys": "Otwórz album Gieni"}.get(state.stage, "Następny dzień")
+	menu.next_label = {&"invoice": "Otwórz album Gieni"}.get(state.stage, "Następny dzień")
 	menu.verdict = "KWIT ODZYSKANY" if state.clue else "SPRAWA ZAŁATWIONA"
 	menu.summary = [
 		"„Dwie w cenie jednej” · pierwszy wieczór",
 		"Z alarmem: patrol długo popamięta torebkę" if state.alarm else "Bez alarmu: nikt nie wie, że Gienia tam była",
-		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
-		"W kasie: %d zł     W zeszycie: oryginał kwitu numer 73" % state.money,
+		state.score(),
+		"W kasie: %d zł     W zeszycie: kopia faktury nr 73" % state.money,
 		_standing(),
 	] if state.clue else [
 		"„Awantura o pietruszkę” · koniec pierwszej sprawy",
 		"Czas: %d min %02d s" % [int(state.seconds) / 60, int(state.seconds) % 60],
-		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
+		state.score(),
 		"W kasie: %d zł     Trop: faktura numer 73" % state.money,
 		_standing(),
 	]
-	if state.stage == &"keys":
-		menu.verdict = "DWA KLUCZE"
+	if state.stage == &"invoice":
+		menu.verdict = "RACHUNKI WYRÓWNANE"
 		menu.summary = [
 			"„Dwie w cenie jednej” · wieczór na bazarze%s" % {&"gate": ", przez bramę", &"back": ", za plecami patrolu", &"tracks": ", od strony torów"}.get(state.way, ""),
-			"Siostry Promocja: wyprzedane. Oba klucze od budki kasjerki są u Gieni.",
-			"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
-			"W kasie: %d zł     Gienia siada z albumem. Ma co opowiadać." % state.money,
+			"Pieczątka na fakturze nr 73: %s. Zapytaj Halinę." % State.STAMP,
+			state.score(),
+			"Zwrot za drugą wpłatę: +%d zł     W kasie: %d zł" % [State.REFUND, state.money],
 			_standing(),
 		]
 	menu.open(&"over")
@@ -997,14 +1016,12 @@ func _on_cleared() -> void:
 		Sound.music(&"night")
 		place.fight_on(false)
 		player.combat.health = 100.0
-		state.outfit = &"apron"
 		state.honour(&"bazaar")
-		_save(&"keys")
+		state.stage = &"keys"
+		# The combatant reports the last hit just after the squad emits cleared.
+		_later(0.0, func(): _save(&"keys"))
 		_later(1.7, func():
-			_talk(Lines.SISTERS_BEATEN, func(_answer):
-				# The first save came before the last blow was counted.
-				_save(&"keys")
-				_go("shop", "start"), boss))
+			_talk(Lines.SISTERS_BEATEN, func(_answer): _with_keys(), boss))
 	elif state.stage == &"boss":
 		Sound.music(&"night")
 		_save(&"return")
@@ -1054,8 +1071,11 @@ func _drink_soup() -> void:
 func _enter_bazaar() -> void:
 	Sound.music(&"night")
 	_show_till(false)
+	if state.stage == &"keys":
+		_with_keys()
+		return
 	hud.hints = true
-	_goal("Wieczór · Bazar pod wiaduktem", "Podejdź do budki kasjerki")
+	_goal("Wieczór · Bazar pod wiaduktem", "Podejdź do Sióstr Promocja")
 	squad.watching = false
 	squad.awning = place.awning
 	# From behind the stalls Gienia finds them bent over the invoices.
@@ -1068,6 +1088,43 @@ func _enter_bazaar() -> void:
 	squad.left_alone.connect(func(foe): hud.bark(Lines.BARKS[StringName(foe.kind + "_alone")][0], foe.data.name.get_slice(" ", 0)))
 	boss = squad.danka
 	hud.rivals = [squad.danka, squad.baska]
+
+
+func _with_keys() -> void:
+	boss = null
+	hud.rivals.clear()
+	hud.hints = false
+	place.spots.cashier.enabled = true
+	_goal("Bazar · Dwa klucze", "Otwórz okienko pod szyldem KASA")
+
+
+func _open_booth() -> void:
+	if state.stage != &"keys" or not place.spots.cashier.enabled:
+		return
+	place.spots.cashier.enabled = false
+	place.unlock()
+	Sound.play(&"gate", null, -6.0)
+	player.visible = false
+	hud.film = "Bazar pod wiaduktem · Ostatnia klientka"
+	_talk(Lines.CASHIER, func(_answer):
+		hud.inspect(&"invoice", _file_invoice)
+		mode = &"talk")
+	if not _talk_camera.is_inside_tree():
+		world.add_child(_talk_camera)
+	_talk_camera.position = Vector3(0.28, 1.63, -7.95)
+	_talk_camera.fov = 43.0
+	_talk_camera.look_at(Vector3(-0.4, 1.22, -11.2))
+	_talk_camera.make_current()
+
+
+func _file_invoice() -> void:
+	if not state.settle_invoice():
+		return
+	Sound.play(&"till")
+	_save(&"invoice")
+	player.visible = true
+	hud.film = ""
+	_talk(Lines.LEAD, func(_answer): _go("shop", "start"))
 
 
 func _promotion(_answer: int) -> void:

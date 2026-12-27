@@ -129,8 +129,12 @@ func _past_patrol(keys: Array, x := -9.6) -> void:
 		_key(key, false)
 
 
-func _by_tracks() -> void:
+func _by_tracks(take_photo := false) -> void:
 	await _walk_to(Vector3(1.6, 0, 13.0))
+	if take_photo:
+		await _use("photo")
+		await _talk(0)
+		_check(main.state.photo, "Zdjęcie trafia do zeszytu")
 	await _walk_to(Vector3(10.9, 0, 12.4))
 	await _use("grate")
 	_check(main.place.grate_open, "Krata przy torach otwarta")

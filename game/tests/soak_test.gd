@@ -3,7 +3,7 @@ extends "res://tests/mission_test.gd"
 ## restless player who presses anything in every part of the story, with returns to the
 ## menu, saves and retries. Pass "-- 73 5" for five minutes.
 
-const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"saturday", &"market", &"bazaar", &"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
+const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"saturday", &"market", &"bazaar", &"keys", &"invoice", &"race", &"medal", &"errand", &"plots", &"king", &"jars", &"queue", &"paper", &"noise", &"yard", &"sebix", &"quiet"]
 const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_G, KEY_ESCAPE]
 const RESTLESS := 1200
 ## How far from the middle of each place Gienia can get: x, z to the north, z to the south.
@@ -65,7 +65,8 @@ func _restless(stage: StringName) -> void:
 	saved.ferrule = _dice.randf() < 0.5
 	if stage in [&"evening", &"dusk", &"patrol"]:
 		saved.order = &"full" if saved.ferrule or _dice.randf() < 0.5 else &"discount"
-	elif stage in [&"market", &"bazaar"]:
+	elif stage in [&"market", &"bazaar", &"keys"]:
+		saved.clue = true
 		saved.stew = [&"", &"honest", &"crate"][_dice.randi() % 3]
 		saved.way = [&"", &"gate", &"back", &"tracks"][_dice.randi() % 4]
 	if stage == &"race":
@@ -74,7 +75,7 @@ func _restless(stage: StringName) -> void:
 		saved.outfit = &"coat"
 	elif stage in [&"plots", &"king", &"yard", &"sebix"] or stage not in [&"morning", &"gang", &"basement", &"order", &"evening", &"dusk", &"saturday"] and not State.new().NEXT.has(stage) and stage not in [&"errand", &"noise", &"quiet"]:
 		saved.outfit = &"tracksuit"
-	if STAGES.find(stage) > STAGES.find(&"bazaar"):
+	if saved.album():
 		# Somebody who has been shopping, with half of the walker in use.
 		saved.money = 200
 		saved.owned = ["bag", "cane", "beater", "pin", "umbrella", "potatoes"]

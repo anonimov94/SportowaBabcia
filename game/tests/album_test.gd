@@ -9,8 +9,7 @@ func _run() -> void:
 	_sandbox()
 	await _open()
 	var saved := State.new()
-	saved.stage = &"keys"
-	saved.outfit = &"tracksuit"
+	saved.stage = &"invoice"
 	saved.money = 20
 	saved.rewarded = true
 	saved.respect = 70

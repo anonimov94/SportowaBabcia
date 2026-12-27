@@ -1,7 +1,6 @@
 extends "res://tests/market_test.gd"
-## S15 in the real game: from the summary of the second case to the square, a lost and a won
-## duel, the rack, the awning and two keys. Everything goes through keys and mouse.
-## Pass "-- 73 sprzet", "-- 73 walka" or "-- 73 bez" (without the rack) to run one part.
+## All three approaches, a lost duel, a rematch, two keys and the original invoice.
+## Pass "-- 73 sprzet", "walka" (tracks), "bez" (gate) or "luka" for one part.
 
 const Duet := preload("res://enemies/duet.gd")
 
@@ -10,7 +9,7 @@ func _run() -> void:
 	_sandbox()
 	var args := OS.get_cmdline_user_args()
 	var part := args[1] if args.size() > 1 else ""
-	_check(part in ["", "sprzet", "walka", "bez"], "Nieznana część: " + part)
+	_check(part in ["", "sprzet", "walka", "bez", "luka"], "Nieznana część: " + part)
 	await _open()
 	if part in ["", "sprzet"]:
 		await _rack()
@@ -19,6 +18,12 @@ func _run() -> void:
 		await _duel(true)
 	if part in ["", "bez"]:
 		await _duel(false)
+	if part in ["", "luka"]:
+		await _closed_case({"order": &"discount"})
+		await _saturday(1)
+		await _past_patrol([KEY_C])
+		await _on_the_square(&"back")
+		await _rematch(false)
 	_clean()
 	quit(1 if failed else 0)
 
@@ -39,7 +44,7 @@ func _square(talk := true) -> void:
 
 func _challenge() -> void:
 	_check(not main.squad.alerted and not main.squad.danka.awake, "Siostry czekają na rozmowę")
-	await _walk_to(main.squad.danka.global_position, 5.0)
+	await _walk_to(main.squad.danka.global_position, 1.6 if main.state.way == &"back" else 5.0)
 	_check(main.mode == &"talk", "Rozmowa przed walką")
 	await _talk(0)
 	_check(main.squad.alerted and main.squad.danka.awake and main.squad.baska.awake, "Początek walki")
@@ -118,27 +123,38 @@ func _awning() -> void:
 
 
 func _duel(rack: bool) -> void:
-	await _closed_case()
+	await _closed_case({"hits": 91, "counters": 19, "falls": 8})
 	await _market(rack)
+	_check(main.menu.summary[2] == "Celne ciosy: %d     Kontry: %d     Upadki: %d" % [main.state.hits - 91, main.state.counters - 19, main.state.falls - 8], "Ciosy, kontry i upadki tylko z soboty")
 
 
-## The whole way from the summary to both keys, with one defeat on purpose. Once along the
+## The whole way from the summary to the cashier, with one defeat on purpose. Once along the
 ## tracks with the card, once through the gate.
 func _market(rack: bool) -> void:
 	await _saturday(0 if rack else 1)
 	if rack:
-		await _by_tracks()
+		await _by_tracks(true)
 	else:
 		await _by_gate()
+	await _rematch(rack)
+
+
+func _rematch(rack: bool) -> void:
 	var money: int = main.state.money
+	var way: StringName = main.state.way
+	var start := player.global_position
+	var photo: bool = main.state.photo
+	_check(not main.place.spots.cashier.enabled, "Kasa zamknięta przed pojedynkiem")
 	await _challenge()
 	_check(main.hud.rivals.size() == 2, "Dwa paski zdrowia")
+	_check(not main.place.spots.cashier.enabled, "Kasa zamknięta w trakcie pojedynku")
 
 	combat.health = 1.0
 	_check(await _wait(3000, func(): return main.mode == &"fallen"), "Porażka z siostrami")
 	await _wait(150, func(): return main.menu.visible)
 	await _press("Spróbuj jeszcze raz")
 	await _arrive("bazaar")
+	_check(main.state.way == way and start.distance_to(player.global_position) < 0.3, "Powrót tą samą drogą: " + way)
 	_check(main.state.stage == &"bazaar" and combat.health == 100.0 and main.squad.danka.health == main.squad.danka.max_health, "Ponowienie walki")
 	await _challenge()
 	if rack:
@@ -160,11 +176,18 @@ func _market(rack: bool) -> void:
 	_check(main.state.stage == &"keys", "Oba klucze")
 	_check(await _wait(300, func(): return main.mode == &"talk"), "Rozmowa po walce")
 	await _talk(0)
+	_check(main.place_name == "bazaar" and not main.moving and main.mode == &"play", "Gienia sama idzie do budki")
+	_check(main.state.money == money and main.place.spots.cashier.enabled, "Dwa klucze bez pieniędzy")
+	var hits: int = main.state.hits
+	_check(State.read().hits == hits, "Ostatni cios trafił do zapisu")
+	await _use("cashier")
+	_check(main.mode == &"talk" and main.state.money == money, "Wymiana przy okienku")
+	await _talk(0)
 	await _arrive("shop")
 	_check(await _wait(200, func(): return main.menu.page == &"over"), "Podsumowanie wieczoru")
-	_check(main.menu.verdict == "DWA KLUCZE" and main.state.money == money, "Podsumowanie: %s, %d zł" % [main.menu.verdict, main.state.money])
-	var hits: int = main.state.hits
+	_check(main.state.stage == &"invoice" and main.state.money == money + 30, "Zwrot po wymianie")
+	_check(main.state.photo == photo and _notes().count("ROD Jutrzenka, działka 17") == 1, "Jeden kwit, zdjęcie opcjonalne")
 	await _reload()
-	_check(main.state.stage == &"keys" and main.state.money == money, "Klucze po restarcie")
+	_check(main.state.stage == &"invoice" and main.state.money == money + 30, "Rozliczenie po restarcie")
 	_check(main.state.hits == hits, "Celne ciosy po restarcie: %d, było %d" % [main.state.hits, hits])
-	_report("pojedynek %s, %d s gry" % ["ze stojakiem" if rack else "bez stojaka i markizy", frames / 60])
+	_report("droga %s, porażka, rewanż, budka i rozliczenie, %d s gry" % [way, frames / 60])
