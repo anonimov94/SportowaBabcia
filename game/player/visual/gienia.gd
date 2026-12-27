@@ -15,10 +15,13 @@ const CROUCH := 0.1
 var outfit := &"tracksuit"
 ## A dodge backwards is a back flip.
 var flip_back := false
+## Extra height of a roll, so it clears a hurdle.
+var leap := 0.0
 var _body := Node3D.new()
 var _grips: Array[Node3D] = []
 var _weapons := {}
 var _held := &""
+var _spare := &""
 var _blow := {}
 var _blow_phase := 0
 var _blow_time := 0.0
@@ -75,7 +78,7 @@ func _build(model: Model) -> void:
 		_arms[-1].get_node("Elbow").add_child(grip)
 		_grips.append(grip)
 	_weapons = model.weapons(_body)
-	hold(_held)
+	hold(_held, _spare)
 
 
 ## Swap the whole figure, for instance from the shop apron to the tracksuit.
@@ -88,11 +91,12 @@ func wear(clothes: StringName) -> void:
 	update_motion(0.0, 0.0)
 
 
-## The other weapon hangs from her left hand. An empty name puts both away.
-func hold(weapon: StringName) -> void:
+## The spare one hangs from her left hand. An empty name puts both away.
+func hold(weapon: StringName, spare := &"") -> void:
 	_held = weapon
+	_spare = spare if spare else &"cane" if weapon == &"bag" else &"bag"
 	for kind in _weapons:
-		_weapons[kind].visible = weapon != &""
+		_weapons[kind].visible = weapon != &"" and (kind == weapon or kind == _spare)
 
 
 func strike(spec: Dictionary, phase: int, t: float) -> void:
@@ -279,7 +283,7 @@ func _tumble() -> void:
 	var turn := TAU * smoothstep(0.0, 1.0, _roll) * (1.0 if flip_back else -1.0)
 	var middle := Vector3(0, 0.62, 0)
 	var spin := Basis(Vector3.RIGHT, turn)
-	_body.transform = Transform3D(spin, middle - spin * middle + Vector3.UP * (0.3 if flip_back else -0.08) * tuck)
+	_body.transform = Transform3D(spin, middle - spin * middle + Vector3.UP * ((0.3 if flip_back else -0.08) + leap) * tuck)
 	_chest.rotation.x -= 0.75 * tuck
 	for i in 2:
 		_legs[i].rotation.x = lerpf(_legs[i].rotation.x, 1.7, tuck)
@@ -313,6 +317,20 @@ func _carry() -> void:
 		var slide: float = lerpf(Model.CARRY[kind], Model.EXTEND[kind], follow)
 		_weapons[kind].global_transform = Transform3D(turned.scaled(global_basis.get_scale()),
 				grip.global_position + turned.y * slide)
+	if _weapons.has(&"umbrella"):
+		# It opens in a guard and in the heavy blow.
+		var open := _held == &"umbrella" and (_guard > 0.4 or (_blow.has("opens") and _blow_phase == 1))
+		_weapons[&"umbrella"].get_node("Canopy").visible = open
+		_weapons[&"umbrella"].get_node("Folded").visible = not open
+		if open and _guard > 0.4:
+			_open_umbrella()
+
+
+## In a guard the umbrella points at the blow, like a shield.
+func _open_umbrella() -> void:
+	var ahead := Basis(Vector3.UP, global_rotation.y) * Basis(Vector3.RIGHT, PI / 2.0 + 0.12)
+	var node: Node3D = _weapons[&"umbrella"]
+	node.global_transform = Transform3D(ahead.scaled(global_basis.get_scale()), _grips[1].global_position + ahead.y * 0.2)
 
 
 ## Where a foot is in this moment of a step: ahead of the hips, above the ground, pitch.

@@ -57,7 +57,7 @@ func _run() -> void:
 func _quiet_music() -> void:
 	var defaults := Settings.DEFAULTS
 	var hit := _loudness("hit_bag") + linear_to_db(defaults[&"effects"])
-	for tune in ["menu", "day", "night", "boss"]:
+	for tune in ["menu", "day", "night", "boss", "disco"]:
 		var level := _loudness("music_" + tune) + linear_to_db(defaults[&"music"])
 		_check(level < hit - 15.0 and level > -50.0, "Muzyka %s w tle: %.1f dB, cios %.1f dB" % [tune, level, hit])
 		_check(_sharpness("music_" + tune) < 0.12, "Muzyka %s bez ostrych tonów: %.2f" % [tune, _sharpness("music_" + tune)])

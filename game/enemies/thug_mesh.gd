@@ -50,6 +50,15 @@ func _init(who: StringName) -> void:
 			trousers = Color("5a4a3c")
 			shoe = Color("6b3f22")
 			shoe_line = CREAM
+		&"trener":
+			_wear(Color("2f6a9a"), Color("1c4568"), CREAM)
+			shoe = CREAM
+			shoe_line = Color("2f6a9a")
+		&"skarbnik":
+			_wear(Color("7a7568"), Color("4e4a40"), Color("7a7568"))
+			girth = 0.94
+			shoe = Color("33261e")
+			shoe_line = Color("4e4a40")
 		&"danka":
 			# The Promocja sisters wear the same tracksuit with the colours swapped.
 			_wear(FUCHSIA, FUCHSIA.darkened(0.4), SUN)
@@ -103,6 +112,18 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 		for i in 3:
 			_box([STEEL_TOOL, ORANGE_TOOL, CREAM][i], pocket + Vector3(-28 + 28 * i, 46, 0), Vector3(12, 60, 12), 0.1 * (i - 1))
 		return super(parent)
+	elif kind == &"trener":
+		# A whistle on a cord.
+		_tube(CREAM, [Vector3(-90, 404, -120), Vector3(-40, 300, -186), Vector3(0, 232, -196), Vector3(40, 300, -186), Vector3(90, 404, -120)], 6)
+		_ball(STEEL_TOOL, Vector3(0, 214, -200), Vector3(46, 40, 30))
+		return super(parent)
+	elif kind == &"skarbnik":
+		# A shirt front, a tie and a pen for every occasion.
+		_skin(WHITE, [[210, 232, 176], [300, 236, 162], [352, 210, 142], [400, 160, 124]], Vector2(-0.34, -0.5), Vector2(0.34, 0.5), 7)
+		_tube(BEET.darkened(0.2), [_spot(body, 0.0, 398, 14), _spot(body, 0.0, 320, 18), _spot(body, 0.0, 226, 16)], [15, 20, 28], Vector3(0, 300, 0), 0.4)
+		for i in 3:
+			_box([BLUE, RED, GOLD][i], _spot(body, -0.62 - i * 0.08, 300, 14), Vector3(11, 54, 11))
+		return super(parent)
 	elif _sister():
 		# A percent sign on the back and on the chest: everything is on offer.
 		for side: float in [0.0, PI]:
@@ -122,7 +143,7 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 
 
 func head(parent: Node3D) -> MeshInstance3D:
-	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0, &"danka": 1.1, &"baska": 0.88}[kind]
+	var jaw: float = {&"napastnik": 1.0, &"ochroniarz": 1.13, &"biegacz": 0.9, &"janusz": 1.16, &"szewc": 1.0, &"danka": 1.1, &"baska": 0.88}.get(kind, 1.0)
 	var tone: Color = SKIN if kind != &"janusz" else Color("ee9668")
 	var face := FACE.map(func(row): return [row[0], row[1] * (jaw if row[0] < 30 else 1.0), row[2] * (lerpf(1.0, jaw, 0.6) if row[0] < 30 else 1.0), 0, row[4]])
 	_skin(tone, face)
@@ -165,6 +186,17 @@ func head(parent: Node3D) -> MeshInstance3D:
 				_tube(HAIR, [Vector3(side * 96, -104, -136), Vector3(side * 112, -140, -126), Vector3(side * 104, -178, -112)], [26, 24, 8], Vector3.ZERO, 0.7)
 			_box(GOLD, Vector3(18, -128, -166), Vector3(20, 16, 10))
 			_mullet()
+		&"trener":
+			_eyes(0.1, 0.25)
+			_nose(tone, 70, 0.1)
+			_moustache(HAIR, 96, -106, 32)
+			_flat_cap()
+		&"skarbnik":
+			_eyes(-0.18, 0.55)
+			_nose(tone, 78, 0.0)
+			_moustache(HAIR, 44, -108, 16)
+			_office_glasses()
+			_comb_over()
 		&"danka":
 			_eyes(-0.12, 0.2, 15.0)
 			_nose(tone, 62, 0.0)
@@ -291,6 +323,21 @@ func _shades() -> void:
 	_plate(Color("ffd98a"), PackedVector2Array([Vector2(44, 22), Vector2(66, 22), Vector2(46, -16), Vector2(28, -14)]), func(point): return _bend(point) - 8, 4)
 	for side in [-1, 1]:
 		_tube(BLUE, [Vector3(side * 142, 10, -122), Vector3(side * 162, 8, -60), Vector3(side * 158, 0, 10)], 9, Vector3.ZERO)
+
+
+func _office_glasses() -> void:
+	for side in [-1, 1]:
+		_tube(BLUE, range(13).map(func(i): return Vector3(side * 62 + 48 * cos(TAU * i / 12.0), 2 + 40 * sin(TAU * i / 12.0), -172)), 7, Vector3(0, 0, 9000), 1.0, 6, 2)
+		_tube(BLUE, [Vector3(side * 110, 6, -166), Vector3(side * 158, 6, -80), Vector3(side * 158, 0, 0)], 6, Vector3.ZERO)
+	_tube(BLUE, [Vector3(-16, 8, -176), Vector3(0, 14, -180), Vector3(16, 8, -176)], 6)
+
+
+## Seven hairs, each with its own duty.
+func _comb_over() -> void:
+	var scalp := FACE.map(func(row): return [row[0], row[1] + 11, row[2] + 13, 0, row[4] + 6])
+	_skin(HAIR, scalp.slice(3, 8), Vector2(1.7, 1.45), Vector2(TAU - 1.7, TAU - 1.45))
+	for i in 7:
+		_tube(HAIR, [Vector3(-150, 92, 30 - i * 18), Vector3(-70, 172, 10 - i * 22), Vector3(30, 192, 0 - i * 20), Vector3(128, 124, 10 - i * 12)], [5, 6, 6, 3], Vector3.ZERO, 0.7, 6, 3)
 
 
 ## Bald on top, all business. Long at the back.

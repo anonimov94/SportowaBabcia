@@ -316,6 +316,50 @@ def late_effects():
                        (0, highpass(noise(0.5), 1800) * env(int(0.5 * RATE), decay=0.12) * 0.16)), 0.75)
 
 
+def disco():
+    """DJ Sebix through the wall of block B: 100 beats a minute, soft kick, a stubborn bass."""
+    tune = Tune(100, 16)
+    chords = [(45, [57, 60, 64, 67]), (45, [57, 60, 64, 69]), (41, [57, 60, 65, 69]), (43, [55, 59, 62, 67])]
+    lines = [[(0, 0, .8), (1, 12, .6), (2, 0, .8), (3, 12, .6), (4, 0, .8), (5, 12, .6), (6, 7, .8), (7, 10, .6)]]
+    melody = {2: [(0, 69, .8), (2, 72, .8), (4, 76, .9)], 3: [(0, 74, .8), (3, 71, .8)], 6: [(0, 69, .8), (2, 72, .8), (4, 77, .9)], 7: [(0, 74, .8), (4, 67, .8)],
+              10: [(0, 76, .8), (2, 76, .7), (4, 72, .9)], 11: [(1, 71, .8), (4, 74, .8)], 14: [(0, 81, .7), (4, 76, .8)], 15: [(0, 74, .8), (2, 71, .8), (4, 69, .9)]}
+    play(tune, chords, lines, [[(1, .7), (3, .7), (5, .7), (7, .7)]], melody, 1.0)
+    for bar in range(tune.bars):
+        for step in (0, 2, 4, 6):
+            tune.add(bar, step, drum(46, 0.26), 0.5)
+            tune.add(bar, step + 1, brush(0.07), 0.16)
+        for step in (2, 6):
+            tune.add(bar, step, rim(), 0.16)
+    return tune.room(0.14)
+
+
+def album_effects():
+    """Sounds of the album: 1971, the allotments, the queue and the disco. Always at the end."""
+    def bursts(count, spread, make):
+        return mix(*[(rng.uniform(0, spread), make() * rng.uniform(0.3, 1.0)) for _ in range(count)])
+
+    write("wheels", mix(*[(i * 0.085, band(noise(0.07), 500, 2600) * env(int(0.07 * RATE), decay=0.02) * (1.0 if i % 2 else 0.6)) for i in range(9)],
+                        (0, band(noise(0.8), 180, 700) * env(int(0.8 * RATE), attack=0.1, decay=0.4) * 0.5),
+                        (0.15, sweep(1500, 1720, 0.2) * env(int(0.2 * RATE), attack=0.05, decay=0.08) * 0.12)), 0.5)
+    pea = 1 + 0.35 * np.sign(np.sin(2 * np.pi * 34 * t(0.55)))
+    write("whistle", (np.sin(2 * np.pi * 2350 * t(0.55)) + 0.5 * np.sin(2 * np.pi * 2480 * t(0.55))) * pea * np.minimum(1, t(0.55) / 0.02), 0.5)
+    write("splash", mix((0, band(noise(0.5), 300, 2600) * env(int(0.5 * RATE), attack=0.01, decay=0.14)),
+                        (0.05, sweep(420, 130, 0.18) * env(int(0.18 * RATE), decay=0.06) * 0.6),
+                        *[(rng.uniform(0.12, 0.42), sweep(700, 1300, 0.05) * env(int(0.05 * RATE), decay=0.02) * 0.2) for _ in range(9)]), 0.7)
+    write("spray", band(noise(2.2), 900, 4200) * np.minimum(1, t(2.2) / 0.12) * np.minimum(1, (2.2 - t(2.2)) / 0.4) * (0.75 + 0.25 * np.sin(2 * np.pi * 9 * t(2.2))), 0.42)
+    clap = lambda: band(noise(0.05), 800, 3000) * env(int(0.05 * RATE), decay=0.012)
+    swell = np.minimum(1, t(1.9) / 0.25) * np.minimum(1, (1.9 - t(1.9)) / 0.9)
+    crowd = sum(band(noise(1.9), f * 0.9, f * 1.12) * g for f, g in [(520, 1.0), (760, 0.8), (1150, 0.5)]) * swell
+    write("cheer", mix((0, crowd / np.abs(crowd).max()), (0.1, bursts(150, 1.6, clap) * 0.35)), 0.6)
+    write("boom", mix((0, sweep(120, 42, 0.5, 0.5) * env(int(0.5 * RATE), decay=0.18)),
+                      (0, band(noise(0.35), 150, 1200) * env(int(0.35 * RATE), decay=0.07) * 0.6)), 0.85)
+    write("scratch", mix((0, band(noise(0.32), 600, 2400) * np.abs(np.sin(2 * np.pi * 7 * t(0.32)))),
+                         (0, sweep(300, 900, 0.32) * np.abs(np.sin(2 * np.pi * 7 * t(0.32))) * 0.4)), 0.5)
+    data = disco()
+    data *= 10 ** (-27 / 20) / np.sqrt((data ** 2).mean())
+    write("music_disco", data, np.abs(data).max())
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     effects()
@@ -324,5 +368,6 @@ if __name__ == "__main__":
         data *= 10 ** (-27 / 20) / np.sqrt((data ** 2).mean())  # The same loudness for every tune.
         write(f"music_{name}", data, np.abs(data).max())
     late_effects()
+    album_effects()
     files = sorted(OUT.glob("*.wav"))
     print(f"{len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")

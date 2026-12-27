@@ -63,7 +63,7 @@ func take_hit(hit: Dictionary) -> StringName:
 	away.y = 0
 	away = global_basis.inverse() * away.normalized()
 	_tilt_speed += Vector2(away.z, -away.x) * (2.6 + hit.push)
-	Sound.play(&"hit_cane" if hit.weapon == &"cane" else &"hit_bag", global_position)
+	Sound.play(hit.get("sound", &"hit_bag"), global_position)
 	hit_taken.emit(hit.damage)
 	if hit.get("counter", false):
 		countered.emit()

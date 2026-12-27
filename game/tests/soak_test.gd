@@ -3,9 +3,11 @@ extends "res://tests/mission_test.gd"
 ## restless player who presses anything in every part of the story, with returns to the
 ## menu, saves and retries. Pass "-- 73 5" for five minutes.
 
-const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"bazaar"]
+const STAGES := [&"morning", &"gang", &"basement", &"night", &"boss", &"return", &"epilogue", &"order", &"evening", &"dusk", &"patrol", &"bazaar", &"race", &"medal"]
 const KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_C, KEY_F, KEY_SPACE, KEY_Q, KEY_TAB, KEY_E, KEY_ESCAPE]
 const RESTLESS := 1200
+## How far from the middle of each place Gienia can get: x, z to the north, z to the south.
+const BOUNDS := {"stadium": Vector3(14, 54, 4)}
 
 var _dice := RandomNumberGenerator.new()
 var _seen := {}
@@ -112,6 +114,7 @@ func _sane(stage: StringName) -> void:
 	if not main.player:
 		return
 	var at: Vector3 = main.player.global_position
-	_check(at.is_finite() and absf(at.x) < 14.0 and absf(at.z) < 28.0 and at.y > -0.5 and at.y < 4.0, "%s: Gienia poza światem %s" % [stage, at])
+	var bounds: Vector3 = BOUNDS.get(main.place_name, Vector3(14, 28, 28))
+	_check(at.is_finite() and absf(at.x) < bounds.x and at.z > -bounds.y and at.z < bounds.z and at.y > -0.5 and at.y < 4.0, "%s: Gienia poza światem %s" % [stage, at])
 	_check(main.player.combat.health >= 0.0 and main.player.combat.health <= 100.0, "%s: zdrowie %.0f" % [stage, main.player.combat.health])
 	_check(main.state.money >= 0 and main.state.parsley >= 0, "%s: kasa %d, pietruszka %d" % [stage, main.state.money, main.state.parsley])

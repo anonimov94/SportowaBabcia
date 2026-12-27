@@ -47,6 +47,7 @@ func _run() -> void:
 	await _sheet("moves_walk", [&"walk1", &"walk2", &"walk3", &"sprint1", &"sprint2"], func(): return _gienia(&"tracksuit"))
 	await _sheet("moves_dodge", [&"flip1", &"flip2", &"roll1", &"roll2", &"down"], func(): return _gienia(&"tracksuit"))
 	await _sheet("moves_blows", [&"bag1", &"bag2", &"bag3", &"cane1", &"cane2", &"cane3"], func(): return _gienia(&"tracksuit"))
+	await _sheet("arsenal", [&"beater4", &"pin3", &"umbrella1", &"umbrella0", &"potatoes1", &"rack"], func(): return _gienia(&"tracksuit"))
 	await _sheet("women", [&"front", &"back"], func(): return _gienia(&"apron"))
 	await _sheet("halina", [&"front", &"face"], func(): return _gienia(&"halina"))
 	for kind: StringName in Sister.BLOWS:
@@ -133,6 +134,13 @@ func _strike_pose(figure: Node3D, view: StringName) -> void:
 			reach = 5.6
 			figure.strike(Sister.BELL if view == &"bell" else Sister.CLEAR, 1, 0.6)
 			figure.update_motion(0.0, 0.01)
+	if view == &"rack":
+		figure.visible = false
+		var walker := preload("res://world/walker.gd").create(figure.get_parent(), Vector3.ZERO, 0.5)
+		walker.stock(["bag", "cane", "beater", "pin", "umbrella", "potatoes"], &"", &"")
+		figure.tree_exited.connect(walker.queue_free)
+		reach = 4.2
+		aim = Vector3(0, 0.65, 0)
 	var step := int(String(view)[-1])
 	match String(view).rstrip("0123456789"):
 		"walk", "sprint":
@@ -156,10 +164,18 @@ func _strike_pose(figure: Node3D, view: StringName) -> void:
 			reach = 5.6
 			figure.strike((Sister.BLOWS[figure.kind] + [Sister.TOGETHER[figure.kind]])[step - 1], 0, 1.0)
 			figure.update_motion(0.0, 0.01)
-		"bag", "cane":
+		"bag", "cane", "beater", "pin", "umbrella", "potatoes":
 			turn = 0.5
 			var kind := StringName(String(view).left(-1))
 			figure.hold(kind)
+			if step == 0:
+				figure.guard(true)
+				for i in 12:
+					figure.update_motion(0.0, 0.03)
+				step = 1
+				camera.position = aim + Vector3(sin(turn) * reach, 0.12 * reach, -cos(turn) * reach)
+				camera.look_at(aim)
+				return
 			figure.strike(Weapons.DATA[kind].light[step - 1], 1, 0.55)
 			figure.update_motion(0.0, 0.01)
 	figure.rotation.y = 0.0

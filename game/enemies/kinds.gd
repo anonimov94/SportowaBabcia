@@ -18,7 +18,7 @@ const DATA := {
 		"cooldown": 1.5, "combo": [HAMMER], "retreat": 0.0, "shield": true, "sturdy": true},
 	&"biegacz": {"name": "Biegacz", "health": 34.0, "speed": 4.9, "ring": 3.5, "size": 0.97,
 		"cooldown": 1.5, "combo": [DASH], "retreat": 0.9, "flanker": true},
-	&"janusz": {"name": "Janusz Beton", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
+	&"janusz": {"name": "Janusz Beton", "title": "król strzeżonego parkingu", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
 		"cooldown": 0.9, "combo": [], "retreat": 0.0, "sturdy": true, "anchored": true},
 	# The Promocja sisters. Their blows are in sister.gd.
 	&"danka": {"name": "Danka Rabat", "health": 200.0, "speed": 2.5, "ring": 2.4, "size": 1.14,

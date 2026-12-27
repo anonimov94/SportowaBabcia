@@ -6,6 +6,8 @@ const SPRINT_SPEED := 6.0
 const ACCELERATION := 30.0
 const BRAKING := 48.0
 
+## Above one after a clean jump in a race.
+var haste := 1.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -25,7 +27,7 @@ func move(body: CharacterBody3D, direction: Vector3, walking: bool, sprinting: b
 	elif sprinting:
 		speed = SPRINT_SPEED
 
-	var target := direction.limit_length() * speed
+	var target := direction.limit_length() * speed * haste
 	var horizontal := Vector3(body.velocity.x, 0.0, body.velocity.z)
 	var braking := target.is_zero_approx() or horizontal.dot(target) < 0.0
 	var rate := BRAKING if braking else ACCELERATION

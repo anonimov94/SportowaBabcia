@@ -12,7 +12,7 @@ var _delay := 0.0
 
 static func create(parent: Node3D, who: StringName, at: Vector3, heading: float) -> Node3D:
 	var actor := new()
-	if who == &"halina":
+	if who == &"halina" or Gienia.Model.LOOKS.has(who):
 		actor.figure = Gienia.new()
 		actor.figure.outfit = who
 		actor.figure.scale = Vector3.ONE * 0.96

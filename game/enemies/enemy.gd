@@ -343,7 +343,7 @@ func take_hit(hit: Dictionary) -> StringName:
 	away = away.normalized()
 	var forward: Vector3 = -figure.global_basis.z.normalized()
 	var heavy: bool = hit.get("heavy", false)
-	if shielded() and forward.dot(-away) > 0.35 and not heavy and not hit.get("counter", false):
+	if shielded() and forward.dot(-away) > 0.35 and not heavy and not hit.get("counter", false) and not hit.get("breaks", false):
 		_push = away * hit.push * 0.5
 		Sound.play(&"block", global_position)
 		wounded.emit(self, 0.0, &"blocked")
@@ -352,7 +352,7 @@ func take_hit(hit: Dictionary) -> StringName:
 	health = maxf(0.0, health - amount)
 	_push = away * hit.push / data.size
 	figure.flinch(1.0)
-	Sound.play(&"hit_cane" if hit.get("weapon") == &"cane" else &"hit_bag", global_position)
+	Sound.play(hit.get("sound", &"hit_bag"), global_position)
 	wounded.emit(self, amount, &"hit")
 	if health <= 0.0:
 		_push = away * (hit.push + 2.0)
@@ -477,7 +477,7 @@ func _weakness() -> float:
 func _shaken(hit: Dictionary, heavy: bool) -> void:
 	var sturdy: bool = data.has("sturdy")
 	var tripped: bool = data.has("flanker") and hit.get("weapon") == &"cane"
-	if tripped or (not sturdy and (heavy or hit.get("finisher", false))) or (sturdy and heavy and hit.get("counter", false)):
+	if tripped or (not sturdy and (heavy or hit.get("finisher", false) or hit.get("fells", false))) or (sturdy and heavy and hit.get("counter", false)):
 		_enter(State.DOWN)
 		Sound.play(&"fall", global_position, -4)
 		return
@@ -494,7 +494,7 @@ func _shaken(hit: Dictionary, heavy: bool) -> void:
 		_reel = 0.6
 		_enter(State.RETREAT)
 	else:
-		_stagger(0.95 if heavy else 0.42)
+		_stagger(maxf(0.95 if heavy else 0.42, 0.0 if sturdy else hit.get("stun", 0.0)))
 
 
 func _stagger(time: float) -> void:

@@ -148,6 +148,8 @@ func _run() -> void:
 		await _shot("patrol_booth", 20)
 		main.player.place(Vector3(-1.4, 0, -13.0), PI, Vector2(0.4, -0.2))
 		await _shot("patrol_doubt", 24)
+	if _wanted("race"):
+		await _race()
 	if _wanted("bazaar"):
 		await _bazaar()
 	if _wanted("closed"):
@@ -223,6 +225,45 @@ func _shot(label: String, wait: int) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(folder.path_join(label + ".png"))
+
+
+## 1971: every line of the story, the run itself and the podium.
+func _race() -> void:
+	await _stage(&"race", false, {"outfit": &"young", "respect": 65, "money": 40})
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.RACE.size():
+		await _shot("race_story%d" % i, 80)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _until(func(): return main.chapter.running)
+	await _shot("race_start", 1)
+	var stadium: Node3D = main.place
+	for row in [["race_hop", 19.2, true, 12], ["race_trip", 27.4, false, 14], ["race_bend", 47.0, false, 20], ["race_ditch", 51.7, true, 13], ["race_back", 84.0, false, 20]]:
+		var from: float = row[1]
+		main.player.place(stadium.at(from, stadium.LANES[stadium.LANE]), stadium.heading(from), Vector2(stadium.heading(from), -0.2))
+		for i in 3:
+			main.chapter.rivals[i].along = from + 2.0 - i * 1.6
+		main.chapter._along = from
+		Input.action_press("move_forward")
+		Input.action_press("sprint")
+		await _frames(8)
+		if row[2]:
+			main.player.combat._dodge(-main.player.gienia.global_basis.z)
+		await _shot(row[0], row[3])
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	for rival in main.chapter.rivals:
+		rival.along = 60.0
+	main.chapter._finish()
+	await _until(func(): return main.mode == &"talk")
+	for i in main.chapter.Story.RACE_WON.size():
+		await _shot("race_won%d" % i, 80)
+		main.hud.advance()
+		main.hud.advance()
+		await _frames(2)
+	await _until(func(): return main.menu.page == &"over" and not main.moving)
+	await _shot("race_summary", 60)
 
 
 ## The square and every special moment of the duel.

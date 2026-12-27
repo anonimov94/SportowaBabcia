@@ -16,14 +16,33 @@ const GREY := Color("9d9290")
 const BROWN := Color("6b3220")
 const WOOD := Color("c9782f")
 const LEAF := Color("7d7a2c")
-const WEAPON_LENGTH := {&"bag": 0.36, &"cane": 0.76}
+const WEAPON_LENGTH := {&"bag": 0.36, &"cane": 0.76, &"beater": 0.72, &"pin": 0.44, &"umbrella": 0.78, &"potatoes": 0.44}
 ## How far each weapon slides along its axis in the hand, at rest and in a swing.
-const CARRY := {&"bag": 0.0, &"cane": 0.1, &"tote": 0.0, &"handbell": 0.0}
-const EXTEND := {&"bag": 0.0, &"cane": -0.12, &"tote": 0.0, &"handbell": 0.0}
+const CARRY := {&"bag": 0.0, &"cane": 0.1, &"beater": 0.04, &"pin": 0.05, &"umbrella": 0.1, &"potatoes": 0.0, &"tote": 0.0, &"handbell": 0.0}
+const EXTEND := {&"bag": 0.0, &"cane": -0.12, &"beater": -0.04, &"pin": 0.05, &"umbrella": -0.1, &"potatoes": 0.0, &"tote": 0.0, &"handbell": 0.0}
 
 ## Cross-sections of the body, from the hem of the jacket to the collar.
 const TORSO := [[-30, 196, 150], [6, 214, 166], [50, 216, 168], [120, 226, 174], [215, 240, 180],
 	[300, 244, 168], [352, 222, 148], [396, 166, 126], [428, 120, 114]]
+## Other women from the album. Each one changes what is worn and leaves the figure alone.
+const PLAIN := {"number": false, "open": false, "collared": false, "bare_wrists": false, "cat_eyes": false}
+const LOOKS := {
+	&"young": {"open": false, "youthful": true, "cloth": Color("c5381f"), "trousers": Color("c5381f"), "hair": Color("6b3d22"), "hair_shade": Color("3e2214")},
+	&"niebieska": {"number": false, "open": false, "youthful": true, "cloth": Color("3a78b8"), "trousers": Color("3a78b8"), "trim": Color("24507e"), "kerchief": Color("24507e"),
+		"hair": Color("e0b25a"), "hair_shade": Color("a87a34")},
+	&"zolta": {"number": false, "open": false, "youthful": true, "cloth": Color("e2b33c"), "trousers": Color("e2b33c"), "trim": Color("9a6d1c"), "stripe": Color("4a3a2a"), "kerchief": Color("9a6d1c"),
+		"hair": Color("3a2a22"), "hair_shade": Color("1f1612")},
+	&"zielona": {"number": false, "open": false, "youthful": true, "cloth": Color("4f9a5a"), "trousers": Color("4f9a5a"), "trim": Color("2e6338"), "kerchief": Color("2e6338"),
+		"hair": Color("a8502a"), "hair_shade": Color("6e2f16")},
+	&"coat": {"number": false, "open": false, "youthful": true, "cloth": Color("8a5638"), "trousers": Color("39415e"), "trim": Color("f0e2c4"), "stripe": Color("8a5638"),
+		"hair": Color("6b3d22"), "hair_shade": Color("3e2214"), "shoe": Color("4a3226"), "bare_wrists": false},
+	&"kolejka1": {"cloth": Color("5a7288"), "stripe": Color("5a7288"), "trim": Color("d9d2c0"), "trousers": Color("3d4658"), "kerchief": Color("b8514a"), "shoe": Color("3a3030")},
+	&"kolejka2": {"cloth": Color("8a4448"), "stripe": Color("8a4448"), "trim": Color("3a2a2e"), "trousers": Color("4a4452"), "kerchief": Color("d9a54a"), "shoe": Color("3a3030")},
+	&"kolejka3": {"cloth": Color("66744a"), "stripe": Color("66744a"), "trim": Color("e6dcc0"), "trousers": Color("4b4238"), "kerchief": Color("5f86a8"), "shoe": Color("3a3030")},
+	&"kierowniczka": {"cloth": Color("e8e4da"), "stripe": Color("e8e4da"), "trim": Color("9fb0b8"), "trousers": Color("5c6a78"), "kerchief": Color("5c6a78"), "hair": Color("c98a5a"), "hair_shade": Color("8f5a3a")},
+	&"jadwiga": {"cloth": Color("35564a"), "stripe": Color("35564a"), "trim": Color("d9a54a"), "trousers": Color("2c3550"), "kerchief": Color("d9a54a"), "cat_eyes": true, "collared": true},
+	&"tancerka": {"youthful": true, "cloth": Color("e8509a"), "stripe": Color("ffd23f"), "trim": Color("8a2a6a"), "trousers": Color("3a2a5a"), "kerchief": Color("45e0ff"), "hair": Color("5a2a6a"), "hair_shade": Color("36163f"), "shoe": Color("ffd23f")},
+}
 const FACE := [[186, 20, 24, 0, 24], [166, 88, 92, 0, 20], [120, 132, 136, 0, 6], [60, 151, 152, 0, -4], [0, 153, 151, 0, -8],
 	[-58, 146, 144, 0, -14], [-104, 128, 132, 0, -20], [-142, 96, 108, 0, -28], [-168, 58, 70, 0, -38], [-180, 14, 18, 0, -42]]
 const SLEEVE := [[88, 3, 3], [80, 40, 42], [54, 78, 80], [10, 98, 98], [-60, 104, 102], [-140, 96, 96], [-210, 86, 88], [-262, 78, 80]]
@@ -47,6 +66,8 @@ var bare_wrists := true
 var number := true
 var collared := true
 var cat_eyes := true
+## No wrinkles, no glasses, a long plait.
+var youthful := false
 var shoe := BLUE
 var shoe_line := CREAM
 ## Widens the body without moving the joints.
@@ -77,6 +98,10 @@ func dress(outfit: StringName) -> void:
 		hair_shade = Color("8f5a3a")
 		cat_eyes = false
 		shoe = Color("8f5a3a")
+	elif LOOKS.has(outfit):
+		var look: Dictionary = PLAIN.merged(LOOKS[outfit], true) if not LOOKS[outfit].has("open") else LOOKS[outfit]
+		for part in look:
+			set(part, look[part])
 	_begin(outfit)
 
 
@@ -217,7 +242,9 @@ func head(parent: Node3D) -> MeshInstance3D:
 	_skin(SKIN, FACE)
 	_features()
 	_hairdo()
-	if cat_eyes:
+	if youthful:
+		_bright_eyes()
+	elif cat_eyes:
 		_cat_eyes()
 	else:
 		_round_glasses()
@@ -240,6 +267,8 @@ func _features() -> void:
 	var smile := [Vector3(-52, -110, -140), Vector3(-20, -122, -152), Vector3(22, -116, -153), Vector3(66, -90, -138)]
 	_tube(Color("6b1a18"), smile, [5, 15, 17, 5], Vector3(0, -110, 0), 0.5)
 	_tube(WHITE, smile.slice(1, 3).map(func(at): return at + Vector3(4, 1, -6)), [9, 11], Vector3(0, -110, 0), 0.5)
+	if youthful:
+		return
 	# Lines of a face that has seen a lot.
 	for side in [-1, 1]:
 		_stroke(BLUSH, FACE, [Vector2(side * 0.28, -66), Vector2(side * 0.52, -88), Vector2(side * 0.6, -118)], [2, 5, 2], 11)
@@ -265,8 +294,30 @@ func _hairdo() -> void:
 		_stroke(hair, scalp, [Vector2(side * 1.18, 18), Vector2(side * 1.12, -26), Vector2(side * 1.2, -62), Vector2(side * 1.34, -58)], [16, 15, 10, 5], 0, 0.7)
 		for lock in [[2.0, 20], [2.45, 4], [2.9, -8]]:
 			_stroke(hair, scalp, [Vector2(side * lock[0], lock[1] + 60), Vector2(side * lock[0], lock[1]), Vector2(side * (lock[0] + 0.12), lock[1] - 66), Vector2(side * (lock[0] + 0.3), lock[1] - 104)], [8, 28, 30, 12], 0, 0.5)
-	_bun(Vector3(0, 236, 78), 112.0)
+	if youthful:
+		_plait()
+	else:
+		_bun(Vector3(0, 236, 78), 112.0)
 	_headscarf(scalp)
+
+
+## One thick plait down the back, tied with a ribbon.
+func _plait() -> void:
+	for i in 7:
+		var at := Vector3(13.0 * (1 if i % 2 else -1), 96 - i * 66, 186 + 24 * sin(i * 0.5))
+		_ball(hair if i % 2 else hair.lerp(hair_shade, 0.35), at, Vector3(104 - i * 5, 92, 88 - i * 4), 0.35 * (1 if i % 2 else -1))
+	_ball(kerchief, Vector3(0, -346, 190), Vector3(66, 40, 62))
+	_ball(hair, Vector3(0, -392, 188), Vector3(58, 86, 50))
+
+
+func _bright_eyes() -> void:
+	for side in [-1, 1]:
+		_ball(WHITE, Vector3(side * 60, 0, -136), Vector3(70, 64, 40))
+		_ball(Color("3f7a4a"), Vector3(side * 56, -2, -154), Vector3(36, 42, 14))
+		_ball(BLUE, Vector3(side * 55, -2, -160), Vector3(18, 22, 8))
+		_ball(WHITE, Vector3(side * 50, 8, -164), Vector3(9, 9, 5))
+		_tube(BLUE, [Vector3(side * 26, 18, -154), Vector3(side * 62, 34, -152), Vector3(side * 104, 22, -128)], [4, 8, 5], Vector3.ZERO, 0.7)
+		_tube(hair_shade, [Vector3(side * 26, 52, -158), Vector3(side * 66, 68, -152), Vector3(side * 108, 54, -128)], [6, 9, 4], Vector3.ZERO, 0.6)
 
 
 ## A round bun. Its strands twist from one pole to the other like a wound ball of wool.
@@ -361,7 +412,19 @@ func weapons(parent: Node3D) -> Dictionary:
 	var bag := _joint(parent, "Bag")
 	_walking_stick()
 	var cane := _joint(parent, "Cane")
-	return {&"bag": bag, &"cane": cane}
+	_carpet_beater()
+	var beater := _joint(parent, "Beater")
+	_rolling_pin()
+	var pin := _joint(parent, "Pin")
+	_umbrella_grip()
+	var umbrella := _joint(parent, "Umbrella")
+	_umbrella_folded()
+	_joint(umbrella, "Folded")
+	_umbrella_open()
+	_joint(umbrella, "Canopy").visible = false
+	_string_bag()
+	var potatoes := _joint(parent, "Potatoes")
+	return {&"bag": bag, &"cane": cane, &"beater": beater, &"pin": pin, &"umbrella": umbrella, &"potatoes": potatoes}
 
 
 func _handbag() -> void:
@@ -390,3 +453,77 @@ func _walking_stick() -> void:
 	_tube(WOOD.lightened(0.35), [Vector3(13, -600, -9), Vector3(14, -300, -10), Vector3(15, 40, -10), Vector3(16, 150, -40)], [2, 5, 5, 2])
 	_tube(GOLD, [Vector3(0, 24, 0), Vector3(0, 48, 0)], 24)
 	_tube(BLUE, [Vector3(0, -756, 0), Vector3(0, -716, 0)], 21)
+
+
+## Wicker, plaited into three loops. Every courtyard had one, every child knew it.
+func _carpet_beater() -> void:
+	var straw := Color("d9a24e")
+	_tube(straw.darkened(0.12), [Vector3(0, 96, 0), Vector3(0, -80, 0), Vector3(0, -330, 0)], [15, 17, 13])
+	for i in 6:
+		_tube(straw.darkened(0.35), [Vector3(0, 80 - i * 34, 0), Vector3(0, 66 - i * 34, 0)], 19)
+	for strand in 2:
+		var path := []
+		for i in 41:
+			var turn := TAU * i / 40.0
+			# A trefoil: wide loops left, right and far.
+			var x := sin(turn) + 2.0 * sin(2.0 * turn)
+			var y := cos(turn) - 2.0 * cos(2.0 * turn)
+			path.append(Vector3(x * 46.0, -510.0 - y * 56.0, (14.0 if strand else -14.0) * sin(3.0 * turn)))
+		_tube(straw if strand else straw.lightened(0.16), path, 11, Vector3(0, 0, 9000), 1.0, 6, 2)
+	_tube(straw.darkened(0.2), [Vector3(0, -320, 0), Vector3(0, -430, 0), Vector3(0, -520, 0)], [14, 12, 8])
+
+
+## Beech, with flour on it. Sixty years of dumplings.
+func _rolling_pin() -> void:
+	_tube(WOOD, [Vector3(0, 74, 0), Vector3(0, 60, 0), Vector3(0, 0, 0), Vector3(0, -76, 0)], [14, 21, 23, 16], Vector3(0, 0, 9000), 1.0, 10, 3)
+	_tube(WOOD.lightened(0.3), [Vector3(0, -78, 0), Vector3(0, -84, 0), Vector3(0, -240, 0), Vector3(0, -396, 0), Vector3(0, -402, 0)], [38, 46, 48, 46, 38], Vector3(0, 0, 9000), 1.0, 14, 3)
+	_tube(WOOD, [Vector3(0, -404, 0), Vector3(0, -440, 0), Vector3(0, -486, 0), Vector3(0, -496, 0)], [16, 22, 20, 12], Vector3(0, 0, 9000), 1.0, 10, 3)
+	for y in [-130, -230, -330]:
+		_ball(WHITE, Vector3(26, y, -30), Vector3(34, 70, 26))
+
+
+func _umbrella_grip() -> void:
+	_tube(BROWN, [Vector3(0, -30, 0), Vector3(0, 66, 0), Vector3(0, 116, -12), Vector3(0, 142, -52), Vector3(0, 126, -92), Vector3(0, 90, -100)], [19, 20, 20, 20, 19, 17], Vector3(4000, 0, 0), 1.0, 9, 4)
+	_tube(GOLD, [Vector3(0, -30, 0), Vector3(0, -50, 0)], 22)
+	_tube(BLUE, [Vector3(0, -40, 0), Vector3(0, -400, 0), Vector3(0, -760, 0)], [9, 9, 8])
+	_tube(GOLD, [Vector3(0, -740, 0), Vector3(0, -800, 0)], [12, 5])
+
+
+func _umbrella_folded() -> void:
+	_skin(RED, [[-160, 30, 30], [-170, 44, 44], [-300, 52, 52], [-460, 44, 44], [-640, 28, 28], [-740, 12, 12], [-744, 2, 2]])
+	for i in 8:
+		var turn := TAU * i / 8.0
+		_tube(RED.darkened(0.3), range(5).map(func(j): return Vector3(sin(turn + j * 0.35) * lerpf(50, 14, j / 4.0), lerpf(-175, -730, j / 4.0), cos(turn + j * 0.35) * lerpf(50, 14, j / 4.0))), 7, Vector3(0, -400, 0), 0.7, 5, 1)
+	_tube(CREAM, range(9).map(func(i): return Vector3(56 * sin(TAU * i / 8.0), -330, 56 * cos(TAU * i / 8.0))), 9, Vector3(0, -330, 0), 1.0, 6, 2)
+
+
+## Eight panels, red and cream, with flowers to match the scarf.
+func _umbrella_open() -> void:
+	var dome := [[-748, 4, 4], [-742, 70, 70], [-716, 200, 200], [-668, 330, 330], [-600, 440, 440], [-540, 500, 500]]
+	for i in 8:
+		var from := TAU * i / 8.0
+		var tint := RED if i % 2 else CREAM
+		_skin(tint, dome, Vector2.ONE * from, Vector2.ONE * (from + TAU / 8.0))
+		_skin(tint.darkened(0.25), dome, Vector2.ONE * from, Vector2.ONE * (from + TAU / 8.0), -4, Transform3D.IDENTITY, true)
+		_tube(BLUE, range(6).map(func(j): return Vector3(sin(from) * dome[j][1], dome[j][0] - 6, cos(from) * dome[j][1])), 5, Vector3(0, -600, 0), 1.0, 4, 1)
+		_tube(BLUE, [Vector3(0, -470, 0), Vector3(sin(from) * 330, -662, cos(from) * 330)], 4, Vector3(0, -600, 0), 1.0, 4, 1)
+		if i % 2:
+			var spot := Vector3(sin(from + TAU / 16.0) * 330, -684, cos(from + TAU / 16.0) * 330)
+			_flower(spot, Vector3(spot.x, -500, spot.z), 3.0)
+
+
+## A string bag from 1981. Two kilos inside, and an argument.
+func _string_bag() -> void:
+	var twine := Color("7fb2a0")
+	for side in [-1, 1]:
+		_tube(twine, [Vector3(-70, -200, side * 34), Vector3(-44, -90, side * 20), Vector3(0, -14, side * 5), Vector3(44, -90, side * 20), Vector3(70, -200, side * 34)], 9)
+	var spuds := [Vector3(-70, -300, 20), Vector3(10, -286, -46), Vector3(76, -306, 26), Vector3(-36, -384, -50), Vector3(44, -392, 40), Vector3(-80, -396, 30),
+			Vector3(88, -404, -40), Vector3(0, -470, 0), Vector3(-10, -340, 66), Vector3(-104, -350, -44), Vector3(56, -470, -44), Vector3(-56, -476, 34)]
+	for i in spuds.size():
+		_ball(Color("c99a5a").darkened(0.05 * (i % 4)), spuds[i], Vector3(112 + 10 * (i % 3), 92, 96), 0.4 * (i % 5) - 0.8)
+	var net := [[-190, 74, 44], [-250, 128, 96], [-340, 164, 124], [-430, 158, 120], [-510, 100, 80], [-538, 20, 20]]
+	for turn in 2:
+		for i in 9:
+			var way := 1.0 if turn else -1.0
+			_tube(twine, range(7).map(func(j): return _spot(net, TAU * i / 9.0 + way * j * 0.3, lerpf(-196, -534, j / 6.0), 4)), 6, Vector3(0, -360, 0), 1.0, 4, 1)
+	_tube(twine, range(13).map(func(i): return _spot(net, TAU * i / 12.0, -196, 3)), 8, Vector3(0, -196, 0), 1.0, 6, 2)

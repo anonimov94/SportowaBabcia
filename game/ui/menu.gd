@@ -13,10 +13,12 @@ const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
 const RED := Color("e7253b")
 
+const DEFEAT := "GIENIA MUSI ODSAPNĄĆ"
+
 const CONTROLS := [
 	["WASD / lewa gałka", "ruch"], ["Mysz / prawa gałka", "kamera"], ["Shift / RT", "sprint"], ["C / LB", "cichy chód"],
 	["LPM / X", "lekki cios, do trzech w serii"], ["F / RB", "ciężki cios, przełamuje gardę"],
-	["PPM / LT", "blok, a gdy błyśnie pięść, kontra"], ["Spacja / B", "unik"], ["Q / krzyżak w prawo", "torebka albo laska"],
+	["PPM / LT", "blok, a gdy błyśnie pięść, kontra"], ["Spacja / B", "unik"], ["Q / krzyżak w prawo", "zamień broń w rękach"], ["G / krzyżak w górę", "zawołaj chodzik"],
 	["Tab / R3", "pilnuj celu"], ["E / A", "użyj, rozmawiaj, po kontrze rzuć wrogiem"], ["Esc / Start", "pauza"],
 ]
 
@@ -29,6 +31,9 @@ var next_label := "Następny dzień"
 ## Pages of the notebook under the counter. Offers are [label, what].
 var notes: Array[String] = []
 var offers: Array = []
+## The walker: rows of [label, rule, what].
+var rack: Array = []
+var defeat := DEFEAT
 var _box := VBoxContainer.new()
 var _logo := TextureRect.new()
 var _title := ""
@@ -95,7 +100,7 @@ func open(which: StringName) -> void:
 			_add("Wyjdź do menu", &"title")
 			_back = &"pause"
 		&"fallen":
-			_title = "GIENIA MUSI ODSAPNĄĆ"
+			_title = defeat
 			_add("Spróbuj jeszcze raz", &"retry")
 			_add("Ustawienia", &"settings")
 			_add("Wyjdź do menu", &"title")
@@ -104,6 +109,7 @@ func open(which: StringName) -> void:
 			_title = verdict
 			for line in summary:
 				_label(line, 21)
+			_label("", 5)
 			if next_day:
 				_add(next_label, &"next")
 			if notes:
@@ -116,6 +122,14 @@ func open(which: StringName) -> void:
 			for offer in offers:
 				_add(offer[0], offer[1])
 			_add("Zamknij zeszyt", &"back")
+		&"arsenal":
+			_title = "CHODZIK"
+			var note := _label("", 21)
+			note.custom_minimum_size.y = 62
+			for row in rack:
+				var entry := _add(row[0], row[2])
+				entry.focus_entered.connect(func(): note.text = row[1])
+			_add("Zostaw, jak jest", &"resume")
 		&"settings":
 			_title = "USTAWIENIA"
 			_slider("Muzyka", &"music", 0.0, 1.0)
@@ -165,7 +179,7 @@ func go_back() -> void:
 	match page:
 		&"settings", &"controls":
 			open(_back)
-		&"pause":
+		&"pause", &"arsenal":
 			chosen.emit(&"resume")
 		&"notebook":
 			if _reading_from == &"":
@@ -174,7 +188,7 @@ func go_back() -> void:
 				open(_reading_from)
 
 
-func _add(label: String, what: StringName) -> void:
+func _add(label: String, what: StringName) -> Button:
 	var entry := Button.new()
 	entry.text = label
 	entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -183,6 +197,7 @@ func _add(label: String, what: StringName) -> void:
 	entry.mouse_entered.connect(entry.grab_focus)
 	entry.focus_entered.connect(func(): Sound.play(&"tick", null, -14))
 	_box.add_child(entry)
+	return entry
 
 
 func _pick(what: StringName, entry: Button) -> void:
@@ -203,15 +218,16 @@ func _pick(what: StringName, entry: Button) -> void:
 			chosen.emit(what)
 
 
-func _label(text: String, pixels: int) -> void:
+func _label(text: String, pixels: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", pixels)
 	label.add_theme_color_override("font_color", PAPER)
-	if page == &"notebook":
+	if page in [&"notebook", &"arsenal"]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = 860
 	_box.add_child(label)
+	return label
 
 
 func _row(text: String) -> HBoxContainer:
