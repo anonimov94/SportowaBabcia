@@ -106,7 +106,7 @@ const CZESLAW := [
 		["„Oddaję dwa złote. Uczciwość nie waży.”  28 zł", "„Dołożę selera i sprzedam większą siatkę.”  35 zł"]],
 ]
 const CZESLAW_HONEST := [
-	["Pan Czesław", "Dwa złote! Człowiek jeździł czterdzieści lat i nikt mu reszty nie wydał. Proszę, moja stara karta przejazdowa."],
+	["Pan Czesław", "Dwa złote! Człowiek jeździł trzydzieści lat i nikt mu reszty nie wydał. Proszę, moja stara karta przejazdowa."],
 	["Pan Czesław", "Otwiera wszystko, co kolejowe. Kratę przy torach na bazarze też."],
 	["Gienia", "A co pan robił przy torach na bazarze?"],
 	["Pan Czesław", "Skracałem trasę, pani Gieniu. Skracałem trasę."],

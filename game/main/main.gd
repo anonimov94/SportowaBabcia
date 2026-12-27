@@ -87,6 +87,7 @@ var _clock := 0.0
 var _wants_mouse := false
 var _had_mouse := false
 var _lost_mouse := false
+var _fade: Tween
 
 @onready var world := $World
 @onready var hud := $Overlay/HUD
@@ -373,6 +374,7 @@ func _apply_settings() -> void:
 
 
 func _show_title() -> void:
+	_stop_fade()
 	get_tree().paused = false
 	_normal_speed()
 	mode = &"menu"
@@ -452,15 +454,24 @@ func _clear() -> void:
 
 
 func _go(where: String, entry: String) -> void:
+	_stop_fade()
 	moving = true
 	if player:
 		player.control = false
-	var fade := create_tween()
-	fade.tween_property(hud, "fade", 1.0, 0.28)
-	fade.tween_callback(_build.bind(where, entry))
-	fade.tween_interval(0.12)
-	fade.tween_callback(func(): moving = false)
-	fade.tween_property(hud, "fade", 0.0, 0.35)
+	_fade = create_tween()
+	_fade.tween_property(hud, "fade", 1.0, 0.28)
+	_fade.tween_callback(_build.bind(where, entry))
+	_fade.tween_interval(0.12)
+	_fade.tween_callback(func(): moving = false)
+	_fade.tween_property(hud, "fade", 0.0, 0.35)
+
+
+## A quick hand can leave a place which still fades in. Then the first change must not
+## give the controls back in the middle of the second.
+func _stop_fade() -> void:
+	if _fade:
+		_fade.kill()
+	moving = false
 
 
 func _build(where: String, entry: String) -> void:

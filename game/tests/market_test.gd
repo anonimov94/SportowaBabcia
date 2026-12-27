@@ -39,6 +39,27 @@ func _closed_case(more := {}) -> void:
 	_check(await _wait(200, func(): return main.menu.page == &"over"), "Podsumowanie drugiej sprawy")
 
 
+## Somebody who presses the button while the summary still fades in. The shop of the evening
+## must not wake up for a moment before the shop of the morning replaces it.
+func _quick_hand() -> void:
+	for label in ["Wróć do menu", "Następny dzień"]:
+		await _closed_case()
+		main.queue_free()
+		await _ticks(3)
+		await _open()
+		await _press("Kontynuuj")
+		_check(await _wait(200, func(): return main.menu.page == &"over"), "Podsumowanie po wczytaniu")
+		await _press(label)
+		_check(main.moving == (label == "Następny dzień"), "%s: przejście w toku: %s" % [label, main.moving])
+		var old: Node3D = main.player
+		for i in 60:
+			_check(main.player == null or main.player != old or not main.player.control, "%s: stary sklep oddaje sterowanie" % label)
+			_check(label != "Wróć do menu" or main.hud.fade == 0.0, "Menu główne ciemnieje po szybkim wyjściu")
+			if failed:
+				return
+			await _ticks(1)
+
+
 ## From the summary of the second case through the shop to the market. 0 is the honest answer.
 func _saturday(answer: int) -> void:
 	await _press("Następny dzień")
@@ -136,6 +157,7 @@ func _on_the_square(way: StringName) -> void:
 # --- The parts --------------------------------------------------------------------
 
 func _part_czeslaw() -> void:
+	await _quick_hand()
 	for answer in 2:
 		var cash: int = [28, 35][answer]
 		await _closed_case({"money": 0})

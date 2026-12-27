@@ -2,11 +2,11 @@
 
 [Stan gry i sesje S01–S12](../PLAN.md) · [Pierwsza misja](GDD.md) · [Opis gry](BRIEF.md)
 
-**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13, S14, S15 i Album Gieni (A1–A5) są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S16.
+**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13–S16 i Album Gieni (A1–A5) są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S17, a gotowe polecenie na tę sesję jest w [PROMPT.md](PROMPT.md).
 
 Pomysły na broń, umiejętności, bazar i rozdziały S25–S37 pochodzą z rozmowy z ChatGPT z 27.12.2026. Wybór i dopasowanie do działającej gry są nasze. Na końcu jest lista tego, co odrzuciliśmy.
 
-**Granica zakresu.** Do 27.12.2026 obowiązywała zasada „najpierw cały bazar”. Tego dnia padła prośba o kolejne poziomy, zarobki, respekt na osiedlu, chodzik na broń i o to, żeby Gienia opowiadała przez misje o swoim życiu. Dlatego przed resztą bazaru powstał **Album Gieni**, opisany niżej. S16 i S17 czekają bez zmian.
+**Granica zakresu.** Do 27.12.2026 obowiązywała zasada „najpierw cały bazar”. Tego dnia padła prośba o kolejne poziomy, zarobki, respekt na osiedlu, chodzik na broń i o to, żeby Gienia opowiadała przez misje o swoim życiu. Dlatego przed resztą bazaru powstał **Album Gieni**, opisany niżej. Potem wróciliśmy na bazar: S16 jest gotowe, S17 czeka bez zmian.
 
 ## Album Gieni · A1–A5, gotowe
 
@@ -96,7 +96,7 @@ W każdym wariancie sprawdzić ubytek jednej partii ziemniaków. Wczytanie po za
 | Sesja | Co zbudować | Jak sprawdzić |
 |---|---|---|
 | S15 | Plac przed budką w szarych bryłach i pełna walka z duetem. Dzwonek zapowiada atak z boku, stojak z koszykami rozdziela siostry. Dekoracje dopiero potem, bo walka jest tu największą niewiadomą. | Wygrać, zaczynając od Danki i osobno od Baśki. Wygrać bez stojaka. Przerwany dzwonek odwołuje wspólny atak. Ostatnia siostra już nie dzwoni. Przy wyciszonym dźwięku widać każdą zapowiedź. |
-| S16 | Reszta bazaru: brama z ochroną, przejście za patrolem, krata przy torach i poranne zamówienie pana Czesława. | Przejść wszystkie trzy drogi. Po wykryciu przez patrol dokończyć misję przez bramę. Przejść z pustą kasą i bez ulepszeń. Żadna droga nie wymaga ponownego rozegrania sprzedaży. |
+| S16, gotowe | Reszta bazaru: brama z ochroną, przejście za patrolem, krata przy torach i poranne zamówienie pana Czesława. | Przejść wszystkie trzy drogi. Po wykryciu przez patrol dokończyć misję przez bramę. Przejść z pustą kasą i bez ulepszeń. Żadna droga nie wymaga ponownego rozegrania sprzedaży. |
 | S17 | Oddać kasjerce kopię faktury. Oryginał wpiąć do zeszytu, odsłaniając pieczątkę „ROD Jutrzenka, działka 17”. Dodać zdjęcie Koła Gospodyń na straganie ze starociami. Podsumowanie wieczoru liczy ciosy i upadki tylko z tej sprawy. | Przegrać z duetem, wznowić przed walką i wygrać. Po dwukrotnym wczytaniu rano w kasie widnieje jedno rozliczenie, a w zeszycie jeden kwit. |
 
 ### Pan Czesław daje drugą szansę
@@ -107,6 +107,10 @@ Czesław, emerytowany kierowca autobusu, zamawia warzywa na niedzielny rosół z
 |---|---:|---|
 | Przyznać się, że ostatnio waga zawyżyła rachunek o 2 zł | 28 zł | Czesław oddaje starą kartę przejazdową. Otwiera nią kratę przy torach każdy, także bez okucia. |
 | Dołożyć włoszczyzny i sprzedać większą siatkę | 35 zł | Zostaje solidna skrzynka. Można za nią przykucnąć przed latarką, także bez filcu. |
+
+**Jak wyszło w grze.** Zamówienie jest rozliczane raz na zapis, także po ponownym wczytaniu. Skrzynka działa tylko w miejscu: Gienia staje i trzyma spokojny krok. Kratę otwiera też okucie laski z poprzedniego dnia. Starszy zapis, który stał już na placu, wczytuje się przed budką jak dawniej.
+
+**Pociąg.** Rusza co 15 s i jedzie 17 m/s. Dzwonek i światła ostrzegają 2,6 s wcześniej. Potrąca raz, zabiera 28 zdrowia na średnim poziomie i odrzuca w stronę płotu. Dotyczy to także ochroniarzy. Dopóki hałasuje, patrol nie słyszy kroków.
 
 ### Szkic bazaru, 34 × 26 m
 

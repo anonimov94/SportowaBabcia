@@ -131,6 +131,7 @@ func _run() -> void:
 		"warianty":
 			await _variants()
 		"drogi":
+			await _open()
 			for way in ["alarm", "patrol", "skrzynka"]:
 				if not failed:
 					await call("_part_" + way)
