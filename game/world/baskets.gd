@@ -9,7 +9,7 @@ const PILE := 0.65
 const FALL := 0.4
 const HOLD := 5.0
 const TOSS := 0.7
-const TINTS := [Color("7d8796"), Color("98a2b0")]
+const TINTS := [Color("8f2438"), Color("d8405a"), Color("30384c")]
 
 static var _mesh: ArrayMesh
 
@@ -101,8 +101,16 @@ static func basket_mesh() -> ArrayMesh:
 		return _mesh
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for part in [[Vector3(0, 0.02, 0), Vector3(0.5, 0.03, 0.34), 0], [Vector3(0, 0.15, 0.18), Vector3(0.56, 0.24, 0.025), 1], [Vector3(0, 0.15, -0.18), Vector3(0.56, 0.24, 0.025), 1],
-			[Vector3(0.27, 0.15, 0), Vector3(0.025, 0.24, 0.36), 0], [Vector3(-0.27, 0.15, 0), Vector3(0.025, 0.24, 0.36), 0], [Vector3(0, 0.28, 0), Vector3(0.6, 0.03, 0.05), 1]]:
+	# A bottom, slatted sides under a thick rim and a raised handle.
+	var parts := [[Vector3(0, 0.02, 0), Vector3(0.5, 0.03, 0.34), 0], [Vector3(0, 0.4, 0), Vector3(0.36, 0.03, 0.04), 2],
+			[Vector3(0.18, 0.33, 0), Vector3(0.03, 0.16, 0.04), 2], [Vector3(-0.18, 0.33, 0), Vector3(0.03, 0.16, 0.04), 2]]
+	for side in [-1, 1]:
+		for row in 3:
+			parts.append([Vector3(0, 0.06 + row * 0.09, side * 0.18), Vector3(0.56, 0.055 if row < 2 else 0.06, 0.025), 1])
+			parts.append([Vector3(side * 0.27, 0.06 + row * 0.09, 0), Vector3(0.025, 0.055 if row < 2 else 0.06, 0.36), 1])
+		for x in [-0.27, -0.09, 0.09, 0.27]:
+			parts.append([Vector3(x, 0.13, side * 0.175), Vector3(0.03, 0.22, 0.02), 0])
+	for part in parts:
 		var block := BoxMesh.new()
 		block.size = part[1]
 		var data := block.get_mesh_arrays()

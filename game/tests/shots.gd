@@ -148,6 +148,8 @@ func _run() -> void:
 		await _shot("patrol_booth", 20)
 		main.player.place(Vector3(-1.4, 0, -13.0), PI, Vector2(0.4, -0.2))
 		await _shot("patrol_doubt", 24)
+	if _wanted("bazaar"):
+		await _bazaar()
 	if _wanted("closed"):
 		await _stage(&"closed", false, {"order": &"full", "ferrule": true, "clue": true})
 		await _shot("closed", 60)
@@ -221,3 +223,50 @@ func _shot(label: String, wait: int) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(folder.path_join(label + ".png"))
+
+
+## The square and every special moment of the duel.
+func _bazaar() -> void:
+	await _stage(&"bazaar", true, {"order": &"full", "clue": true})
+	await _shot("bazaar_start", 30)
+	main.player.place(Vector3(0.4, 0, -4.4), 0.0, Vector2(0.0, -0.16))
+	await _until(func(): return main.mode == &"talk")
+	await _shot("bazaar_talk", 70)
+	while main.mode == &"talk":
+		main.hud.advance()
+		await _frames(2)
+	var duet: Node = main.squad
+	main.player.combat.enabled = false
+	await _until(func(): return duet.danka.threat and duet.danka.clock > 0.45)
+	await _shot("bazaar_danka", 1)
+	await _until(func(): return duet.baska.threat and duet.baska.clock > 0.35)
+	await _shot("bazaar_baska", 1)
+	duet.call_bell()
+	await _until(func(): return duet.baska.calling and duet.baska.clock > 0.5)
+	await _shot("bazaar_bell", 1)
+	await _until(func(): return duet.act == duet.Act.TOGETHER and duet._act_clock > 0.75)
+	await _shot("bazaar_together", 1)
+	await _until(func(): return duet.act == duet.Act.NONE)
+	main.player.place(Vector3(6.6, 0, -5.4), 0.6, Vector2(0.9, -0.16))
+	await _frames(20)
+	await _shot("bazaar_rack", 10)
+	main.place.tip_rack(duet, main.player)
+	await _shot("bazaar_baskets", 70)
+	await _until(func(): return not duet.barrier_up())
+	main.player.place(main.place.awning.to_global(Vector3(-0.7, 0, 1.3)), -PI / 2, Vector2(-PI / 2, -0.16))
+	await _frames(30)
+	main.place.awning.crank(main.player, duet)
+	await _shot("bazaar_crank", 40)
+	await _until(func(): return main.place.awning.state == main.place.awning.State.DOWN)
+	await _shot("bazaar_cloth", 60)
+	await _until(func(): return main.place.awning.state == main.place.awning.State.RESTING)
+	duet.baska.health = 1.0
+	duet.baska.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
+	main.player.combat.enabled = true
+	await _shot("bazaar_alone", 40)
+	duet.danka.health = 1.0
+	duet.danka.take_hit({"damage": 9.0, "push": 2.0, "from": main.player.position, "heavy": true})
+	await _until(func(): return main.mode == &"talk")
+	await _shot("bazaar_beaten", 60)
+	await _stage(&"keys", false, {"order": &"full", "clue": true})
+	await _shot("bazaar_summary", 60)

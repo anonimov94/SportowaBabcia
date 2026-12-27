@@ -28,6 +28,8 @@ var baska: CharacterBody3D
 var act := Act.NONE
 ## A row of spilled baskets, see world/baskets.gd.
 var barrier: Node3D
+## An awning that can hide Gienia, see world/awning.gd.
+var awning: Node3D
 
 var _act_clock := 0.0
 var _until_bell := FIRST_BELL
@@ -81,7 +83,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _wait_for_bell(delta: float) -> void:
-	if barrier_up() or _player.combat.health <= 0.0:
+	if barrier_up() or blind(baska) or _player.combat.health <= 0.0:
 		return
 	_until_bell -= delta
 	_since_slip += delta
@@ -108,7 +110,7 @@ func bell_heard() -> void:
 
 
 func _gather() -> void:
-	if baska.state in OUT_OF_IT or barrier_up() or _act_clock > GATHERING:
+	if baska.state in OUT_OF_IT or barrier_up() or blind(baska) or blind(danka) or _act_clock > GATHERING:
 		_call_off()
 		return
 	# Danka may still be reeling, or busy with a blow of her own.
@@ -184,11 +186,11 @@ func _open_ground(at: Vector3) -> Vector3:
 func grants(foe: Node3D) -> bool:
 	if act != Act.NONE or foe not in members or _player.combat.health <= 0.0:
 		return false
-	if foe in _turns:
+	if foe in _turns and not blind(foe):
 		return true
 	if _until_bell <= 0.0 and _standing() > 1 and (foe == baska or (_until_bell > -PATIENCE and baska.state in [State.APPROACH, State.RETREAT])):
 		return false
-	if _cut_off(foe):
+	if _cut_off(foe) or blind(foe):
 		return false
 	for other in _turns:
 		if attackers == 1 or other.state in [State.APPROACH, State.WINDUP, State.STRIKE]:
@@ -213,6 +215,17 @@ func _on_beaten(foe: Node3D) -> void:
 			other.alone = true
 			left_alone.emit(other)
 	super(foe)
+
+
+## She can't see Gienia behind the cloth, unless she stands there too.
+func blind(foe: Node3D) -> bool:
+	return is_instance_valid(awning) and awning.hides(_player.global_position) and not awning.shades(foe.global_position)
+
+
+## Where she waits for the cloth to go up again.
+func lookout(foe: Node3D) -> Vector3:
+	var way: Vector3 = (foe.global_position - awning.global_position) * Vector3(1, 0, 1)
+	return awning.global_position + (way.normalized() if way.length() > 0.2 else Vector3.RIGHT) * 3.9
 
 
 # --- Baskets -------------------------------------------------------------------

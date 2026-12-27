@@ -10,6 +10,10 @@ Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.
 
 Po podsumowaniu wybierz **Następny dzień**. Zaczyna się wtedy próbny wieczór drugiej sprawy, **„Dwie w cenie jednej”**. Szewc odbiera ziemniaki, a od ceny zależy, jak Gienia dostanie się do budki na parkingu.
 
+**Następny wieczór** prowadzi na bazar pod wiaduktem. Dwóch kluczy do budki kasjerki pilnują Siostry Promocja, Danka Rabat i Baśka Gratis. Plac jest na razie z prostych brył, a walka jest już pełna.
+
+![Baśka dzwoni i wzywa siostrę, wokół niej rozchodzą się żółte kręgi](docs/bazar.webp)
+
 ![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
 
 ![Gienia trzyma ochroniarza nad głową, obok stoją puste kartony](docs/rzut.webp)
@@ -59,6 +63,13 @@ Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, tera
 
 Krąg wokół Gieni pokazuje, jak daleko słychać kroki, a smuga latarki, co widzi strażnik. Znak zapytania nad głową rośnie, zanim podniesie alarm. Okucie można oddać do zamknięcia sklepu, a sprzęt wypróbować w piwnicy.
 
+**Siostry Promocja.** Danka bije mocno z przodu, Baśka zachodzi z boku.
+
+- **Dzwonek.** Gdy Baśka podnosi dzwonek, traf ją, zanim skończy. Inaczej siostry uderzą razem i trzeba dwóch gard, jedna po drugiej.
+- **Stojak z koszykami.** Naciśnij **E**. Rząd koszyków zatrzyma Dankę na ok. 6 s, a Baśka szybko go przeskoczy. Stojak starcza na dwa razy.
+- **Korba markizy.** Naciśnij **E** i postój chwilę. Opadające płótno zasłania Gienię na 6 s i na moment zatrzymuje siostrę, która pod nim stoi. Cios przerywa kręcenie.
+- **Ostatnia siostra** już nie dzwoni, ale walczy ostrzej. Danka mocniej odpycha, a Baśka po chybionym ciosie się potyka.
+
 W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
 
 ### Postępy i pozostałe prace
@@ -71,15 +82,16 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S09 · Docelowa oprawa | Gienia według logo, nowe twarze Kartelu, ciosy z wykroku, neony, latarnie i odbicia w kałużach. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
-| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą oba dni. Otwarte: ręczne przejście, fizyczny pad i eksport Linux. |
+| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Plik dla Windows i wersja w przeglądarce przechodzą oba dni i wieczór na bazarze. Otwarte: fizyczny pad, odsłuch i eksport Linux. |
 | S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
 | S14 · Zamówienie i ulepszenie | Drugi dzień z zeszytem, ceną, dwoma ulepszeniami, patrolem i kratą. |
+| S15 · Siostry Promocja | Plac bazaru w prostych bryłach i walka z dwiema siostrami: dzwonek, koszyki, markiza i dwa klucze. |
 
 [Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S15–S37](docs/KAMPANIA.md) trop z kwitu prowadzi przez bazar, ogródki działkowe i imprezę DJ-a Sebixa aż do przetwórni Barona Buraka. Są tam też nowe bronie i umiejętności. Zasady trzech dróg działają już na parkingu, a nowe miejsca są na etapie projektowania.
+W [planie kampanii S16–S37](docs/KAMPANIA.md) klucze sióstr prowadzą do budki kasjerki, a potem przez ogródki działkowe i imprezę DJ-a Sebixa aż do przetwórni Barona Buraka. Są tam też nowe bronie i umiejętności. Najbliższy krok to trzy drogi na bazar. Ich zasady działają już na parkingu.
 
 ### Testy
 
@@ -100,6 +112,8 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
 | `throw` | Pięć rzutów przy ścianie, pięć przerwanych chwytów, rzut w kompana i w kartony, trzy bójki oraz 40 rzutów po całym parkingu. |
 | `evening` | Drugi dzień w trzech wariantach z tego samego zapisu: kasę i towar po restarcie, zeszyt, patrol, kratę i bramę. |
+| `duet` | Siostry Promocja: zapowiedzi ciosów, dzwonek, przerwanie, ostatnią siostrę, koszyki i pojedynki z kontrami i samą gardą. Jedną próbę wybiera dopisek, np. `-- 73 dzwonek`. |
+| `bazaar` | Drogę od podsumowania do dwóch kluczy z jedną porażką, zapis, stojak i markizę. Dopiski: `-- 73 walka`, `-- 73 bez`, `-- 73 sprzet`. |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
 | `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
 | `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |
@@ -117,6 +131,7 @@ Zrzuty scen i postaci oraz pomiar płynności wymagają karty graficznej.
 ```sh
 godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
 godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
+godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd -- 20 bazar
 godot --path game --resolution 1520x720 --script res://tests/figures.gd -- KATALOG
 ```
 
@@ -142,7 +157,7 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 
 Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64. Do uruchomienia `SportowaBabcia.exe` nie potrzeba Godota ani innych plików. Plik nie ma podpisu cyfrowego, więc Windows może pokazać ostrzeżenie na innym komputerze.
 
-Gotowy plik sprawdzisz automatem. Przechodzi oba dni i trzy warianty wieczoru w ok. minutę, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
+Gotowy plik sprawdzisz automatem. Przechodzi oba dni, wieczór na bazarze i trzy warianty sprzedaży w ok. minutę, z osobnym zapisem. Drugi argument to katalog na zrzuty, można go pominąć.
 
 ```sh
 python tools/play_export.py build/windows/SportowaBabcia.exe KATALOG

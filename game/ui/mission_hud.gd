@@ -13,6 +13,10 @@ const LETTERS_PER_SECOND := 70.0
 var player: CharacterBody3D
 var squad: Node
 var boss: Node3D
+## Two bosses at once share the top row.
+var rivals: Array = []
+## Something that takes a moment and can be interrupted, from 0 to 1.
+var effort := 0.0
 var gamepad := false
 var active := false
 var show_vitals := false
@@ -42,6 +46,7 @@ var _toast_age := INF
 var _pain := 0.0
 var _shown_health := 100.0
 var _boss_health := 1.0
+var _rival_health := {}
 var _bark := ""
 var _bark_age := INF
 
@@ -109,10 +114,11 @@ func toast(text: String) -> void:
 	_toast_age = 0.0
 
 
-## A short remark from Gienia during a fight. It doesn't stop the game.
-func bark(text: String) -> void:
-	if _bark_age > 4.0:
-		_bark = text
+## A short remark from Gienia during a fight. It doesn't stop the game. Somebody else's
+## remark comes with a name and doesn't wait for its turn.
+func bark(text: String, who := "") -> void:
+	if who or _bark_age > 4.0:
+		_bark = ("%s: „%s”" % [who, text]) if who else "„%s”" % text
 		_bark_age = 0.0
 
 
@@ -138,6 +144,9 @@ func _process(delta: float) -> void:
 		_shown_health = move_toward(_shown_health, player.combat.health, delta * 70.0)
 	if is_instance_valid(boss):
 		_boss_health = move_toward(_boss_health, boss.health / boss.max_health, delta * 0.4)
+	for foe in rivals:
+		if is_instance_valid(foe):
+			_rival_health[foe] = move_toward(_rival_health.get(foe, 1.0), foe.health / foe.max_health, delta * 0.4)
 	queue_redraw()
 
 
@@ -151,6 +160,8 @@ func _draw() -> void:
 			_vitals()
 		if is_instance_valid(boss) and boss.awake and boss.health > 0.0:
 			_boss_bar()
+		if _rivals_awake():
+			_rival_bars()
 		if _lines:
 			_dialogue()
 		else:
@@ -251,13 +262,32 @@ func _boss_bar() -> void:
 	_bar(at, width, 18, boss.health / boss.max_health, Color("b9c3cf") if boss.state != boss.State.DAZED else GOLD, _boss_health)
 
 
+func _rivals_awake() -> bool:
+	return rivals.any(func(foe): return is_instance_valid(foe) and foe.awake)
+
+
+## One bar for each sister. Whoever is beaten has given up her key.
+func _rival_bars() -> void:
+	var width := minf(300, (size.x - 480) / 2 - 24)
+	for i in rivals.size():
+		var foe: Node3D = rivals[i]
+		if not is_instance_valid(foe):
+			continue
+		var at := Vector2(size.x - (width + 46) * (rivals.size() - i) - MARGIN + 18, 58)
+		_plate(at + Vector2(-20, -34), width + 34, 62, INK)
+		_text(at + Vector2(4, -13), foe.data.name.to_upper(), 18, GOLD)
+		var note := "klucz zdobyty" if foe.health <= 0.0 else "DZWONI!" if foe.calling else "odcięta" if squad._cut_off(foe) else "nie widzi" if squad.blind(foe) else ""
+		_text(at + Vector2(width + 2 - _width(note, 16), -13), note, 16, RED if foe.calling else PAPER)
+		_bar(at, width, 18, foe.health / foe.max_health, foe.TINTS[foe.kind], _rival_health.get(foe, 1.0))
+
+
 func _over_heads() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not camera:
 		return
 	if squad:
 		for foe in squad.members:
-			if foe == boss or foe.health <= 0.0 or not foe.awake:
+			if foe == boss or foe in rivals or foe.health <= 0.0 or not foe.awake:
 				continue
 			var head: Vector3 = foe.global_position + Vector3.UP * 1.95 * foe.data.size
 			if camera.is_position_behind(head):
@@ -287,13 +317,15 @@ func warnings() -> Array:
 	if not camera or not player or not squad:
 		return found
 	for foe in squad.members:
-		if not foe.threat:
+		# The bell is worth an arrow too: it can be stopped.
+		var rings: bool = foe in rivals and foe.calling
+		if not foe.threat and not rings:
 			continue
 		var chest: Vector3 = foe.global_position + Vector3.UP * 1.2
 		if not camera.is_position_behind(chest) and Rect2(size * 0.06, size * 0.88).has_point(camera.unproject_position(chest)):
 			continue
 		var offset: Vector3 = (foe.global_position - player.global_position).rotated(Vector3.UP, -camera.global_rotation.y)
-		found.append({"way": Vector2(offset.x, offset.z).normalized(), "tint": Tell.FLASH if foe.cue else foe.tell.tint, "now": foe.cue})
+		found.append({"way": Vector2(offset.x, offset.z).normalized(), "tint": Tell.FLASH if foe.cue else GOLD if rings else foe.tell.tint, "now": foe.cue})
 	return found
 
 
@@ -311,7 +343,9 @@ func _arrows() -> void:
 
 func _prompt() -> void:
 	var y := size.y - 156
-	if prompt != "":
+	if effort > 0.0:
+		_bar(Vector2(size.x / 2 - 110, y - 40), 220, 14, effort, GOLD)
+	elif prompt != "":
 		var key := "A" if gamepad else "E"
 		var width := _width(prompt, 21) + 88
 		var at := Vector2((size.x - width) / 2, y - 60)
@@ -319,7 +353,7 @@ func _prompt() -> void:
 		_plate(at + Vector2(6, 6), 34, 32, GOLD)
 		_text(at + Vector2(20, 30), key, 20, Color("11162e"))
 		_text(at + Vector2(62, 30), prompt, 21, PAPER)
-	if hints and (not is_instance_valid(boss) or not boss.awake):
+	if hints and (not is_instance_valid(boss) or not boss.awake) and not _rivals_awake():
 		var keys := ["LS", "ruch", "X", "cios", "RB", "ciężki", "LT", "blok / kontra", "B", "unik", "→", "broń", "R3", "cel"] if gamepad \
 				else ["LPM", "cios", "F", "ciężki", "PPM", "blok / kontra", "Spacja", "unik", "Q", "broń", "Tab", "cel"]
 		var total := 0.0
@@ -334,7 +368,7 @@ func _prompt() -> void:
 
 func _remark() -> void:
 	if _bark_age < 2.6:
-		_middle(size.y - 170, "„%s”" % _bark, 23, PAPER)
+		_middle(size.y - 170, _bark, 23, PAPER)
 
 
 func _notice() -> void:

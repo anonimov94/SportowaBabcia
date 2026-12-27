@@ -34,6 +34,8 @@ const POISE := 5.0
 ## Baśka jumps back to make room for the bell.
 const SLIP_SPEED := 6.2
 const CIRCLE := Color("ffd23f")
+## Colours of their tracksuits, for the bars.
+const TINTS := {&"danka": Color("ee4d97"), &"baska": Color("ffd23f")}
 
 ## The other one is beaten.
 var alone := false
@@ -76,7 +78,7 @@ func _add_circles() -> void:
 		var circle := MeshInstance3D.new()
 		circle.mesh = ring
 		circle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		circle.position.y = 2.15 * data.size
+		circle.position.y = 0.95 * data.size
 		circle.visible = false
 		add_child(circle)
 		_circles.append(circle)
@@ -124,6 +126,9 @@ func _think(delta: float) -> Vector3:
 
 
 func _approach(offset: Vector3, delta: float) -> Vector3:
+	if squad.blind(self):
+		squad.release(self)
+		return _travel(squad.lookout(self), data.speed * 0.7, delta)
 	if _cooldown > 0.0 or not squad.grants(self):
 		return super(offset, delta)
 	var blow := _choose(offset.length())
@@ -178,6 +183,11 @@ func give_up() -> void:
 		_stagger(0.7)
 	elif state == State.RING or state == State.GATHER:
 		_enter(State.APPROACH)
+
+
+## Under the falling cloth.
+func tangle(time: float) -> void:
+	_stagger(time)
 
 
 func hop() -> void:
