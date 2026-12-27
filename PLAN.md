@@ -4,9 +4,11 @@
 
 ## Punkt wznowienia
 
-**Następna jest S02.** [Rozgrzewka z S01](README.md) działa w Godot 4.7.2. Uruchom `godot --path game` z katalogu repozytorium i powtórz oba testy z README. W S02 zacznij od ustawienia manekina za bramą i przygotowania mocowania torebki na szkielecie Gieni. Zachowaj możliwość przejścia toru. [Dalsza kampania](docs/KAMPANIA.md) zaczyna się po S12.
+**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **9/14**.
 
-**Otwarta próba S01.** Na komputerze z fizycznym padem przejdź trzy razy trasę tam i z powrotem. Oddzielnie oceń ręcznie sterowanie klawiaturą i myszą. W tej sesji zdarzenia były generowane automatycznie. Wynik pełnego odbioru to **0/14**.
+**Następny krok: ręczne przejście misji na klawiaturze z myszą.** Zapisz, gdzie walka jest za trudna lub nieczytelna, i oceń głośność nowej muzyki. Potem zacznij S09 od docelowego modelu Gieni.
+
+**Otwarte sprawy.** Potrzebne są plik z logotypem (punkt 01), docelowy model (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -76,18 +78,18 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 
 - [ ] 01. Menu główne z dostarczonym logotypem — S10
 - [ ] 02. Model i animacje Sportowej Babci — S02, S09
-- [ ] 03. Jedna grywalna dzielnica — S05, S09
-- [ ] 04. Dostępne wnętrze warzywniaka — S05
-- [ ] 05. Tajna piwnica z działającym treningiem — S05
-- [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3, pozostała ocena ręczna i fizyczny pad.
-- [ ] 07. Walka torebką i laską — S02–S04
-- [ ] 08. Trzy typy przeciwników — S04
-- [ ] 09. Walka z bossem — S08
-- [ ] 10. Ukończona misja „Awantura o pietruszkę” — S06–S08
-- [ ] 11. Wskaźniki zdrowia i wytrzymałości — S03
-- [ ] 12. Efekty dźwiękowe i oryginalna muzyka — S11
-- [ ] 13. Działające ustawienia — S10–S11
-- [ ] 14. Zapis i odczyt po zamknięciu programu — S06–S08
+- [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Docelowa oprawa pozostaje w S09.
+- [x] 04. Dostępne wnętrze warzywniaka — S05
+- [x] 05. Tajna piwnica z działającym treningiem — S05
+- [ ] 06. Sterowanie postacią i kamerą — S01. Automatyczna trasa 3/3 i walka z symulowanego pada. Pozostała ocena ręczna i fizyczny pad.
+- [ ] 07. Walka torebką i laską — S02–S04. Testy przechodzą, pozostała ręczna ocena wyczucia ciosów.
+- [x] 08. Trzy typy przeciwników — S04
+- [x] 09. Walka z bossem — S08
+- [x] 10. Ukończona misja „Awantura o pietruszkę” — S06–S08
+- [x] 11. Wskaźniki zdrowia i wytrzymałości — S03
+- [ ] 12. Efekty dźwiękowe i oryginalna muzyka — S11. Nagrania są w grze, pozostał odsłuch.
+- [x] 13. Działające ustawienia — S10–S11
+- [x] 14. Zapis i odczyt po zamknięciu programu — S06–S08
 
 **Wydajność i stabilność.** Od S04 powtarzać tę samą minutową próbę walki z trzema wrogami. Od S09 mierzyć też nocny parking. Zapisywać sprzęt, system, wersję gry, rozdzielczość, ustawienia, średnie FPS i 95. percentyl czasu klatki. Cel to 60 FPS na opisanym sprzęcie docelowym, czyli ok. 16,7 ms na klatkę. Przy odbiorze wykonać dodatkowo 30 minut gry z kilkoma powrotami do menu, zapisami i ponowieniami. Każda awaria, utrata postępu lub blokada misji wymaga poprawki i powtórzenia próby.
 
@@ -108,5 +110,17 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Odbiór i następny krok.** Punkt 06 pozostaje otwarty. Model zastępczy nie spełnia punktu 02. Wynik **0/14**. Następny krok S02 to pierwsze uderzenie torebką w manekina z kontrolą pojedynczego trafienia.
 
 **Planowanie po S01 · Kampania.** Rozpisano w [planie kampanii](docs/KAMPANIA.md) etapy S13–S24, trzy nowe sprawy i cztery dalsze tropy. To propozycje do realizacji po odbiorze prototypu. Sprawdzono numerację etapów, odnośniki i oba testy z sekcji „Testy” w [README](README.md). Wyniki dla dotychczasowej gry to poprawny test ruchu i trasa 3/3. Bez zmian w kodzie i bez nowych prób sprzętowych. Odbiór pozostaje na poziomie **0/14**. Następna praca to S02, czyli pierwsze trafienie torebką w manekina.
+
+**S02–S08, S10, S11 · Cała pierwsza misja.** Praca na Windows 11 z Godot 4.7.2, Ryzen 7 5800X3D i RTX 5060 Ti. Powstały walka, trzej przeciwnicy, Janusz Beton, sklep, piwnica, nocne podwórko z parkingiem, rozmowy, zapis, menu, ustawienia i dźwięk. Tor z S01 jest dostępny z menu. Chód przeniesiono ze spacji na **C**, bo spacja to teraz unik.
+
+- **Logika.** Wszystkie testy z tabeli w [README](README.md) zakończyły się kodem 0. Każdy cios trafia cel raz na zamach, po 10 prób każdą bronią. Ten sam cios sprawdzono bez obrony, z blokiem, unikiem i kontrą.
+- **Walka automatu.** Testy grupy i bossa przeszły dla ziaren 73, 1, 2, 3 i 4. W 15 pojedynkach z bossem automat wygrał 14, w 19–31 s, i kończył ze zdrowiem 8–72. Poziom trudności dla człowieka nie był oceniany.
+- **Misja.** `mission_test` przeszedł od menu do rozliczenia przez bramę (88 s) i przez garaże (85 s). Obejmuje odczyty w trakcie, porażkę z ponowieniem i jednorazową nagrodę. Zdrowie Gieni jest w nim uzupełniane, więc uczciwe zwycięstwa sprawdzają tylko testy grupy i bossa.
+- **Zapis i ustawienia.** `restart_test` w dwóch osobnych procesach potwierdził towar, pieniądze, wskazówkę, porę dnia oraz działanie trudności, grafiki, czułości i wyciszenia muzyki.
+- **Obraz.** Obejrzano zrzuty wszystkich scen w 1280 × 720 i większości w 2560 × 1080. Poprawiono kamerę w sklepie, nakładanie się rozmowy na wskaźniki i szyld wiszący bez tablicy.
+- **Płynność.** Nocna walka z trzema wrogami, 2560 × 1061, grafika wysoka, bez synchronizacji pionowej, 20 s: średnio 655 FPS, 95. percentyl 1,92 ms, jedna klatka 203 ms. W powtórce (1920 × 1061, 9 s) najdłuższa klatka trwała 6,9 ms. To szybki komputer, a pełna minuta próby i słabszy sprzęt czekają na pomiar.
+- **Muzyka po uwadze użytkownika.** Pierwsza wersja była za głośna i się nie spodobała. Pomiar potwierdził, że grała prawie tak głośno jak ciosy. Napisano nowe, spokojne utwory i ściszono je o ok. 18 dB. Test pilnuje, żeby domyślnie były co najmniej 15 dB cichsze od ciosu. Nowej wersji nikt jeszcze nie odsłuchał.
+- **Nie sprawdzono.** Ręcznego przejścia misji, fizycznego pada, odsłuchu, eksportów po dodaniu misji i 30 minut ciągłej gry. Przy zamykaniu testów silnik zgłasza pojedyncze niezwolnione obiekty, głównie od grającego dźwięku.
+- **Odbiór i następny krok.** Wynik **9/14**. Następny krok to ręczne przejście misji na klawiaturze z myszą.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

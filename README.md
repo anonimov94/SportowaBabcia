@@ -1,29 +1,11 @@
 # Sportowa Babcia
 ## Część I – Warzywniak po zmroku
 
-Pierwsza grywalna scena w Godot 4.7.2 to **rozgrzewka Gieni na ul. Sportowej**. Omiń skrzynki, wejdź na chodnik i przed warzywniakiem skręć w prawo. Przejdź przez bramę, dotknij żółtego okręgu i wróć do okręgu na starcie. Stoper rusza przy pierwszym ruchu i zatrzymuje się po trzecim powrocie.
+Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.7.2. Rano sprzedajesz pietruszkę i odmawiasz haraczu. W piwnicy wkładasz czerwony dres, a po zmroku idziesz na parking rozmówić się z ludźmi Kartelu i Januszem Betonem. Przejście trwa kilka minut.
 
-![Gienia biegnie między skrzynkami w stronę warzywniaka](docs/tor.webp)
+![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
 
-### Trening za bramą
-
-**T** lub **Back** na padzie przenosi Gienię do manekina z głową buraka. W treningu można obejść cel i sprawdzić odległość. Naciśnij ponownie, żeby wrócić na tor z zachowaniem miejsca, kierunku patrzenia, czasu i postępu.
-
-### Postępy i pozostałe prace
-
-| Etap | Stan |
-|---|---|
-| S01 · Ruch i kamera | Działają chód, bieg, sprint, kamera z wykrywaniem przeszkód, pauza i restart. Test automatyczny ukończył trzy przejścia w obie strony. Uruchomiono wersje na Linuksa i do przeglądarki. |
-| S01 · Do sprawdzenia | Ręczne przejście toru na klawiaturze z myszą i na fizycznym padzie. Eksport Windows czeka na próbę na tym systemie. |
-| S02 · Trening 1/4 | Manekin i przełączanie trybu działają. Kolejny krok to pierwsze uderzenie torebką. |
-| S03–S08 | Pojedynki i walka grupowa, otwarcie sklepu, sprzedaż, zapis i pierwsza misja z bossem. |
-| S09–S12 | Docelowe modele, oświetlenie, menu, ustawienia, dźwięk i odbiór na Windows oraz Linuksie. |
-
-[Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
-
-### Co dalej po pierwszej misji?
-
-W [planie kampanii S13–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
+![Pani Halina opowiada przy ladzie o nocnej dostawie](docs/sklep.webp)
 
 ### Uruchomienie
 
@@ -33,31 +15,80 @@ Otwórz [game/project.godot](game/project.godot) w **Godot 4.7.2 Standard** i na
 godot --path game
 ```
 
-W przeglądarce kliknij w grę, aby przejąć kursor. Gdy przeglądarka blokuje przechwytywanie myszy, użyj strzałek. Do wersji Web potrzebujesz WebGL 2 i klawiatury lub pada.
+W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Kontynuuj** wraca do ostatniego zapisu. **Rozgrzewka na torze** to wcześniejsza trasa z S01 i trening przy manekinie.
 
 | Czynność | Klawiatura i mysz | Pad w układzie Xbox |
 |---|---|---|
-| Bieg względem kamery | W, A, S, D | Lewa gałka |
-| Obrót i pochylenie kamery | Mysz lub strzałki | Prawa gałka |
-| Chód | Przytrzymaj spację | LB lub lekkie wychylenie lewej gałki |
-| Sprint | Przytrzymaj Shift | RT |
-| Pauza i wznowienie | Esc, kliknięcie wznawia | Start |
-| Tor / trening | T | Back |
-| Od początku | R | Y |
+| Ruch względem kamery | W, A, S, D | Lewa gałka |
+| Kamera | Mysz lub strzałki | Prawa gałka |
+| Sprint / cichy chód | Shift / C | RT / LB |
+| Lekki cios, do trzech w serii | Lewy przycisk myszy | X |
+| Ciężki cios, przełamuje gardę | F | RB |
+| Blok, a tuż przed ciosem kontra | Prawy przycisk myszy | LT |
+| Unik | Spacja | B |
+| Torebka / laska | Q | Krzyżak w prawo |
+| Pilnowanie celu | Tab lub środkowy przycisk | R3 |
+| Użycie i rozmowa | E | A |
+| Pauza | Esc | Start |
+| Tor: trening / od początku | T / R | Back / Y |
+| Tor: menu główne | Esc, potem M | Start, potem Back |
+
+Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, teraz jest **C**.
+
+**Podpowiedzi.** Wykrzyknik nad głową zapowiada cios. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
+
+W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
+
+### Postępy i pozostałe prace
+
+| Etap | Stan |
+|---|---|
+| S01 · Ruch i kamera | Działa. Trasa w teście ukończona 3/3. |
+| S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, kontra i trzy typy przeciwników. |
+| S05–S08 · Misja | Sklep, piwnica, podwórko, parking, dwie drogi, boss, zapis i jednorazowa nagroda. |
+| S09 · Docelowa oprawa | Otwarte. Gienia i reszta postaci to robocze modele zbudowane w kodzie. |
+| S10 · Menu i ustawienia | Działają. W menu jest tytuł z liter, bo pliku z logotypem nie ma w repozytorium. |
+| S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
+| S12 · Odbiór | Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
+
+[Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
+
+### Co dalej po pierwszej misji?
+
+W [planie kampanii S13–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
 
 ### Testy
 
-W katalogu repozytorium uruchom testy. Poprawny wynik to komunikaty `OK` i kod wyjścia 0.
+W katalogu repozytorium uruchom testy. Poprawny wynik to komunikaty `OK` i kod wyjścia 0. Po pobraniu repozytorium najpierw wykonaj `godot --headless --path game --import`.
 
 ```sh
-godot --headless --path game --fixed-fps 60 --script res://tests/locomotion_test.gd
-godot --headless --path game --fixed-fps 60 --script res://tests/course_test.gd
-godot --headless --path game --fixed-fps 60 --script res://tests/training_test.gd
+godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 ```
 
-Pierwszy test sprawdza prędkości, skos, analog, zwrot, hamowanie, stopień, blokadę pod niskim sufitem i kolizję ze skrzynką. Drugi ładuje scenę gry i wysyła zdarzenia wejściowe. Pokonuje trasę trzy razy w obie strony, bada przestrzeń przed kamerą, cofanie pod ścianę, pauzę i symulowane osie pada. Trzeci test sprawdza zamrożenie czasu, pauzę i powrót z treningu w trakcie drugiego okrążenia. Próby działają bez renderowania obrazu.
+| Nazwa | Co sprawdza |
+|---|---|
+| `locomotion` | Prędkości, skos, zwrot, hamowanie, stopień i kolizje. |
+| `course` | Trasę 3/3, kamerę, pauzę i symulowane osie pada. |
+| `training` | Przejścia tor–trening–menu i walkę z symulowanego pada. |
+| `strike` | Po 10 ciosów każdą bronią, jedno trafienie na zamach, zasięg i serię. |
+| `defense` | Brak obrony, blok, unik, kontrę, wyczerpanie i porażkę. |
+| `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
+| `boss` | Szarżę, odsłonięcie i trzy pojedynki. |
+| `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
+| `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
+| `mission` | Całą misję od menu do rozliczenia, z odczytami i porażką. Dodaj `-- 73 tip` dla skrótu albo `-- 73 gate` dla bramy. |
+| `restart` | Zapis i ustawienia po zamknięciu programu. Uruchom dwa razy: z `-- zapis`, potem z `-- odczyt`. |
 
-**Próba ręczna** wymaga osobnego przejścia na klawiaturze z myszą i na fizycznym padzie. Wykonaj trzy nawroty, w tym jeden sprintem i jeden po drugiej stronie skrzynek. Cofnij się pod ścianę i obróć kamerę w obie strony przy framudze. Obserwuj, czy widok nie przenika przez przeszkodę i wraca za plecy. Przy bardzo małej odległości od ściany model chwilowo znika, żeby nie zasłaniać widoku.
+W testach `enemies` i `boss` walczy prosty automat, który może przegrać pojedyncze starcie. Liczba po `--` zmienia przebieg losowy.
+
+Zrzuty głównych scen i pomiar płynności wymagają karty graficznej.
+
+```sh
+godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
+godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
+```
+
+**Próba ręczna.** Przejdź misję raz na klawiaturze z myszą i raz na fizycznym padzie. Oceń czytelność zapowiedzi ciosów, wygodę uniku i kontry, zachowanie kamery przy ścianach oraz głośność muzyki.
 
 ### Eksport
 
@@ -71,10 +102,10 @@ godot --headless --path game --export-release "Web"
 python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
 ```
 
-Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Wersja Web korzysta z jednego wątku. Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64.
+Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Wersja Web korzysta z jednego wątku i nie była uruchamiana od czasu dodania misji. Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64.
 
 ### Zasoby
 
-Model roboczy, ruch kończyn, tor, zabudowa, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Zrzut ekranu pochodzi z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
+Modele robocze, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
 
 [Projekt misji](docs/GDD.md) · [Oryginalny opis](docs/BRIEF.md) · [Wyniki prób i kolejne zadania](PLAN.md)
