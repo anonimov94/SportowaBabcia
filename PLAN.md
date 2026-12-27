@@ -4,11 +4,11 @@
 
 ## Punkt wznowienia
 
-**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **9/14**.
+**Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **10/14**.
 
 **Następny krok: poprawić walkę według uwag z pierwszego przejścia bez automatu.** Zacznij od kontry, bo w tym przejściu nie udała się ani razu. Zapytaj użytkownika o czytelność ciosów i nową muzykę. Potem zacznij S09 od docelowego modelu Gieni.
 
-**Otwarte sprawy.** Potrzebne są plik z logotypem (punkt 01), docelowy model (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
+**Otwarte sprawy.** Potrzebne są docelowy model według logotypu z `game/ui/logo.webp` (02), fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -76,7 +76,7 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 
 Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga udanej próby w grze i wpisu w dzienniku. Po wykryciu regresji ponownie otwieramy odpowiedni punkt.
 
-- [ ] 01. Menu główne z dostarczonym logotypem — S10
+- [x] 01. Menu główne z dostarczonym logotypem — S10
 - [ ] 02. Model i animacje Sportowej Babci — S02, S09
 - [x] 03. Jedna grywalna dzielnica — S05. Sklep, piwnica, podwórko, garaże i parking przechodzone w teście misji. Docelowa oprawa pozostaje w S09.
 - [x] 04. Dostępne wnętrze warzywniaka — S05
@@ -124,5 +124,7 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Odbiór i następny krok.** Wynik **9/14**. Następny krok to ręczne przejście misji na klawiaturze z myszą.
 
 **Pierwsze przejście bez automatu.** Grę uruchomiono w oknie poleceniem `godot --path game --maximized`. Zapis `user://zapis.json` pokazuje ukończoną misję na trudności „Osiedlowa”: 148 s gry, 72 celne ciosy, 0 kontr, 3 upadki, droga bez wskazówki od klientki. W kasie są 103 zł, więc nagroda wpłynęła raz. Program zamknął się kodem 0, bez błędów w dzienniku. Nie zapisano, czy użyto klawiatury, czy pada. Bez opinii gracza punkty 06, 07 i 12 pozostają otwarte, a wynik to **9/14**. Kod gry się nie zmienił. Następny krok to uwagi gracza i sprawdzenie, czy okno kontry (0,2 s) jest dość długie i czytelne.
+
+**S10 · Logotyp w menu.** Użytkownik dostarczył plik WebP 1752 × 897 z przezroczystym tłem. Leży bez zmian w `game/ui/logo.webp` i zastąpił tytuł z liter w menu oraz otwiera README. Próba: `godot --headless --path game --script res://tests/menu_test.gd`. Test najpierw nie przeszedł bez logo, a po zmianie potwierdził, że logo zachowuje proporcje, mieści się w oknie i nie zasłania przycisków w 1280 × 720, 2560 × 1080, 1024 × 768 i 1050 × 450. Obejrzano menu w 16:9 i 21:9. Pozostałe testy z README przeszły. Punkt 01 jest zaliczony, wynik to **10/14**. Logotyp jest też wzorem dla modelu w S09: chusta w kwiaty, okulary „kocie oczy”, rozpięta bluza na białej koszulce i trampki w paski. Następny krok to kontra i uwagi gracza o walce.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

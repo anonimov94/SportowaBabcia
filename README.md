@@ -1,4 +1,7 @@
 # Sportowa Babcia
+
+<img src="game/ui/logo.webp" alt="Logo Sportowa Babcia: Gienia w czerwonym dresie z laską i torebką" width="620">
+
 ## Część I – Warzywniak po zmroku
 
 Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.7.2. Rano sprzedajesz pietruszkę i odmawiasz haraczu. W piwnicy wkładasz czerwony dres, a po zmroku idziesz na parking rozmówić się z ludźmi Kartelu i Januszem Betonem. Przejście trwa kilka minut.
@@ -47,7 +50,7 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, kontra i trzy typy przeciwników. |
 | S05–S08 · Misja | Sklep, piwnica, podwórko, parking, dwie drogi, boss, zapis i jednorazowa nagroda. |
 | S09 · Docelowa oprawa | Otwarte. Gienia i reszta postaci to robocze modele zbudowane w kodzie. |
-| S10 · Menu i ustawienia | Działają. W menu jest tytuł z liter, bo pliku z logotypem nie ma w repozytorium. |
+| S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
 | S12 · Odbiór | Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
 
@@ -76,6 +79,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `boss` | Szarżę, odsłonięcie i trzy pojedynki. |
 | `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
 | `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
+| `menu` | Logo i przyciski w czterech rozmiarach okna, od 1024 × 768 do 2560 × 1080. |
 | `mission` | Całą misję od menu do rozliczenia, z odczytami i porażką. Dodaj `-- 73 tip` dla skrótu albo `-- 73 gate` dla bramy. |
 | `restart` | Zapis i ustawienia po zamknięciu programu. Uruchom dwa razy: z `-- zapis`, potem z `-- odczyt`. |
 
@@ -106,6 +110,6 @@ Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000).
 
 ### Zasoby
 
-Modele robocze, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
+Modele robocze, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Logotyp [game/ui/logo.webp](game/ui/logo.webp) dostarczył autor projektu. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
 
 [Projekt misji](docs/GDD.md) · [Oryginalny opis](docs/BRIEF.md) · [Wyniki prób i kolejne zadania](PLAN.md)
