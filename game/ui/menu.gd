@@ -7,6 +7,7 @@ signal changed
 const Settings := preload("res://core/settings.gd")
 const State := preload("res://core/state.gd")
 const Sound := preload("res://core/sound.gd")
+const LOGO := preload("res://ui/logo.webp")
 const INK := Color("11162e")
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
@@ -22,6 +23,7 @@ const CONTROLS := [
 var page := &""
 var summary: Array = []
 var _box := VBoxContainer.new()
+var _logo := TextureRect.new()
 var _title := ""
 var _sure := false
 var _back := &"title"
@@ -38,6 +40,13 @@ func _ready() -> void:
 	theme = _theme()
 	_box.add_theme_constant_override("separation", 10)
 	add_child(_box)
+	_logo.name = "Logo"
+	_logo.texture = LOGO
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.stretch_mode = TextureRect.STRETCH_SCALE
+	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_logo)
 	resized.connect(_arrange)
 	visible = false
 
@@ -219,7 +228,10 @@ func _cycle(text: String, key: StringName, names: Array) -> void:
 
 func _arrange() -> void:
 	_box.reset_size()
-	var top := size.y * 0.445 if page == &"title" else 178.0
+	_logo.visible = page == &"title"
+	_logo.size = Vector2(LOGO.get_size().aspect(), 1.0) * size.y * 0.355
+	_logo.position = Vector2(maxf(64, size.x * 0.07) - 10, size.y * 0.022)
+	var top := size.y * 0.475 if page == &"title" else 178.0
 	_box.position = Vector2(maxf(64, size.x * 0.07), minf(top, size.y - _box.get_combined_minimum_size().y - 36))
 	queue_redraw()
 
@@ -229,23 +241,14 @@ func _draw() -> void:
 		# Shade the side with text, keep the scene visible.
 		draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x * 0.62, 0), Vector2(size.x * 0.46, size.y), Vector2(0, size.y)]),
 				PackedColorArray([Color(INK, 0.92), Color(INK, 0.0), Color(INK, 0.0), Color(INK, 0.92)]))
-		_logo(Vector2(maxf(64, size.x * 0.07), size.y * 0.075))
+		var at := Vector2(maxf(64, size.x * 0.07) + 4, size.y * 0.41)
+		draw_string(_bold, at, "Część I – Warzywniak po zmroku", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, PAPER)
+		draw_string(ThemeDB.fallback_font, at + Vector2(0, 24), "Wiek to tylko liczba. Torebka to argument.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, GOLD)
 	else:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.86))
 		var at := Vector2(maxf(64, size.x * 0.07), 116)
 		draw_string(_wide, at, _title, HORIZONTAL_ALIGNMENT_LEFT, -1, 48, GOLD)
 		draw_rect(Rect2(at + Vector2(0, 18), Vector2(300, 6)), RED)
-
-
-## A typographic title. The supplied logo isn't in the repository yet.
-func _logo(at: Vector2) -> void:
-	for word in [["SPORTOWA", 0.0, 88, PAPER], ["BABCIA", 84.0, 104, GOLD]]:
-		var spot := at + Vector2(0, 78 + word[1])
-		draw_string_outline(_wide, spot + Vector2(5, 6), word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, word[2], 14, RED)
-		draw_string_outline(_wide, spot, word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, word[2], 12, Color("0a0d1d"))
-		draw_string(_wide, spot, word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, word[2], word[3])
-	draw_string(_bold, at + Vector2(4, 204), "Część I – Warzywniak po zmroku", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, PAPER)
-	draw_string(ThemeDB.fallback_font, at + Vector2(4, 234), "Wiek to tylko liczba. Torebka to argument.", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, GOLD)
 
 
 func _theme() -> Theme:
