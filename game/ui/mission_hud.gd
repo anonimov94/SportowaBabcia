@@ -143,7 +143,7 @@ func _draw() -> void:
 		_edges()
 		_over_heads()
 		_goal()
-		if show_vitals and player:
+		if show_vitals and player and not _lines:
 			_vitals()
 		if is_instance_valid(boss) and boss.awake and boss.health > 0.0:
 			_boss_bar()
@@ -236,9 +236,11 @@ func _vitals() -> void:
 
 
 func _boss_bar() -> void:
-	var width := minf(620, size.x - 420)
-	var at := Vector2((size.x - width) / 2, size.y - 74)
-	draw_string(_bold, Vector2(0, at.y - 12), "JANUSZ BETON · król strzeżonego parkingu", HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, GOLD)
+	# Right of the goal in the top row, also at 16:9.
+	var width := minf(620, size.x - 480)
+	var at := Vector2(size.x - width - MARGIN - 12, 58)
+	_plate(at + Vector2(-20, -34), width + 34, 62, INK)
+	_text(at + Vector2(4, -13), "JANUSZ BETON · król strzeżonego parkingu", 18, GOLD)
 	_bar(at, width, 18, boss.health / boss.max_health, Color("b9c3cf") if boss.state != boss.State.DAZED else GOLD, _boss_health)
 
 
@@ -281,7 +283,7 @@ func _prompt() -> void:
 		_plate(at + Vector2(6, 6), 34, 32, GOLD)
 		_text(at + Vector2(20, 30), key, 20, Color("11162e"))
 		_text(at + Vector2(62, 30), prompt, 21, PAPER)
-	if hints:
+	if hints and (not is_instance_valid(boss) or not boss.awake):
 		var keys := ["LS", "ruch", "X", "cios", "RB", "ciężki", "LT", "blok / kontra", "B", "unik", "→", "broń", "R3", "cel"] if gamepad \
 				else ["LPM", "cios", "F", "ciężki", "PPM", "blok / kontra", "Spacja", "unik", "Q", "broń", "Tab", "cel"]
 		var total := 0.0
@@ -337,7 +339,7 @@ func _dialogue() -> void:
 func _edges() -> void:
 	if _pain <= 0.0:
 		return
-	var strong := Color(0.85, 0.05, 0.12, 0.55 * _pain)
+	var strong := Color(0.85, 0.05, 0.12, 0.4 * _pain)
 	var clear := Color(strong, 0.0)
 	var depth := size.y * 0.24
 	for side in [[Vector2.ZERO, Vector2(size.x, 0), Vector2(0, depth)], [Vector2(0, size.y), size, Vector2(0, -depth)],

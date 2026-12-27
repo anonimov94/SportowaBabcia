@@ -44,6 +44,7 @@ func _approach(offset: Vector3, delta: float) -> Vector3:
 		if _clear_run(offset):
 			_struck = false
 			_enter(State.CHARGE_WINDUP)
+			_mark.modulate = Color("ff3b46")
 			Sound.play(&"boss_warn", global_position)
 			return Vector3.ZERO
 	elif _rest <= 0.0 and _until_charge <= 0 and distance <= 2.0 and _room_behind(offset):
@@ -51,6 +52,7 @@ func _approach(offset: Vector3, delta: float) -> Vector3:
 		return _travel(global_position - offset.normalized() * 2.0, data.speed, delta)
 	if distance < 1.95:
 		_until_charge -= 1
+		_mark.modulate = Color("ffba4a")
 		data = data.duplicate()
 		data.combo = [POUND] if randf() < 0.35 else [SWAT, BACKHAND]
 		_wind_up(0)

@@ -2,6 +2,7 @@ extends Node
 ## Spawns enemies, bakes their navigation mesh and shares out turns to attack.
 
 signal cleared
+signal alarmed
 signal joined(foe: Node3D)
 
 const Enemy := preload("res://enemies/enemy.gd")
@@ -69,6 +70,7 @@ func alert() -> void:
 	alerted = true
 	for foe in members:
 		foe.rouse()
+	alarmed.emit()
 
 
 func _physics_process(_delta: float) -> void:

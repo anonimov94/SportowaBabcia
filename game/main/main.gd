@@ -42,6 +42,7 @@ var _thugs: Array[Node3D] = []
 var _slow := 0.0
 var _title_camera: Camera3D
 var _figure: Node3D
+var _talk_camera := Camera3D.new()
 var _clock := 0.0
 
 @onready var world := $World
@@ -59,6 +60,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	if not _talk_camera.is_inside_tree():
+		_talk_camera.free()
 
 
 # --- Input and the clock -----------------------------------------------------
@@ -100,8 +103,8 @@ func _process(delta: float) -> void:
 			Engine.time_scale = 1.0
 	if _title_camera:
 		_clock += delta
-		_title_camera.position.x = 0.9 + 0.25 * sin(_clock * 0.23)
-		_title_camera.look_at(Vector3(3.05, 1.2, -17.2))
+		_title_camera.position.x = 0.7 + 0.25 * sin(_clock * 0.23)
+		_title_camera.look_at(Vector3(1.95, 1.2, -14.4))
 		_figure.update_motion(0.0, delta)
 
 
@@ -193,12 +196,12 @@ func _show_title() -> void:
 	place_name = ""
 	world.add_child(place)
 	_figure = Gienia.new()
-	_figure.position = Vector3(3.3, 0, -17.2)
-	_figure.rotation.y = PI + 0.42
+	_figure.position = Vector3(2.9, 0, -14.4)
+	_figure.rotation.y = PI + 0.3
 	world.add_child(_figure)
 	_figure.hold(&"bag")
 	_title_camera = Camera3D.new()
-	_title_camera.position = Vector3(0.9, 1.35, -13.4)
+	_title_camera.position = Vector3(0.7, 1.3, -10.9)
 	_title_camera.fov = 50.0
 	world.add_child(_title_camera)
 	_title_camera.make_current()
@@ -235,6 +238,8 @@ func _clear() -> void:
 	_thugs.clear()
 	_title_camera = null
 	_figure = null
+	if _talk_camera.is_inside_tree():
+		_talk_camera.get_parent().remove_child(_talk_camera)
 	for child in world.get_children():
 		world.remove_child(child)
 		child.queue_free()
@@ -260,6 +265,9 @@ func _build(where: String, entry: String) -> void:
 	squad = Squad.new()
 	squad.joined.connect(_on_joined)
 	squad.cleared.connect(_on_cleared)
+	squad.alarmed.connect(func():
+		if state.stage == &"night":
+			_goal("Noc · Parking", "Rozpraw się z ludźmi Kartelu"))
 	world.add_child(squad)
 	player = Player.instantiate()
 	world.add_child(player)
@@ -324,12 +332,42 @@ func _later(seconds: float, what: Callable) -> void:
 	timer.tween_callback(what)
 
 
-func _talk(lines: Array, done := Callable()) -> void:
+func _talk(lines: Array, done := Callable(), partner: Node3D = null) -> void:
 	mode = &"talk"
+	if partner:
+		_frame_both(partner)
 	hud.say(lines, func(answer: int):
 		mode = &"play"
+		player.camera.make_current()
 		if done.is_valid():
 			done.call(answer))
+
+
+## Show Gienia and the other person from the side while they talk.
+func _frame_both(partner: Node3D) -> void:
+	var here := player.global_position
+	var there := partner.global_position
+	var line := there - here
+	line.y = 0
+	player.gienia.rotation.y = atan2(-line.x, -line.z)
+	var middle := (here + there) / 2.0 + Vector3.UP * 1.2
+	var side := line.normalized().cross(Vector3.UP)
+	var reach := maxf(2.5, line.length() * 0.85)
+	var best := 0.0
+	# Take the side with more room, a little behind Gienia.
+	for sign_ in [-1.0, 1.0]:
+		var way: Vector3 = (side * sign_ - line.normalized() * 0.32 + Vector3.UP * 0.12).normalized()
+		var ray := PhysicsRayQueryParameters3D.create(middle, middle + way * (reach + 0.3), 1)
+		var found := player.get_world_3d().direct_space_state.intersect_ray(ray)
+		var room: float = middle.distance_to(found.position) - 0.3 if found else reach
+		if room > best + 0.1:
+			best = room
+			_talk_camera.position = middle + way * room
+	if not _talk_camera.is_inside_tree():
+		world.add_child(_talk_camera)
+	_talk_camera.fov = 52.0
+	_talk_camera.look_at(middle + Vector3.DOWN * 0.18)
+	_talk_camera.make_current()
 
 
 # --- The shop ----------------------------------------------------------------------
@@ -343,7 +381,7 @@ func _enter_shop() -> void:
 		&"morning":
 			Sound.music(&"day")
 			_goal("Rano · Warzywniak", "Obsłuż panią Halinę")
-			_customer = Actor.create(world, &"halina", Vector3(-0.6, 0, 1.45), 0.0)
+			_customer = Actor.create(world, &"halina", Vector3(-0.7, 0, 1.4), 0.0)
 			place.spots.counter.enabled = true
 			_later(0.6, func(): Sound.play(&"bell"))
 		&"gang":
@@ -357,7 +395,7 @@ func _enter_shop() -> void:
 		&"epilogue":
 			Sound.music(&"day")
 			_goal("Następny poranek · Warzywniak", "Obsłuż panią Halinę")
-			_customer = Actor.create(world, &"halina", Vector3(-0.6, 0, 1.45), 0.0)
+			_customer = Actor.create(world, &"halina", Vector3(-0.7, 0, 1.4), 0.0)
 			place.spots.counter.enabled = true
 			_later(0.6, func(): Sound.play(&"bell"))
 		&"done":
@@ -371,9 +409,9 @@ func _on_used(spot: String) -> void:
 		"counter":
 			place.spots.counter.enabled = false
 			if state.stage == &"epilogue":
-				_talk(Lines.MORNING_AFTER, _after_reward)
+				_talk(Lines.MORNING_AFTER, _after_reward, _customer)
 			else:
-				_talk(Lines.ORDER, _after_order)
+				_talk(Lines.ORDER, _after_order, _customer)
 		"door":
 			place.spots.door.enabled = false
 			place.close(true)
@@ -402,6 +440,7 @@ func _on_used(spot: String) -> void:
 			_drink_soup()
 		"home":
 			player.combat.health = 100.0
+			state.outfit = &"apron"
 			_save(&"epilogue")
 			_go("shop", "start")
 
@@ -417,7 +456,7 @@ func _after_order(answer: int) -> void:
 	_talk(Lines.TIP if state.tip else Lines.NO_TIP, func(_answer):
 		_customer.walk(Vector3(0, 0, 3.6), 0.0, true)
 		_goal("Rano · Warzywniak", "Ktoś wchodzi do sklepu")
-		_later(1.9, _gang_comes))
+		_later(1.9, _gang_comes), _customer)
 
 
 func _gang_comes() -> void:
@@ -433,7 +472,7 @@ func _gang_comes() -> void:
 			for i in 3:
 				_thugs[i].walk(Vector3(0, 0, 3.7), i * 0.35, true)
 			_goal("Rano · Warzywniak", "Zamknij sklep")
-			place.spots.door.enabled = true))
+			place.spots.door.enabled = true, _thugs[0]))
 
 
 func _after_reward(_answer: int) -> void:
@@ -526,7 +565,7 @@ func _on_cleared() -> void:
 		_later(1.7, func():
 			_talk(Lines.BOSS_BEATEN, func(_answer):
 				_goal("Noc · Parking", "Wróć do warzywniaka")
-				place.spots.home.enabled = true))
+				place.spots.home.enabled = true, boss))
 
 
 func _wait_for_boss() -> void:
@@ -544,7 +583,7 @@ func _meet_boss() -> void:
 		Sound.music(&"boss")
 		_goal("Noc · Parking", "Pokonaj Janusza Betona")
 		hud.toast("Gdy opuści bark, zejdź mu z drogi. Najlepiej, żeby miał za tobą coś twardego.")
-		squad.alert())
+		squad.alert(), boss)
 
 
 func _drink_soup() -> void:

@@ -22,6 +22,8 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	for voice in [_tune] + _flat + _spatial:
+		voice.stop()
 	if _live == self:
 		_live = null
 

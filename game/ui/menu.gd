@@ -219,7 +219,7 @@ func _cycle(text: String, key: StringName, names: Array) -> void:
 
 func _arrange() -> void:
 	_box.reset_size()
-	var top := size.y * 0.42 if page == &"title" else 178.0
+	var top := size.y * 0.445 if page == &"title" else 178.0
 	_box.position = Vector2(maxf(64, size.x * 0.07), minf(top, size.y - _box.get_combined_minimum_size().y - 36))
 	queue_redraw()
 

@@ -1,5 +1,8 @@
 extends Node3D
 
+const Settings := preload("res://core/settings.gd")
+const Sound := preload("res://core/sound.gd")
+
 const LAPS := 3
 const RADIUS := 1.45
 
@@ -20,6 +23,14 @@ var _track_view: Vector2
 
 
 func _ready() -> void:
+	if Settings.values.is_empty():
+		Settings.load_file()
+	Settings.apply(get_window())
+	player.camera.sensitivity = Settings.get_value(&"sensitivity")
+	Sound.music(&"day")
+	$Dummy.hit_taken.connect(func(damage: float):
+		hud.last_hit = damage
+		player.camera.shake(0.3))
 	if not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_update_goal()
@@ -40,6 +51,10 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("restart_course"):
 		_pause(false)
 		get_tree().reload_current_scene()
+	elif event.is_action_pressed("leave_course") and get_tree().paused:
+		get_viewport().set_input_as_handled()
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://main/main.tscn")
 	elif event.is_action_pressed("toggle_training") and not get_tree().paused:
 		_toggle_training()
 

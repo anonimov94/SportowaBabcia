@@ -1,7 +1,7 @@
 extends RefCounted
 ## Player preferences, kept apart from the mission save.
 
-const DEFAULTS := {&"music": 0.7, &"effects": 0.9, &"sensitivity": 1.0, &"difficulty": 1, &"quality": 2, &"fullscreen": false}
+const DEFAULTS := {&"music": 0.35, &"effects": 0.9, &"sensitivity": 1.0, &"difficulty": 1, &"quality": 2, &"fullscreen": false}
 const LIMITS := {&"music": [0.0, 1.0], &"effects": [0.0, 1.0], &"sensitivity": [0.2, 3.0], &"difficulty": [0, 2], &"quality": [0, 2]}
 const DIFFICULTY := [
 	{"name": "Spokojna emerytura", "damage": 0.55, "health": 0.85, "attackers": 1, "parry": 0.28},

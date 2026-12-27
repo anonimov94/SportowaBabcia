@@ -9,8 +9,8 @@ const WOOD := Color("a8683a")
 
 var spots := {}
 var entries := {
-	"start": [Vector3(-0.6, 0, -1.05), PI, Vector2(PI + 0.12, -0.2)],
-	"cellar": [Vector3(3.4, 0, -2.9), PI, Vector2(PI - 0.4, -0.2)],
+	"start": [Vector3(-0.9, 0, -0.85), PI, Vector2(PI - 0.16, -0.2)],
+	"cellar": [Vector3(3.4, 0, -3.9), PI, Vector2(PI - 0.4, -0.2)],
 }
 ## Closed for the night: shutters down, lamps off.
 var closed := false
@@ -29,9 +29,9 @@ func _ready() -> void:
 	_flush()
 	_shutters()
 	spots = {
-		"counter": Spot.create(self, "Obsłuż klientkę", Vector3(-0.6, 0, -0.75), 1.5),
+		"counter": Spot.create(self, "Obsłuż klientkę", Vector3(-0.9, 0, -0.75), 1.5),
 		"door": Spot.create(self, "Zamknij sklep", Vector3(0, 0, 3.0), 1.5),
-		"cellar": Spot.create(self, "Zejdź do piwnicy", Vector3(3.4, 0, -3.0), 1.3),
+		"cellar": Spot.create(self, "Zejdź do piwnicy", Vector3(3.4, 0, -4.0), 1.3),
 	}
 	close(closed)
 
@@ -82,7 +82,7 @@ func _light_up() -> void:
 		add_child(lamp)
 		_day.append(lamp)
 	var bulb := OmniLight3D.new()
-	bulb.position = Vector3(3.2, 2.5, -2.6)
+	bulb.position = Vector3(3.2, 2.5, -3.4)
 	bulb.light_color = Color("ff9d4f")
 	bulb.light_energy = 2.0
 	bulb.omni_range = 6.5
@@ -91,24 +91,24 @@ func _light_up() -> void:
 
 
 func _room() -> void:
-	_collision(Vector3(0, -0.25, 0), Vector3(12, 0.5, 10))
+	_collision(Vector3(0, -0.25, 0), Vector3(12, 0.5, 12))
 	for x in 11:
-		for z in 9:
+		for z in 10:
 			var tile := Color("efe0be") if (x + z) % 2 else Color("9ab8a0")
-			_box(Vector3(x - 5, -0.02, z - 4), Vector3(0.985, 0.04, 0.985), tile.darkened(_rng.randf_range(0, 0.07)))
-	_box(Vector3(0, -0.05, 0), Vector3(11, 0.05, 9), NAVY)
-	_solid(Vector3(0, 1.6, -4.15), Vector3(10.6, 3.4, 0.3), WALL)
+			_box(Vector3(x - 5, -0.02, z - 5), Vector3(0.985, 0.04, 0.985), tile.darkened(_rng.randf_range(0, 0.07)))
+	_box(Vector3(0, -0.05, -0.5), Vector3(11, 0.05, 10), NAVY)
+	_solid(Vector3(0, 1.6, -5.15), Vector3(10.6, 3.4, 0.3), WALL)
 	for side in [-1, 1]:
-		_solid(Vector3(side * 5.15, 1.6, 0), Vector3(0.3, 3.4, 8.6), WALL)
-		_box(Vector3(side * 4.98, 0.55, 0), Vector3(0.05, 1.1, 8), GREEN)
+		_solid(Vector3(side * 5.15, 1.6, -0.5), Vector3(0.3, 3.4, 9.6), WALL)
+		_box(Vector3(side * 4.98, 0.55, -0.5), Vector3(0.05, 1.1, 9), GREEN)
 		_collision(Vector3(side * 2.8, 1.6, 4.15), Vector3(4.2, 3.4, 0.3))
 		_box(Vector3(side * 2.8, 0.45, 4.15), Vector3(4.2, 0.9, 0.3), GREEN)
 		_box(Vector3(side * 2.8, 2.85, 4.15), Vector3(4.2, 0.9, 0.3), WALL)
 		for x in [0.9, 4.7]:
 			_box(Vector3(side * x, 1.65, 4.15), Vector3(0.4, 1.6, 0.3), WALL)
 		_box(Vector3(side * 2.8, 1.65, 4.15), Vector3(0.09, 1.6, 0.12), CREAM)
-	_box(Vector3(0, 0.55, -3.98), Vector3(10, 1.1, 0.05), GREEN)
-	_solid(Vector3(0, 3.4, 0), Vector3(10.6, 0.2, 8.6), Color("f3e6c8"))
+	_box(Vector3(0, 0.55, -4.98), Vector3(10, 1.1, 0.05), GREEN)
+	_solid(Vector3(0, 3.4, -0.5), Vector3(10.6, 0.2, 9.6), Color("f3e6c8"))
 	for x in [-2.6, 2.6]:
 		_lit(Vector3(x, 3.24, 0.2), Vector3(1.5, 0.08, 0.28), Color("fff3cf"))
 	# Street door.
@@ -117,10 +117,10 @@ func _room() -> void:
 	_box(Vector3(0, 1.4, 4.12), Vector3(1.0, 1.2, 0.08), Color("bfe0ea"))
 	_box(Vector3(0.52, 1.0, 4.06), Vector3(0.06, 0.26, 0.1), ORANGE)
 	# Door to the back room and the cellar.
-	_box(Vector3(3.4, 1.05, -3.98), Vector3(1.15, 2.1, 0.08), WOOD)
-	_box(Vector3(3.4, 1.1, -3.93), Vector3(0.9, 1.8, 0.05), WOOD.darkened(0.2))
-	_box(Vector3(3.78, 1.05, -3.88), Vector3(0.07, 0.07, 0.1), ORANGE)
-	_sign("ZAPLECZE", Vector3(3.4, 2.32, -3.95), 0.0034, 0, NAVY)
+	_box(Vector3(3.4, 1.05, -4.98), Vector3(1.15, 2.1, 0.08), WOOD)
+	_box(Vector3(3.4, 1.1, -4.93), Vector3(0.9, 1.8, 0.05), WOOD.darkened(0.2))
+	_box(Vector3(3.78, 1.05, -4.88), Vector3(0.07, 0.07, 0.1), ORANGE)
+	_sign("ZAPLECZE", Vector3(3.4, 2.32, -4.95), 0.0034, 0, NAVY)
 
 
 func _counter() -> void:
@@ -166,17 +166,18 @@ func _shelves() -> void:
 		_stack(Vector3(-4.35, 0, z), 1, _rng.randi_range(0, 2))
 		if z > -1:
 			_stack(Vector3(4.35, 0, z), 1, _rng.randi_range(0, 2))
-	# Jars and tins behind the counter.
+	# Jars and tins behind the counter. Solid, so the camera stays in front of them.
+	_collision(Vector3(-1.6, 1.5, -4.82), Vector3(4.4, 3.0, 0.4))
 	for row in 3:
-		_box(Vector3(-1.6, 1.25 + row * 0.55, -3.82), Vector3(4.4, 0.05, 0.36), WOOD)
+		_box(Vector3(-1.6, 1.25 + row * 0.55, -4.82), Vector3(4.4, 0.05, 0.36), WOOD)
 		for i in 14:
 			var tint: Color = [Color("d8452e"), Color("e9a63a"), Color("7fae3a"), Color("8a2f55")][_rng.randi_range(0, 3)]
-			_box(Vector3(-3.6 + i * 0.31, 1.4 + row * 0.55, -3.82), Vector3(0.2, 0.25, 0.2), tint)
-			_box(Vector3(-3.6 + i * 0.31, 1.545 + row * 0.55, -3.82), Vector3(0.21, 0.05, 0.21), CREAM)
-	_box(Vector3(1.75, 1.95, -3.96), Vector3(1.3, 1.0, 0.04), RED.darkened(0.1))
-	_sign("KOŁO GOSPODYŃ", Vector3(1.75, 2.16, -3.92), 0.0017, 0)
-	_sign("1971", Vector3(1.75, 1.86, -3.92), 0.004, 0, Color("ffba4a"))
-	_sign("ziemniaki 4 zł   •   pietruszka 3 zł", Vector3(-1.6, 2.86, -3.96), 0.0032, 0, NAVY)
+			_box(Vector3(-3.6 + i * 0.31, 1.4 + row * 0.55, -4.82), Vector3(0.2, 0.25, 0.2), tint)
+			_box(Vector3(-3.6 + i * 0.31, 1.545 + row * 0.55, -4.82), Vector3(0.21, 0.05, 0.21), CREAM)
+	_box(Vector3(1.75, 1.95, -4.96), Vector3(1.3, 1.0, 0.04), RED.darkened(0.1))
+	_sign("KOŁO GOSPODYŃ", Vector3(1.75, 2.16, -4.92), 0.0017, 0)
+	_sign("1971", Vector3(1.75, 1.86, -4.92), 0.004, 0, Color("ffba4a"))
+	_sign("ziemniaki 4 zł   •   pietruszka 3 zł", Vector3(-1.6, 3.02, -4.6), 0.0032, 0, NAVY)
 
 
 ## What customers see through the windows.

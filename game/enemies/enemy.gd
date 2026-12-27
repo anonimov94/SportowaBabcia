@@ -87,7 +87,8 @@ func _decorate() -> void:
 	_mark.outline_modulate = Color("11162e")
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_mark.no_depth_test = true
-	_mark.position.y = 2.02 * data.size
+	_mark.position.y = 2.02 * data.size + 0.22
+	_mark.modulate = Color("ffba4a")
 	_mark.visible = false
 	add_child(_mark)
 	var gold := StandardMaterial3D.new()

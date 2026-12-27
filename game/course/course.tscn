@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://course/course.gd" id="4"]
 [ext_resource type="Script" path="res://course/hud.gd" id="5"]
 [ext_resource type="PackedScene" path="res://combat/dummy.tscn" id="6"]
+[ext_resource type="Script" path="res://core/sound.gd" id="7"]
 
 [sub_resource type="StandardMaterial3D" id="TargetMaterial"]
 shading_mode = 0
@@ -45,6 +46,9 @@ fog_sky_affect = 0.1
 [node name="Course" type="Node3D"]
 process_mode = 3
 script = ExtResource("4")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("7")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Evening")

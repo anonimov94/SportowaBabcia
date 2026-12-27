@@ -16,8 +16,8 @@ const BOSS_AT := Vector3(0.5, 0, -20.0)
 
 var spots := {}
 var entries := {
-	"start": [Vector3(0, 0, 9.4), 0.0, Vector2(0.0, -0.16)],
-	"boss": [Vector3(4.6, 0, -6.2), 0.0, Vector2(0.25, -0.16)],
+	"start": [Vector3(0, 0, 7.0), 0.0, Vector2(0.0, -0.16)],
+	"boss": [Vector3(3.6, 0, -8.6), 0.0, Vector2(0.2, -0.16)],
 }
 var _gate: StaticBody3D
 var _soup: Node3D
@@ -115,8 +115,8 @@ func _ground() -> void:
 			at.z -= 7
 		for j in 3:
 			_ball(at + Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.4, 0.4)),
-					Vector3(_rng.randf_range(0.9, 2.0), 0.012, _rng.randf_range(0.6, 1.2)), Color("1b2344"))
-	_flush(0.04)
+					Vector3(_rng.randf_range(0.9, 2.0), 0.012, _rng.randf_range(0.6, 1.2)), Color("34427c"))
+	_flush(0.06)
 	for i in 6:
 		_box(Vector3(-11.2 + 2.3, 0.006, -7.2 - i * 2.9), Vector3(4.6, 0.012, 0.1), Color("aab0c0"))
 	for i in 9:
@@ -181,7 +181,9 @@ func _garages() -> void:
 				for j in 4:
 					_box(Vector3(x, 0.4 + j * 0.5, z + front * 0.05), Vector3(span - 0.6, 0.04, 0.03), tint.darkened(0.35))
 				_sign(str(70 + i + int(part[2]) * 2), Vector3(x + span * 0.28, 2.42, z + front * 0.02), 0.003, 0.0 if front > 0 else PI)
-	_sign("PARKING STRZEŻONY", Vector3(2.6, 2.6, 0.1), 0.0036, 0, Color("ffba4a"))
+	_box(Vector3(1.4, 3.27, 0.02), Vector3(4.0, 0.62, 0.1), NAVY)
+	_box(Vector3(1.4, 2.98, 0.04), Vector3(4.0, 0.04, 0.12), ORANGE)
+	_sign("PARKING STRZEŻONY", Vector3(1.4, 3.27, 0.09), 0.0046, 0, Color("ffba4a"))
 	for x in [4.75, 8.8]:
 		_solid(Vector3(x, 1.7, -2.0), Vector3(0.34, 3.4, 0.6), Color("a64f43"))
 	_solid(Vector3(8.9, 1.4, -2.0), Vector3(0.4, 2.8, 4.0), WALL)

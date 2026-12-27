@@ -25,9 +25,53 @@ func _run() -> void:
 	await _leg(-PI / 2, 16)
 	_check(course.returning and course.completed == 1, "Powrót w drugim okrążeniu")
 	await _training(true)
+	await _pad_combat()
+	# Leaving for the main menu works only from the pause screen.
+	await _tap(KEY_M)
+	_check(current_scene == course, "M bez pauzy nic nie robi")
+	await _tap(KEY_ESCAPE)
+	_key(KEY_M, true)
+	for i in 10:
+		await physics_frame
+	_check(current_scene != null and current_scene.name == "Main" and not paused, "Powrót do menu głównego")
 	if not failed:
-		print("OK: pauza i trening, T i symulowany Back, powrót na tor")
+		print("OK: pauza i trening, T i symulowany Back, walka z pada, powrót na tor i do menu")
 	quit(1 if failed else 0)
+
+
+func _button(button: JoyButton, pressed: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+## Simulated pad: X hits, D-pad swaps, LT guards, B dodges.
+func _pad_combat() -> void:
+	await _tap(KEY_T)
+	var combat := player.get_node("Combat")
+	var dummy := course.get_node("Dummy")
+	await _ticks(10)
+	_button(JOY_BUTTON_X, true)
+	await _ticks(2)
+	_button(JOY_BUTTON_X, false)
+	await _ticks(50)
+	_check(dummy.hits == 1, "Cios z pada")
+	_button(JOY_BUTTON_DPAD_RIGHT, true)
+	await _ticks(2)
+	_button(JOY_BUTTON_DPAD_RIGHT, false)
+	_check(combat.weapon == &"cane", "Zmiana broni z pada")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 1)
+	await _ticks(3)
+	_check(combat.state == combat.State.BLOCK, "Blok z pada")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0)
+	await _ticks(3)
+	_button(JOY_BUTTON_B, true)
+	await _ticks(2)
+	_button(JOY_BUTTON_B, false)
+	_check(combat.state == combat.State.DODGE, "Unik z pada")
+	await _ticks(40)
+	await _tap(KEY_T)
 
 
 func _training(gamepad: bool) -> void:

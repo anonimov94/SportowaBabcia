@@ -3,10 +3,14 @@ extends Control
 const INK := Color("11162eef")
 const GOLD := Color("ffba4a")
 const PAPER := Color("fff5d9")
-const KEYS := ["WASD", "ruch", "Mysz / strzałki", "kamera", "Shift", "sprint", "Spacja", "chód", "R", "od nowa", "Esc", "pauza"]
+const KEYS := ["WASD", "ruch", "Mysz / strzałki", "kamera", "Shift", "sprint", "C", "chód", "R", "od nowa", "Esc", "pauza"]
 const BUTTONS := ["LS", "ruch", "RS", "kamera", "RT", "sprint", "LB", "chód", "Y", "od nowa", "Start", "pauza"]
 
+const FIGHT_KEYS := ["LPM", "cios", "F", "ciężki", "PPM", "blok", "Spacja", "unik", "Q", "broń", "Esc", "pauza"]
+const FIGHT_BUTTONS := ["X", "cios", "RB", "ciężki", "LT", "blok", "B", "unik", "D-pad", "broń", "Start", "pauza"]
+
 var gamepad := false
+var last_hit := 0.0
 var training := false
 var range_m := 0.0
 var objective: String
@@ -39,7 +43,7 @@ func _draw() -> void:
 	_plate(Vector2(34, 24), 3, 79, GOLD)
 	if training:
 		draw_string(_bold, Vector2(61, 53), "TRENING", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, GOLD)
-		draw_string(_bold, Vector2(56, 84), "Manekin • %.2f m" % range_m, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
+		draw_string(_bold, Vector2(56, 84), "%.2f m  •  cios %d" % [range_m, roundi(last_hit)], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
 	else:
 		_course_status()
 
@@ -47,6 +51,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("10152cdc"))
 		_center("PAUZA", -5, 48, GOLD)
 		_center("Naciśnij Start, aby wrócić" if gamepad else "Kliknij lub naciśnij Esc, aby wrócić", 38, 21, PAPER)
+		_center("Back: menu główne" if gamepad else "M: menu główne", 72, 21, PAPER)
 	elif OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not gamepad:
 		_plate(Vector2(size.x / 2 - 189, size.y - 128), 370, 39, INK)
 		_center("Kliknij w grę, aby obracać kamerę", size.y / 2 - 102, 19, GOLD)
@@ -73,6 +78,8 @@ func _center(message: String, offset: float, pixels: int, color: Color) -> void:
 
 func _controls() -> void:
 	var items := BUTTONS if gamepad else KEYS
+	if training:
+		items = FIGHT_BUTTONS if gamepad else FIGHT_KEYS
 	items = items + ["Back" if gamepad else "T", "wróć na tor" if training else "trening"]
 	var font := ThemeDB.fallback_font
 	var widths: Array[float] = []
