@@ -360,6 +360,17 @@ def album_effects():
     write("music_disco", data, np.abs(data).max())
 
 
+def market_effects():
+    """The night train behind the market. After everything else, so older sounds stay the same."""
+    n = int(4.6 * RATE)
+    swell = np.minimum(1, t(4.6) / 0.9) * np.minimum(1, (4.6 - t(4.6)) / 1.5)
+    clack = lambda: mix((0, band(noise(0.09), 260, 1500) * env(int(0.09 * RATE), decay=0.022)), (0.085, band(noise(0.09), 220, 1200) * env(int(0.09 * RATE), decay=0.02) * 0.8))
+    wheels = mix((0, np.zeros(n)), *[(0.25 + i * 0.36, clack()) for i in range(11)])[:n]
+    write("train", (band(noise(4.6), 45, 240) * (0.8 + 0.2 * np.sin(2 * np.pi * 5.5 * t(4.6))) * 1.4 + band(noise(4.6), 700, 1900) * 0.12 + wheels * 0.7) * swell, 0.7)
+    horn = sum(np.sin(2 * np.pi * f * t(0.95) + 0.6 * np.sin(2 * np.pi * f * t(0.95))) * g for f, g in [(311, 1.0), (392, 0.8), (466, 0.45)])
+    write("horn", lowpass(horn, 2200) * np.minimum(1, t(0.95) / 0.06) * np.minimum(1, (0.95 - t(0.95)) / 0.3), 0.45)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     effects()
@@ -369,5 +380,6 @@ if __name__ == "__main__":
         write(f"music_{name}", data, np.abs(data).max())
     late_effects()
     album_effects()
+    market_effects()
     files = sorted(OUT.glob("*.wav"))
     print(f"{len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")

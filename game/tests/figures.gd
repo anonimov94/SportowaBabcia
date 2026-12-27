@@ -58,7 +58,7 @@ func _run() -> void:
 	await _sheet("halina", [&"front", &"face"], func(): return _gienia(&"halina"))
 	for kind: StringName in Sister.BLOWS:
 		await _sheet("blows_" + kind, [&"blow1", &"blow2", &"blow3"] + ([&"bell"] if kind == &"baska" else [&"clear"]), func(): return _thug(kind))
-	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc", &"danka", &"baska"]:
+	for kind in [&"napastnik", &"ochroniarz", &"biegacz", &"janusz", &"szewc", &"czeslaw", &"danka", &"baska"]:
 		await _sheet("gang_" + kind, [&"front", &"quarter", &"back"], func(): return _thug(kind))
 	quit()
 

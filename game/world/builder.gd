@@ -122,6 +122,50 @@ func _box(center: Vector3, size: Vector3, tint: Color, rotation_euler := Vector3
 	_colors.append(tint)
 
 
+## A barred door across a gap in a wall.
+func _bars(at: Vector3, turn: float, wide := 1.5) -> StaticBody3D:
+	var door := StaticBody3D.new()
+	door.position = at
+	door.rotation.y = turn
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(wide, 2.6, 0.2)
+	shape.position.y = 1.3
+	door.add_child(shape)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color("4a5876")
+	var gap := (wide - 0.18) / 4.0
+	for i in 7:
+		var bar := MeshInstance3D.new()
+		bar.mesh = BoxMesh.new()
+		bar.mesh.size = Vector3(0.07, 2.2, 0.07) if i < 5 else Vector3(wide, 0.08, 0.09)
+		bar.material_override = paint
+		bar.position = Vector3((i - 2) * gap, 1.1, 0) if i < 5 else Vector3(0, 0.3 + (i - 5) * 1.7, 0)
+		door.add_child(bar)
+	add_child(door)
+	return door
+
+
+## A flask of broth, hidden until somebody needs it.
+func _flask(at: Vector3) -> Node3D:
+	var flask := Node3D.new()
+	flask.position = at
+	add_child(flask)
+	for part in [[0.09, 0.34, 0.17, RED], [0.075, 0.1, 0.39, CREAM], [0.092, 0.05, 0.2, ORANGE]]:
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = CylinderMesh.new()
+		mesh.mesh.top_radius = part[0]
+		mesh.mesh.bottom_radius = part[0]
+		mesh.mesh.height = part[1]
+		mesh.position.y = part[2]
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = part[3]
+		mesh.material_override = paint
+		flask.add_child(mesh)
+	flask.visible = false
+	return flask
+
+
 func _batch(mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color], roughness: float, unlit := false) -> void:
 	if transforms.is_empty():
 		return

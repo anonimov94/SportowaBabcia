@@ -50,6 +50,13 @@ func _init(who: StringName) -> void:
 			trousers = Color("5a4a3c")
 			shoe = Color("6b3f22")
 			shoe_line = CREAM
+		&"czeslaw":
+			# Thirty years on the 73. The uniform stayed.
+			_wear(Color("4a6076"), Color("2c3c4f"), Color("4a6076"))
+			trousers = Color("2f3a4a")
+			girth = 1.04
+			shoe = Color("23202a")
+			shoe_line = Color("2c3c4f")
 		&"krol":
 			# A dressing gown worn like ermine.
 			_wear(Color("7a2f6f"), Color("f4ead2"), Color("f4ead2"))
@@ -178,6 +185,17 @@ func jacket(parent: Node3D) -> MeshInstance3D:
 		_tube(scarf, range(13).map(func(i): return Vector3(136 * cos(TAU * i / 12.0), 414 + 10 * sin(TAU * i / 6.0), -14 + 118 * sin(TAU * i / 12.0))), 40, Vector3(0, 414, 0), 0.8, 7, 2)
 		_tube(scarf, [Vector3(56, 402, -130), _spot(body, -0.3, 320, 22), _spot(body, -0.28, 214, 24)], [32, 38, 34], Vector3(0, 300, 0), 0.4)
 		return super(parent)
+	elif kind == &"czeslaw":
+		# A shirt, a tie, brass buttons and a conductor's bag on a strap.
+		_skin(WHITE, [[250, 238, 170], [300, 236, 162], [352, 210, 142], [400, 160, 124]], Vector2(-0.3, -0.46), Vector2(0.3, 0.46), 7)
+		_tube(Color("a3323c"), [_spot(body, 0.0, 398, 14), _spot(body, 0.0, 330, 18), _spot(body, 0.0, 262, 16)], [15, 20, 26], Vector3(0, 300, 0), 0.4)
+		for y in [90, 150, 210]:
+			for side in [-1, 1]:
+				_ball(GOLD, _spot(body, side * 0.2, y, 8), Vector3(24, 24, 14))
+		_stroke(Color("6b3f22"), body, range(9).map(func(i): return Vector2(lerpf(-1.3, 1.15, i / 8.0), lerpf(392, 30, i / 8.0))), 14, 14, 0.4)
+		_box(Color("7c4a28"), _spot(body, 1.2, 6, 60), Vector3(70, 130, 170))
+		_box(GOLD, _spot(body, 1.12, 20, 100), Vector3(16, 26, 40))
+		return super(parent)
 	elif kind == &"skarbnik" or kind == &"kierownik":
 		# A shirt front, a tie and a pen for every occasion.
 		_skin(WHITE, [[210, 232, 176], [300, 236, 162], [352, 210, 142], [400, 160, 124]], Vector2(-0.34, -0.5), Vector2(0.34, 0.5), 7)
@@ -238,6 +256,12 @@ func head(parent: Node3D) -> MeshInstance3D:
 			_nose(tone, 66, 0.0)
 			_moustache(WHISKERS, 84, -106, 34)
 			_flat_cap()
+		&"czeslaw":
+			_eyes(0.12, 0.4)
+			_nose(Color("e8926a"), 72, 0.0)
+			_moustache(WHISKERS, 102, -106, 38)
+			_skin(WHISKERS, [[-40, 158, 160], [20, 162, 166], [60, 160, 164]], Vector2(1.7, 1.5), Vector2(TAU - 1.7, TAU - 1.5), 6)
+			_peaked_cap(Color("c8323c"))
 		&"janusz":
 			_skin(STUBBLE.darkened(0.1), face.slice(6, 9), Vector2(-1.5, -1.3), Vector2(1.5, 1.3), 1.5)
 			_eyes(-0.42, 0.35)
@@ -378,13 +402,13 @@ func _visor(tint: Color, turned: float) -> void:
 	_tube(tint, range(9).map(func(i): return lay * _spot(strip, lerpf(-0.86, 0.86, i / 8.0), 51)), 7, Vector3(0, 400, 0), 0.8, 6, 2)
 
 
-func _peaked_cap() -> void:
+func _peaked_cap(badge := BEET) -> void:
 	_skin(trim, [[58, 156, 158], [62, 163, 166], [104, 163, 166], [110, 156, 158]])
 	_skin(cloth, [[100, 158, 160], [140, 186, 190], [166, 184, 188], [186, 130, 134], [192, 2, 2]])
 	_visor(trim, 0.0)
 	_stroke(GOLD, [[80, 164, 167], [90, 164, 167]], range(9).map(func(i): return Vector2(lerpf(-1.1, 1.1, i / 8.0), 84)), 6, 0, 0.7)
 	_ball(GOLD, Vector3(0, 134, -188), Vector3(62, 56, 26))
-	_ball(BEET, Vector3(0, 132, -200), Vector3(28, 28, 14))
+	_ball(badge, Vector3(0, 132, -200), Vector3(28, 28, 14))
 
 
 ## A tweed cap, pulled down to the ears. Grey hair shows at the back.

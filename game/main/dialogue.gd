@@ -96,11 +96,59 @@ const SISTERS_BEATEN := [
 	["Gienia", "No. I teraz poproszę o paragon. Oryginał, nie kopię!"],
 ]
 
+# --- Saturday ------------------------------------------------------------------
+
+const CZESLAW := [
+	["Pan Czesław", "Dzień dobry, pani Gieniu. Włoszczyznę na niedzielny rosół. Trzydzieści złotych, jak co sobotę."],
+	["Pan Czesław", "Trzydzieści lat woziłem ludzi siedemdziesiątką trójką. Nikt mnie nie dogonił. Raz tylko jedna dziewczyna. Na piechotę."],
+	["Gienia", "Coś takiego. Widocznie jej się spieszyło."],
+	["Gienia", "Panie Czesławie, w zeszłym tygodniu waga policzyła panu dwa złote za dużo. Pan nie zauważył. Ja tak.",
+		["„Oddaję dwa złote. Uczciwość nie waży.”  28 zł", "„Dołożę selera i sprzedam większą siatkę.”  35 zł"]],
+]
+const CZESLAW_HONEST := [
+	["Pan Czesław", "Dwa złote! Człowiek jeździł czterdzieści lat i nikt mu reszty nie wydał. Proszę, moja stara karta przejazdowa."],
+	["Pan Czesław", "Otwiera wszystko, co kolejowe. Kratę przy torach na bazarze też."],
+	["Gienia", "A co pan robił przy torach na bazarze?"],
+	["Pan Czesław", "Skracałem trasę, pani Gieniu. Skracałem trasę."],
+]
+const CZESLAW_CRATE := [
+	["Pan Czesław", "Z selerem? A niech będzie. Tylko skrzynki już nie udźwignę, kręgosłup. Solidna, po pomarańczach. Zostawię pani."],
+	["Gienia", "Niech stoi. W moim wieku dobrze wiedzieć, gdzie się schować."],
+]
+const CLOSING_SATURDAY := [
+	["Gienia", "W sobotę do trzynastej. Bazar pod wiaduktem też już zamknięty. Kasa tam podobno pracuje dalej."],
+]
+const MARKET := [
+	["Gienia", "Bazar pod wiaduktem. W dzień czosnek i rajstopy, w nocy podwójne faktury."],
+	["Gienia", "Brama. Dwóch pilnuje i żaden nie usiadł. Od razu widać, że nie stąd."],
+	["Gienia", "Między straganami jest luka. Trzeci chodzi w kółko z latarką. Kto chodzi w kółko, ten co chwilę stoi tyłem."],
+	["Gienia", "I krata przy torach. Jak jedzie nocny, nikt nic nie słyszy. Tylko nie należy przy tym stać na szynach."],
+]
+const RAILS_SHUT := [
+	["Gienia", "Zamek kolejowy. Na kartę albo na coś metalowego. Drewniana laska tu nie wystarczy."],
+]
+const SISTERS_BEHIND := [
+	["Danka Rabat", "...i jeszcze raz siedemdziesiąt trzy. Dwa razy to samo, a jak ładnie wygląda."],
+	["Baśka Gratis", "Danka, a czemu tu pachnie rosołem?"],
+	["Gienia", "Dobry wieczór. Paragonik poproszę."],
+	["Danka Rabat", "Matko! Kto panią wpuścił?"],
+	["Gienia", "Państwa ochrona. Odwróciła się plecami, to weszłam."],
+]
+const SISTERS_TRACKS := [
+	["Baśka Gratis", "Danka! Ktoś wyszedł z torów!"],
+	["Danka Rabat", "Tamtędy się nie chodzi! Tam jeździ pociąg!"],
+	["Gienia", "Cztery minuty spóźnienia miał. Zdążyłam."],
+	["Baśka Gratis", "Ale promocja jest tylko dla klientów z przodu!"],
+	["Gienia", "To ja wezmę koszyk."],
+]
+
 const BARKS := {
 	&"counter": ["Szybciej, bo mi się rosół gotuje!", "Refleks jak w siedemdziesiątym pierwszym.", "Za wolno, młody."],
 	&"beaten": ["Emerytura mała, ale ambicje duże.", "Następny do kasy proszę.", "Reklamacji nie uwzględniam.", "Myślałeś, że to zwykły warzywniak?"],
 	&"noticed": ["No i masz. Kolano strzyknęło.", "Dobry wieczór. Ja tylko po kwit.", "Jaka głośna ta młodzież."],
 	&"surprise": ["Dobry wieczór. Paragonik?"],
+	&"crate": ["Skrzynka. Nikt tu nic nie sprząta.", "Ta skrzynka tu była? Pewnie była.", "Skrzynka w trampkach. Muszę się wyspać."],
+	&"train": ["Bilet mam ulgowy!", "Siedemdziesiąt trójka też nie czekała.", "Nie na torach, Gienia, nie na torach!"],
 	&"crash": ["Szlaban był pierwszy.", "Beton na beton. Ładnie."],
 	&"throw": ["Zwrot towaru!", "Makulatura w środy.", "W siedemdziesiątym trzecim rzucałam oszczepem.", "Proszę nie blokować alejki."],
 	&"bell": ["Dzwonisz po posiłki czy po rozum?"],

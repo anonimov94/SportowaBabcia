@@ -137,9 +137,13 @@ func _duel(rack: bool) -> void:
 ## The whole way from the summary to both keys, with one defeat on purpose.
 func _market(rack: bool) -> void:
 	var money: int = main.state.money
-	await _press("Następny wieczór")
-	await _arrive("bazaar")
-	_check(main.state.stage == &"bazaar" and main.state.outfit == &"tracksuit" and main.state.money == money, "Wieczór na bazarze")
+	await _press("Następny dzień")
+	await _arrive("shop")
+	_check(main.state.stage == &"saturday" and main.state.money == money, "Sobota po drugiej sprawie")
+	# The way to the square has its own test. An older save stands there already.
+	await _square(false)
+	money = main.state.money
+	_check(main.state.stage == &"bazaar" and main.state.outfit == &"tracksuit", "Wieczór na bazarze")
 	await _challenge()
 	_check(main.hud.rivals.size() == 2, "Dwa paski zdrowia")
 

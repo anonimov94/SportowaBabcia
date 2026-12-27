@@ -417,29 +417,6 @@ func _blocks() -> void:
 		_flush()
 
 
-## A barred door across a gap of a metre and a half.
-func _bars(at: Vector3, turn: float) -> StaticBody3D:
-	var door := StaticBody3D.new()
-	door.position = at
-	door.rotation.y = turn
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	shape.shape.size = Vector3(1.5, 2.6, 0.2)
-	shape.position.y = 1.3
-	door.add_child(shape)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color("4a5876")
-	for i in 7:
-		var bar := MeshInstance3D.new()
-		bar.mesh = BoxMesh.new()
-		bar.mesh.size = Vector3(0.07, 2.2, 0.07) if i < 5 else Vector3(1.5, 0.08, 0.09)
-		bar.material_override = paint
-		bar.position = Vector3(-0.66 + i * 0.33, 1.1, 0) if i < 5 else Vector3(0, 0.3 + (i - 5) * 1.7, 0)
-		door.add_child(bar)
-	add_child(door)
-	return door
-
-
 func _second_evening() -> void:
 	_grate = _bars(Vector3(9.15, 0, 8.8), PI / 2)
 	_box(Vector3(9.15, 2.7, 8.8), Vector3(0.34, 0.2, 1.7), NAVY)
@@ -469,18 +446,4 @@ func _second_evening() -> void:
 func _thermos() -> void:
 	_stack(Vector3(2.3, 0, -5.4), 1, 1)
 	_flush()
-	_soup = Node3D.new()
-	_soup.position = Vector3(2.3, 0.78, -5.2)
-	add_child(_soup)
-	for part in [[0.09, 0.34, 0.17, RED], [0.075, 0.1, 0.39, CREAM], [0.092, 0.05, 0.2, ORANGE]]:
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = CylinderMesh.new()
-		mesh.mesh.top_radius = part[0]
-		mesh.mesh.bottom_radius = part[0]
-		mesh.mesh.height = part[1]
-		mesh.position.y = part[2]
-		var paint := StandardMaterial3D.new()
-		paint.albedo_color = part[3]
-		mesh.material_override = paint
-		_soup.add_child(mesh)
-	_soup.visible = false
+	_soup = _flask(Vector3(2.3, 0.78, -5.2))

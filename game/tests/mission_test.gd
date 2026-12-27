@@ -205,6 +205,9 @@ func _walk_to(goal: Vector3, stop := 0.3) -> void:
 	var map: RID = player.get_world_3d().navigation_map
 	_key(KEY_W, true)
 	for i in 1500:
+		# Some places end as soon as she walks out of them.
+		if main.moving:
+			break
 		var gap := goal - player.global_position
 		gap.y = 0
 		if gap.length() < stop or main.mode != &"play":
@@ -220,7 +223,11 @@ func _walk_to(goal: Vector3, stop := 0.3) -> void:
 		player.camera.yaw = atan2(-way.x, -way.z)
 		await _ticks(1)
 	_key(KEY_W, false)
+	if main.moving:
+		return
 	await _ticks(8)
+	if main.moving:
+		return
 	var left := goal - player.global_position
 	left.y = 0
 	_check(left.length() < stop + 0.4 or main.mode != &"play", "Dojście do %s, brakuje %.1f m" % [goal, left.length()])
