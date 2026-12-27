@@ -41,7 +41,7 @@ Przeciwnicy poruszają się równocześnie. Kamera powinna utrzymywać w kadrze 
 
 Punktem odniesienia jest dostarczony logotyp. W widoku zza pleców Gienię wyróżniają siwy kok, kwiecista chusta i czerwony dres z kremowymi pasami. Z przodu widać ciemne okulary i pewny uśmiech. Sylwetkę uzupełniają sportowe buty retro, brązowa torebka oraz zakrzywiona drewniana laska.
 
-Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcinają bohaterkę od granatowo-czarnego tła. Osiedle z wielkiej płyty, retro szyld, trzepak i mokry asfalt pod neonami budują klimat polskiego miasta przemysłowego. Za dnia spokojny funk, po zmroku hip-hopowy rytm, a w pojedynku z bossem mocniejszy rockowy akcent. Muzyka ma być oryginalna. Dla każdego zasobu odnotowujemy autora, pochodzenie i prawo do użycia.
+Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcinają bohaterkę od granatowo-czarnego tła. Osiedle z wielkiej płyty, retro szyld, trzepak i mokry asfalt pod neonami budują klimat polskiego miasta przemysłowego. Muzyka to cichy, spokojny jazz w tle: rano bossa nova, po zmroku wolny motyw detektywistyczny, a przy bossie ten sam skład w szybszym tempie. Nie może przykrywać odgłosów walki. Muzyka ma być oryginalna. Dla każdego zasobu odnotowujemy autora, pochodzenie i prawo do użycia.
 
 ## Moduły Godot
 
@@ -56,6 +56,8 @@ Stylizowany realizm 3D z komiksowym konturem. Czerwień, krem i pomarańcz odcin
 | Menu, ustawienia i dźwięk | Interfejs skalowany do ekranu, ustawienia użytkownika niezależne od zapisu misji i muzyka reagująca na przebieg gry. |
 
 ## Rozwój po odbiorze prototypu
+
+[Plan kampanii po S12](KAMPANIA.md) rozwija poniższe kierunki w trzy kolejne sprawy. Ich wspólnym elementem jest zeszyt pod ladą, w którym gracz śledzi zobowiązania wobec sąsiadów i dowody przeciw Kartelowi.
 
 1. **Rozszerzyć walkę.** Dodać chwyty, rzuty, kopnięcia, parkour, użycie otoczenia i umiejętności specjalne z rozdziału 6 opisu. Sprawdzić je na znanym parkingu przed tworzeniem kolejnych aren.
 2. **Pogłębić podwójne życie.** Wprowadzać dostawy, ceny, posiłki, rozwój sklepu i wyposażenia. Pierwszą próbą będzie zakup ulepszenia za dzienny utarg i sprawdzenie jego działania nocą.

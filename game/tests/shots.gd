@@ -1,0 +1,127 @@
+extends SceneTree
+## Renders the main moments of the mission to PNG files for a visual check.
+## godot --path game --script res://tests/shots.gd -- <output folder> [name...]
+
+const State := preload("res://core/state.gd")
+const Settings := preload("res://core/settings.gd")
+
+var main: Node
+var folder: String
+var only: PackedStringArray
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	# The window must not take the keyboard from whoever is using the computer, or make noise.
+	root.unfocusable = true
+	root.set_disable_input(true)
+	AudioServer.set_bus_mute(0, true)
+	var args := OS.get_cmdline_user_args()
+	folder = args[0]
+	only = args.slice(1)
+	State.path = "user://test_shots_%d.json" % OS.get_process_id()
+	Settings.path = "user://test_shots_%d.cfg" % OS.get_process_id()
+	main = load("res://main/main.tscn").instantiate()
+	root.add_child(main)
+	await _shot("menu", 40)
+	main.menu.open(&"settings")
+	await _shot("settings", 5)
+	main.menu.open(&"controls")
+	await _shot("controls", 5)
+	if _wanted("shop"):
+		await _stage(&"morning")
+		await _shot("shop", 40)
+		main._on_used("counter")
+		for i in 5:
+			main.hud.advance()
+			await _frames(3)
+		await _shot("shop_talk", 90)
+	if _wanted("gang"):
+		await _stage(&"gang")
+		await _shot("gang", 230)
+	if _wanted("cellar"):
+		await _stage(&"basement")
+		await _shot("cellar", 30)
+		main.state.outfit = &"tracksuit"
+		main._dress()
+		main._ready_to_leave()
+		main.player.place(Vector3(-2.0, 0.06, -0.4), 0.3, Vector2(0.7, -0.15))
+		main.player.combat._begin(main.player.combat.Weapons.DATA[&"bag"].light[0], 0)
+		await _shot("cellar_hit", 13)
+	if _wanted("yard"):
+		await _stage(&"night", true)
+		await _shot("yard", 30)
+		main.player.place(Vector3(6.4, 0, 1.5), 0.0, Vector2(0.05, -0.14))
+		await _shot("gate", 20)
+	if _wanted("fight"):
+		await _stage(&"night", true)
+		main.player.place(Vector3(5.8, 0, -7.4), 0.0, Vector2(0.3, -0.2))
+		main.squad.alert()
+		await _frames(80)
+		main.player.combat._begin(main.player.combat.Weapons.DATA[&"cane"].light[0], 0)
+		await _shot("fight1", 14)
+		main.player.combat.state = 0
+		main.player.combat._begin(main.player.combat.Weapons.DATA[&"bag"].heavy, 0)
+		await _shot("fight2", 26)
+		main.player.combat.take_hit({"damage": 20.0, "push": 2.0, "from": main.player.position + Vector3.FORWARD})
+		await _shot("fight3", 10)
+		main.player.combat._dodge(Vector3.LEFT)
+		await _shot("dodge", 11)
+	if _wanted("boss"):
+		await _stage(&"boss", true)
+		await _shot("boss_far", 40)
+		main.player.place(Vector3(1.4, 0, -15.6), 0.0, Vector2(0.1, -0.14))
+		await _shot("boss_talk", 60)
+		main.hud.hush()
+		main.mode = &"play"
+		main.squad.alert()
+		main.boss.prefer_charge()
+		for i in 200:
+			await _frames(1)
+			if main.boss.state == main.boss.State.CHARGE_WINDUP and main.boss.clock > 0.5:
+				break
+		await _shot("boss_charge", 1)
+	if _wanted("end"):
+		await _stage(&"epilogue", true)
+		await _shot("epilogue", 30)
+		main.state.hits = 61
+		main.state.counters = 7
+		main.state.seconds = 754
+		main._finish()
+		await _shot("over", 5)
+	State.erase()
+	DirAccess.remove_absolute(Settings.path)
+	quit()
+
+
+func _wanted(what: String) -> bool:
+	return only.is_empty() or what in only
+
+
+func _stage(stage: StringName, dressed := false) -> void:
+	var state := State.new()
+	state.stage = stage
+	if dressed:
+		state.outfit = &"tracksuit"
+		state.tip = true
+	state.save()
+	main._on_menu(&"continue")
+	while main.moving:
+		await _frames(1)
+	await _frames(25)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
+func _shot(label: String, wait: int) -> void:
+	await _frames(wait)
+	if not _wanted(label.get_slice("_", 0).rstrip("0123456789")) and not _wanted(label):
+		return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(folder.path_join(label + ".png"))

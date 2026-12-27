@@ -1,0 +1,22 @@
+extends RefCounted
+## Enemy data. "windup" is the time a player has to read and answer an attack.
+
+const JAB := {"windup": 0.5, "active": 0.12, "recover": 0.22, "damage": 8.0, "push": 2.2, "reach": 1.35, "lunge": 0.5,
+	"from": Vector2(-0.5, -0.2), "to": Vector2(0.12, 0.02), "twist": 0.5, "bend": 0.1, "thrust": true}
+const HOOK := {"windup": 0.34, "active": 0.13, "recover": 0.55, "damage": 10.0, "push": 3.0, "reach": 1.35, "lunge": 0.5,
+	"from": Vector2(-1.5, 0.05), "to": Vector2(0.7, 0.05), "twist": 0.6, "bend": 0.12}
+const HAMMER := {"windup": 0.85, "active": 0.14, "recover": 0.95, "damage": 22.0, "push": 5.0, "reach": 1.5, "lunge": 0.55,
+	"heavy": true, "from": Vector2(-0.35, 2.1), "to": Vector2(0.1, -0.4), "twist": 0.35, "bend": 0.4}
+const DASH := {"windup": 0.36, "active": 0.16, "recover": 0.42, "damage": 8.0, "push": 2.6, "reach": 1.4, "lunge": 1.0,
+	"from": Vector2(-1.3, 0.2), "to": Vector2(0.6, -0.1), "twist": 0.6, "bend": 0.2}
+
+const DATA := {
+	&"napastnik": {"name": "Napastnik", "health": 46.0, "speed": 3.1, "ring": 2.7, "size": 1.05,
+		"cooldown": 1.1, "combo": [JAB, HOOK], "retreat": 0.75},
+	&"ochroniarz": {"name": "Ochroniarz", "health": 80.0, "speed": 2.2, "ring": 2.2, "size": 1.18,
+		"cooldown": 1.5, "combo": [HAMMER], "retreat": 0.0, "shield": true, "sturdy": true},
+	&"biegacz": {"name": "Biegacz", "health": 34.0, "speed": 4.9, "ring": 3.5, "size": 0.97,
+		"cooldown": 1.5, "combo": [DASH], "retreat": 0.9, "flanker": true},
+	&"janusz": {"name": "Janusz Beton", "health": 230.0, "speed": 2.7, "ring": 2.4, "size": 1.36,
+		"cooldown": 0.9, "combo": [], "retreat": 0.0, "sturdy": true},
+}

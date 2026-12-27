@@ -1,0 +1,676 @@
+extends Node
+## Directs "Awantura o pietruszkę". Builds one place at a time, reacts to what the
+## player does there and moves the mission from one saved stage to the next.
+
+const State := preload("res://core/state.gd")
+const Settings := preload("res://core/settings.gd")
+const Sound := preload("res://core/sound.gd")
+const Lines := preload("res://main/dialogue.gd")
+const Player := preload("res://player/player.tscn")
+const Squad := preload("res://enemies/squad.gd")
+const Actor := preload("res://world/actor.gd")
+const Gienia := preload("res://player/visual/gienia.gd")
+const PLACES := {
+	"shop": preload("res://world/shop.gd"),
+	"basement": preload("res://world/basement.gd"),
+	"parking": preload("res://world/parking.gd"),
+}
+## Where each saved stage starts.
+const STARTS := {
+	&"morning": ["shop", "start"], &"gang": ["shop", "start"], &"basement": ["basement", "start"],
+	&"night": ["parking", "start"], &"boss": ["parking", "boss"], &"return": ["parking", "boss"],
+	&"epilogue": ["shop", "start"], &"done": ["shop", "start"],
+}
+const GOLD := Color("ffba4a")
+const PAPER := Color("fff5d9")
+const BOSS_TALK := 7.0
+
+## menu, play, talk, fallen or over.
+var mode := &"menu"
+var state: RefCounted
+var place: Node3D
+var place_name := ""
+var player: CharacterBody3D
+var squad: Node
+var boss: Node3D
+var nearby: Node3D
+## True while the screen is dark between places.
+var moving := false
+
+var _customer: Node3D
+var _thugs: Array[Node3D] = []
+var _slow := 0.0
+var _title_camera: Camera3D
+var _figure: Node3D
+var _talk_camera := Camera3D.new()
+var _clock := 0.0
+
+@onready var world := $World
+@onready var hud := $Overlay/HUD
+@onready var menu := $Overlay/Menu
+
+
+func _ready() -> void:
+	Settings.load_file()
+	menu.chosen.connect(_on_menu)
+	menu.changed.connect(_apply_settings)
+	_apply_settings()
+	_show_title()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+	if not _talk_camera.is_inside_tree():
+		_talk_camera.free()
+
+
+# --- Input and the clock -----------------------------------------------------
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.3):
+		hud.gamepad = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		hud.gamepad = false
+	if moving:
+		return
+	if event.is_action_pressed("pause") or (menu.visible and event.is_action_pressed("ui_cancel")):
+		if menu.visible:
+			menu.go_back()
+		elif mode == &"play" or mode == &"talk":
+			_pause(true)
+		get_viewport().set_input_as_handled()
+	elif menu.visible:
+		return
+	elif mode == &"talk":
+		if event.is_action_pressed("move_forward") or event.is_action_pressed("ui_up"):
+			hud.move_choice(-1)
+		elif event.is_action_pressed("move_back") or event.is_action_pressed("ui_down"):
+			hud.move_choice(1)
+		elif event.is_action_pressed("interact") or event.is_action_pressed("attack_light") or event.is_action_pressed("ui_accept"):
+			Sound.play(&"tick", null, -12)
+			hud.advance()
+			get_viewport().set_input_as_handled()
+	elif mode == &"play" and event.is_action_pressed("interact") and nearby:
+		Sound.play(&"select", null, -9)
+		nearby.used.emit()
+		get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	if _slow > 0.0:
+		_slow -= delta / Engine.time_scale
+		if _slow <= 0.0:
+			Engine.time_scale = 1.0
+	if _title_camera:
+		_clock += delta
+		_title_camera.position.x = 0.7 + 0.25 * sin(_clock * 0.23)
+		_title_camera.look_at(Vector3(1.95, 1.2, -14.4))
+		_figure.update_motion(0.0, delta)
+
+
+func _physics_process(delta: float) -> void:
+	if get_tree().paused or not player:
+		return
+	hud.active = mode != &"menu" and mode != &"over"
+	player.control = mode == &"play" and not moving
+	nearby = null
+	hud.prompt = ""
+	if mode != &"play" or moving:
+		return
+	state.seconds += delta
+	var best := INF
+	for spot in place.spots.values():
+		var away: float = spot.global_position.distance_to(player.global_position)
+		if spot.enabled and away < spot.radius and away < best:
+			best = away
+			nearby = spot
+	if nearby and not (squad.alerted and not squad.members.is_empty() and squad._standing() > 0):
+		hud.prompt = nearby.label
+	if is_instance_valid(boss) and not boss.awake and player.global_position.distance_to(boss.global_position) < BOSS_TALK:
+		_meet_boss()
+
+
+# --- Menu, pause and settings --------------------------------------------------
+
+func _on_menu(what: StringName) -> void:
+	match what:
+		&"new":
+			State.erase()
+			state = State.new()
+			state.save()
+			_resume()
+		&"continue", &"retry":
+			var falls: int = state.falls if state else 0
+			state = State.read()
+			if not state:
+				state = State.new()
+			if what == &"retry":
+				state.falls = maxi(state.falls, falls)
+				state.health = 100.0
+				state.save()
+			_resume()
+		&"resume":
+			_pause(false)
+		&"title":
+			_show_title()
+		&"course":
+			get_tree().paused = false
+			get_tree().change_scene_to_file("res://course/course.tscn")
+		&"quit":
+			get_tree().quit()
+
+
+func _pause(on: bool) -> void:
+	_normal_speed()
+	get_tree().paused = on
+	if on:
+		menu.open(&"pause")
+	else:
+		menu.close()
+	_grab_mouse(not on)
+
+
+func _grab_mouse(captured: bool) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+
+
+func _apply_settings() -> void:
+	Settings.apply(get_window())
+	if player:
+		player.camera.sensitivity = Settings.get_value(&"sensitivity")
+		player.combat.parry_window = Settings.rules().parry
+	if squad:
+		squad.attackers = Settings.rules().attackers
+		squad.damage_scale = Settings.rules().damage
+		squad.health_scale = Settings.rules().health
+		for foe in squad.members:
+			foe.damage_scale = squad.damage_scale
+
+
+func _show_title() -> void:
+	get_tree().paused = false
+	_normal_speed()
+	mode = &"menu"
+	_clear()
+	place = PLACES.parking.new()
+	place_name = ""
+	world.add_child(place)
+	_figure = Gienia.new()
+	_figure.position = Vector3(2.9, 0, -14.4)
+	_figure.rotation.y = PI + 0.3
+	world.add_child(_figure)
+	_figure.hold(&"bag")
+	_title_camera = Camera3D.new()
+	_title_camera.position = Vector3(0.7, 1.3, -10.9)
+	_title_camera.fov = 50.0
+	world.add_child(_title_camera)
+	_title_camera.make_current()
+	hud.fade = 0.0
+	hud.active = false
+	menu.open(&"title")
+	_grab_mouse(false)
+	Sound.music(&"menu")
+
+
+func _resume() -> void:
+	menu.close()
+	get_tree().paused = false
+	_normal_speed()
+	mode = &"play"
+	_grab_mouse(true)
+	var start: Array = STARTS[state.stage]
+	_go(start[0], start[1])
+
+
+# --- Places ----------------------------------------------------------------------
+
+func _clear() -> void:
+	hud.hush()
+	hud.boss = null
+	hud.player = null
+	hud.squad = null
+	hud.hints = false
+	boss = null
+	nearby = null
+	player = null
+	squad = null
+	_customer = null
+	_thugs.clear()
+	_title_camera = null
+	_figure = null
+	if _talk_camera.is_inside_tree():
+		_talk_camera.get_parent().remove_child(_talk_camera)
+	for child in world.get_children():
+		world.remove_child(child)
+		child.queue_free()
+
+
+func _go(where: String, entry: String) -> void:
+	moving = true
+	if player:
+		player.control = false
+	var fade := create_tween()
+	fade.tween_property(hud, "fade", 1.0, 0.28)
+	fade.tween_callback(_build.bind(where, entry))
+	fade.tween_interval(0.12)
+	fade.tween_callback(func(): moving = false)
+	fade.tween_property(hud, "fade", 0.0, 0.35)
+
+
+func _build(where: String, entry: String) -> void:
+	_clear()
+	place = PLACES[where].new()
+	place_name = where
+	world.add_child(place)
+	squad = Squad.new()
+	squad.joined.connect(_on_joined)
+	squad.cleared.connect(_on_cleared)
+	squad.alarmed.connect(func():
+		if state.stage == &"night":
+			_goal("Noc · Parking", "Rozpraw się z ludźmi Kartelu"))
+	world.add_child(squad)
+	player = Player.instantiate()
+	world.add_child(player)
+	var at: Array = place.entries[entry]
+	player.place(at[0], at[1], at[2])
+	squad.prepare(place, player)
+	var combat: Node = player.combat
+	combat.struck.connect(_on_struck)
+	combat.hurt.connect(_on_hurt)
+	combat.defeated.connect(_on_defeated)
+	combat.weapon_changed.connect(func(): state.weapon = combat.weapon)
+	combat.health = clampf(state.health, 1.0, 100.0)
+	_dress()
+	_apply_settings()
+	hud.player = player
+	hud.squad = squad
+	for spot in place.spots:
+		place.spots[spot].used.connect(_on_used.bind(spot))
+	match where:
+		"shop":
+			_enter_shop()
+		"basement":
+			_enter_basement()
+		"parking":
+			_enter_parking()
+
+
+func _dress() -> void:
+	var ready_to_fight: bool = state.outfit == &"tracksuit"
+	if player.gienia.outfit != state.outfit:
+		player.gienia.wear(state.outfit)
+	player.combat.enabled = ready_to_fight
+	player.combat.weapon = state.weapon
+	player.gienia.hold(state.weapon if ready_to_fight else &"")
+	hud.show_vitals = ready_to_fight
+
+
+func _goal(where: String, what: String) -> void:
+	hud.place = where
+	hud.objective = what
+
+
+func _show_till(on := true) -> void:
+	hud.money = state.money if on else -1
+	hud.parsley = state.parsley
+
+
+func _save(stage: StringName) -> void:
+	state.stage = stage
+	if player:
+		state.health = player.combat.health
+	if state.save():
+		hud.toast("Zapisano")
+	else:
+		hud.toast("Nie udało się zapisać gry")
+
+
+## Runs later, unless Gienia has left this place by then. Waits while paused.
+func _later(seconds: float, what: Callable) -> void:
+	var timer := place.create_tween()
+	timer.tween_interval(seconds)
+	timer.tween_callback(what)
+
+
+func _talk(lines: Array, done := Callable(), partner: Node3D = null) -> void:
+	mode = &"talk"
+	if partner:
+		_frame_both(partner)
+	hud.say(lines, func(answer: int):
+		mode = &"play"
+		player.camera.make_current()
+		if done.is_valid():
+			done.call(answer))
+
+
+## Show Gienia and the other person from the side while they talk.
+func _frame_both(partner: Node3D) -> void:
+	var here := player.global_position
+	var there := partner.global_position
+	var line := there - here
+	line.y = 0
+	player.gienia.rotation.y = atan2(-line.x, -line.z)
+	var middle := (here + there) / 2.0 + Vector3.UP * 1.2
+	var side := line.normalized().cross(Vector3.UP)
+	var reach := maxf(2.5, line.length() * 0.85)
+	var best := 0.0
+	# Take the side with more room, a little behind Gienia.
+	for sign_ in [-1.0, 1.0]:
+		var way: Vector3 = (side * sign_ - line.normalized() * 0.32 + Vector3.UP * 0.12).normalized()
+		var ray := PhysicsRayQueryParameters3D.create(middle, middle + way * (reach + 0.3), 1)
+		var found := player.get_world_3d().direct_space_state.intersect_ray(ray)
+		var room: float = middle.distance_to(found.position) - 0.3 if found else reach
+		if room > best + 0.1:
+			best = room
+			_talk_camera.position = middle + way * room
+	if not _talk_camera.is_inside_tree():
+		world.add_child(_talk_camera)
+	_talk_camera.fov = 52.0
+	_talk_camera.look_at(middle + Vector3.DOWN * 0.18)
+	_talk_camera.make_current()
+
+
+# --- The shop ----------------------------------------------------------------------
+
+func _enter_shop() -> void:
+	var stage: StringName = state.stage
+	place.close(stage == &"basement")
+	place.show_parsley(state.parsley)
+	_show_till()
+	match stage:
+		&"morning":
+			Sound.music(&"day")
+			_goal("Rano · Warzywniak", "Obsłuż panią Halinę")
+			_customer = Actor.create(world, &"halina", Vector3(-0.7, 0, 1.4), 0.0)
+			place.spots.counter.enabled = true
+			_later(0.6, func(): Sound.play(&"bell"))
+		&"gang":
+			Sound.music(&"day")
+			_goal("Rano · Warzywniak", "Ktoś wchodzi do sklepu")
+			_later(0.9, _gang_comes)
+		&"basement":
+			Sound.music(&"night")
+			_goal("Wieczór · Warzywniak", "Zejdź do piwnicy")
+			place.spots.cellar.enabled = true
+		&"epilogue":
+			Sound.music(&"day")
+			_goal("Następny poranek · Warzywniak", "Obsłuż panią Halinę")
+			_customer = Actor.create(world, &"halina", Vector3(-0.7, 0, 1.4), 0.0)
+			place.spots.counter.enabled = true
+			_later(0.6, func(): Sound.play(&"bell"))
+		&"done":
+			Sound.music(&"day")
+			_goal("Następny poranek · Warzywniak", "Sprawa załatwiona")
+			_finish()
+
+
+func _on_used(spot: String) -> void:
+	match spot:
+		"counter":
+			place.spots.counter.enabled = false
+			if state.stage == &"epilogue":
+				_talk(Lines.MORNING_AFTER, _after_reward, _customer)
+			else:
+				_talk(Lines.ORDER, _after_order, _customer)
+		"door":
+			place.spots.door.enabled = false
+			place.close(true)
+			Sound.play(&"shutter")
+			_save(&"basement")
+			_talk(Lines.CLOSING, func(_answer): _enter_shop())
+		"cellar":
+			_go("basement", "start")
+		"stairs":
+			_go("shop", "cellar")
+		"wardrobe":
+			_change_clothes()
+		"exit":
+			if state.outfit != &"tracksuit":
+				_talk(Lines.NOT_DRESSED)
+				return
+			player.combat.health = 100.0
+			_save(&"night")
+			_go("parking", "start")
+		"passage":
+			place.spots.passage.enabled = false
+			place.open_passage()
+			squad.prepare(place, player)
+			Sound.play(&"gate", player.global_position)
+		"soup":
+			_drink_soup()
+		"home":
+			player.combat.health = 100.0
+			state.outfit = &"apron"
+			_save(&"epilogue")
+			_go("shop", "start")
+
+
+func _after_order(answer: int) -> void:
+	state.sell_parsley()
+	state.tip = answer == 0
+	Sound.play(&"till")
+	place.show_parsley(state.parsley)
+	_show_till()
+	_save(&"gang")
+	hud.popup(player.global_position + Vector3(0, 1.7, 0.9), "+%d zł" % State.PRICE, GOLD, 30)
+	_talk(Lines.TIP if state.tip else Lines.NO_TIP, func(_answer):
+		_customer.walk(Vector3(0, 0, 3.6), 0.0, true)
+		_goal("Rano · Warzywniak", "Ktoś wchodzi do sklepu")
+		_later(1.9, _gang_comes), _customer)
+
+
+func _gang_comes() -> void:
+	Sound.play(&"bell")
+	Sound.music(&"night")
+	for i in 3:
+		var kind: StringName = [&"napastnik", &"ochroniarz", &"biegacz"][i]
+		var thug: Node3D = Actor.create(world, kind, Vector3(0, 0, 3.7), 0.0)
+		thug.walk(Vector3(-0.6 + [0.0, 1.25, -1.2][i], 0, 1.5 + [0.0, 0.35, 0.4][i]), i * 0.45)
+		_thugs.append(thug)
+	_later(1.7, func():
+		_talk(Lines.THREAT, func(_answer):
+			for i in 3:
+				_thugs[i].walk(Vector3(0, 0, 3.7), i * 0.35, true)
+			_goal("Rano · Warzywniak", "Zamknij sklep")
+			place.spots.door.enabled = true, _thugs[0]))
+
+
+func _after_reward(_answer: int) -> void:
+	if state.pay_reward():
+		Sound.play(&"till")
+		hud.popup(player.global_position + Vector3(0, 1.7, 0.9), "+%d zł" % State.REWARD, GOLD, 34)
+	_show_till()
+	_save(&"done")
+	_customer.walk(Vector3(0, 0, 3.6), 0.4, true)
+	Sound.play(&"victory")
+	_later(1.6, _finish)
+
+
+func _finish() -> void:
+	mode = &"over"
+	menu.summary = [
+		"„Awantura o pietruszkę” · koniec pierwszej sprawy",
+		"Czas: %d min %02d s" % [int(state.seconds) / 60, int(state.seconds) % 60],
+		"Celne ciosy: %d     Kontry: %d     Upadki: %d" % [state.hits, state.counters, state.falls],
+		"W kasie: %d zł     Trop: faktura numer 73" % state.money,
+	]
+	menu.open(&"over")
+	_grab_mouse(false)
+
+
+# --- The cellar ----------------------------------------------------------------------
+
+func _enter_basement() -> void:
+	Sound.music(&"night")
+	_show_till(false)
+	place.spots.stairs.enabled = true
+	place.spots.exit.enabled = true
+	if state.outfit == &"tracksuit":
+		place.take_suit()
+		_ready_to_leave()
+	else:
+		place.spots.wardrobe.enabled = true
+		_goal("Wieczór · Tajna piwnica", "Przebierz się przy szafie")
+
+
+func _change_clothes() -> void:
+	place.spots.wardrobe.enabled = false
+	state.outfit = &"tracksuit"
+	place.take_suit()
+	_dress()
+	Sound.play(&"zip")
+	_save(&"basement")
+	_talk(Lines.DRESSED, func(_answer): _ready_to_leave())
+
+
+func _ready_to_leave() -> void:
+	hud.hints = true
+	_goal("Wieczór · Tajna piwnica", "Rozgrzej się lub wyjdź na podwórko")
+
+
+# --- The car park ----------------------------------------------------------------------
+
+func _enter_parking() -> void:
+	Sound.music(&"night")
+	_show_till(false)
+	hud.hints = true
+	place.show_soup(false)
+	match state.stage:
+		&"night":
+			_goal("Noc · Podwórko", "Dostań się na parking: brama albo furtka" if state.tip else "Wejdź na parking przez bramę")
+			place.spots.passage.enabled = state.tip
+			for member in place.GANG:
+				squad.add(member[0], member[1], member[2])
+		&"boss":
+			_goal("Noc · Parking", "Znajdź szefa parkingu")
+			_wait_for_boss()
+		&"return":
+			_goal("Noc · Parking", "Wróć do warzywniaka")
+			place.spots.home.enabled = true
+
+
+func _on_joined(foe: Node3D) -> void:
+	foe.wounded.connect(_on_wounded)
+	foe.beaten.connect(func(_foe): _say_something(&"beaten", 0.6))
+
+
+func _on_cleared() -> void:
+	if state.stage == &"night":
+		_save(&"boss")
+		_goal("Noc · Parking", "Znajdź szefa parkingu")
+		_later(1.0, _wait_for_boss)
+	elif state.stage == &"boss":
+		Sound.music(&"night")
+		_save(&"return")
+		_later(1.7, func():
+			_talk(Lines.BOSS_BEATEN, func(_answer):
+				_goal("Noc · Parking", "Wróć do warzywniaka")
+				place.spots.home.enabled = true, boss))
+
+
+func _wait_for_boss() -> void:
+	place.show_soup(not state.soup)
+	squad.watching = false
+	squad.alerted = false
+	boss = squad.add(&"janusz", place.BOSS_AT, PI)
+	boss.crashed.connect(_on_crash)
+	hud.boss = boss
+
+
+func _meet_boss() -> void:
+	player.combat.focus = null
+	_talk(Lines.BOSS, func(_answer):
+		Sound.music(&"boss")
+		_goal("Noc · Parking", "Pokonaj Janusza Betona")
+		hud.toast("Gdy opuści bark, zejdź mu z drogi. Najlepiej, żeby miał za tobą coś twardego.")
+		squad.alert(), boss)
+
+
+func _drink_soup() -> void:
+	place.show_soup(false)
+	state.soup = true
+	player.combat.health = 100.0
+	player.combat.stamina = 100.0
+	Sound.play(&"soup")
+	hud.popup(player.global_position + Vector3.UP * 1.9, "Moc rosołu!", GOLD, 30)
+	_say_something(&"soup", 1.0)
+	_save(state.stage)
+
+
+# --- Feedback ----------------------------------------------------------------------
+
+func _on_struck(target: Node3D, hit: Dictionary, result: StringName) -> void:
+	if result == &"blocked":
+		_freeze(0.03)
+		return
+	state.hits += 1
+	if target.name == "Dummy":
+		hud.popup(target.global_position + Vector3.UP * 1.9, "%d" % roundi(hit.damage), GOLD if hit.counter else PAPER, 30 if hit.heavy else 24)
+	_freeze(0.09 if hit.heavy or hit.counter else 0.045)
+	player.camera.shake(0.7 if hit.heavy or hit.counter else 0.28)
+
+
+func _on_wounded(foe: Node3D, amount: float, result: StringName) -> void:
+	var at := foe.global_position + Vector3.UP * 1.75
+	if result == &"blocked":
+		hud.popup(at, "blok", Color("9fb0d0"), 20)
+	else:
+		hud.popup(at, "%d" % roundi(amount), GOLD if amount >= 18.0 else PAPER, 34 if amount >= 18.0 else 25)
+
+
+func _on_hurt(amount: float, result: StringName) -> void:
+	var at := player.global_position + Vector3.UP * 1.8
+	match result:
+		&"parried":
+			state.counters += 1
+			hud.popup(at, "KONTRA!", GOLD, 34)
+			Sound.play(&"parry")
+			_slow_down(0.32, 0.3)
+			_say_something(&"counter", 0.45)
+		&"blocked":
+			Sound.play(&"block")
+			player.camera.shake(0.3)
+		_:
+			if result == &"broken":
+				hud.popup(at, "Garda przełamana", Color("ff8a5c"), 24)
+			Sound.play(&"hurt")
+			hud.pain(clampf(amount / 22.0, 0.35, 1.0))
+			player.camera.shake(clampf(amount / 20.0, 0.4, 1.2))
+			_freeze(0.06)
+
+
+func _on_crash(at: Vector3) -> void:
+	player.camera.shake(1.4)
+	hud.popup(at + Vector3.UP * 2.0, "ŁUP!", GOLD, 44)
+	_say_something(&"crash", 0.8)
+
+
+func _on_defeated() -> void:
+	mode = &"fallen"
+	state.falls += 1
+	Sound.music(&"")
+	Sound.play(&"defeat")
+	_slow_down(0.4, 0.6)
+	_later(1.5, func():
+		menu.open(&"fallen")
+		_grab_mouse(false))
+
+
+func _say_something(about: StringName, chance: float) -> void:
+	if randf() < chance:
+		hud.bark(Lines.BARKS[about].pick_random())
+
+
+## A few frames of near stillness give a hit its weight.
+func _freeze(seconds: float) -> void:
+	_slow_down(0.05, seconds)
+
+
+func _slow_down(scale: float, seconds: float) -> void:
+	Engine.time_scale = scale
+	_slow = maxf(_slow, seconds)
+
+
+func _normal_speed() -> void:
+	_slow = 0.0
+	Engine.time_scale = 1.0

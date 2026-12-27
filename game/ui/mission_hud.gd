@@ -1,0 +1,348 @@
+extends Control
+## Everything drawn over the mission: goal, vitals, enemy bars, hints and dialogue.
+
+const INK := Color("11162eef")
+const GOLD := Color("ffba4a")
+const PAPER := Color("fff5d9")
+const RED := Color("f03946")
+const TEAL := Color("3fd0c0")
+const MARGIN := 24.0
+const LETTERS_PER_SECOND := 70.0
+
+var player: CharacterBody3D
+var squad: Node
+var boss: Node3D
+var gamepad := false
+var active := false
+var show_vitals := false
+var objective := ""
+var place := ""
+var prompt := ""
+var money := -1
+var parsley := 0
+var hints := false
+## Darkness over the whole screen while changing places.
+var fade := 0.0
+var choices: Array = []
+var choice := 0
+
+var _bold := FontVariation.new()
+var _lines: Array = []
+var _done: Callable
+var _speaker := ""
+var _wrapped: PackedStringArray = []
+var _letters := 0.0
+var _length := 0
+var _popups: Array[Dictionary] = []
+var _toast := ""
+var _toast_age := INF
+var _pain := 0.0
+var _shown_health := 100.0
+var _boss_health := 1.0
+var _bark := ""
+var _bark_age := INF
+
+
+func _ready() -> void:
+	_bold.base_font = ThemeDB.fallback_font
+	_bold.variation_embolden = 0.65
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func talking() -> bool:
+	return not _lines.is_empty()
+
+
+## Lines are [speaker, text] or [speaker, text, [answers]]. `done` gets the last answer.
+func say(lines: Array, done := Callable()) -> void:
+	_lines = lines.duplicate()
+	_done = done
+	choice = 0
+	_open_line()
+
+
+func hush() -> void:
+	_lines.clear()
+	choices = []
+	_done = Callable()
+
+
+func _open_line() -> void:
+	var line: Array = _lines[0]
+	_speaker = line[0]
+	choices = line[2] if line.size() > 2 else []
+	if choices:
+		choice = 0
+	_wrapped = _wrap(line[1], minf(size.x - 160, 860) - 64, 23)
+	_letters = 0.0
+	_length = 0
+	for row in _wrapped:
+		_length += row.length()
+
+
+## The first press completes the line, the next one moves on.
+func advance() -> void:
+	if _letters < _length:
+		_letters = _length
+		return
+	_lines.pop_front()
+	if _lines:
+		_open_line()
+		return
+	choices = []
+	var done := _done
+	_done = Callable()
+	if done.is_valid():
+		done.call(choice)
+
+
+func move_choice(step: int) -> void:
+	if choices and _letters >= _length:
+		choice = posmod(choice + step, choices.size())
+
+
+func toast(text: String) -> void:
+	_toast = text
+	_toast_age = 0.0
+
+
+## A short remark from Gienia during a fight. It doesn't stop the game.
+func bark(text: String) -> void:
+	if _bark_age > 4.0:
+		_bark = text
+		_bark_age = 0.0
+
+
+func popup(at: Vector3, text: String, tint: Color, pixels := 24) -> void:
+	_popups.append({"at": at, "text": text, "tint": tint, "size": pixels, "age": 0.0, "drift": randf_range(-24, 24)})
+	if _popups.size() > 24:
+		_popups.pop_front()
+
+
+func pain(strength: float) -> void:
+	_pain = maxf(_pain, strength)
+
+
+func _process(delta: float) -> void:
+	_letters += delta * LETTERS_PER_SECOND
+	_pain = move_toward(_pain, 0.0, delta * 1.5)
+	_toast_age += delta
+	_bark_age += delta
+	for item in _popups:
+		item.age += delta
+	_popups = _popups.filter(func(item): return item.age < 0.9)
+	if player:
+		_shown_health = move_toward(_shown_health, player.combat.health, delta * 70.0)
+	if is_instance_valid(boss):
+		_boss_health = move_toward(_boss_health, boss.health / boss.max_health, delta * 0.4)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if active:
+		_edges()
+		_over_heads()
+		_goal()
+		if show_vitals and player and not _lines:
+			_vitals()
+		if is_instance_valid(boss) and boss.awake and boss.health > 0.0:
+			_boss_bar()
+		if _lines:
+			_dialogue()
+		else:
+			_prompt()
+			_remark()
+		_notice()
+	if fade > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.09, fade))
+
+
+func _plate(at: Vector2, width: float, height: float, tint: Color) -> void:
+	var skew := height * 0.2
+	draw_colored_polygon(PackedVector2Array([
+		at + Vector2(skew, 0), at + Vector2(width + skew, 0),
+		at + Vector2(width, height), at + Vector2(0, height),
+	]), tint)
+
+
+func _text(at: Vector2, text: String, pixels: int, tint: Color, bold := true) -> void:
+	draw_string(_bold if bold else ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, tint)
+
+
+func _middle(y: float, text: String, pixels: int, tint: Color) -> void:
+	draw_string_outline(_bold, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, 8, Color("11162ecc"))
+	draw_string(_bold, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, tint)
+
+
+func _width(text: String, pixels: int, bold := true) -> float:
+	return (_bold if bold else ThemeDB.fallback_font).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+
+
+func _wrap(text: String, width: float, pixels: int) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	var row := ""
+	for word in text.split(" "):
+		var longer := word if row == "" else row + " " + word
+		if _width(longer, pixels, false) > width and row != "":
+			rows.append(row)
+			row = word
+		else:
+			row = longer
+	rows.append(row)
+	return rows
+
+
+func _goal() -> void:
+	if objective == "":
+		return
+	var width := maxf(_width(objective, 22), _width(place, 15)) + 70
+	_plate(Vector2(MARGIN, MARGIN), width, 74, INK)
+	_plate(Vector2(MARGIN, MARGIN), 6, 74, RED)
+	_plate(Vector2(MARGIN + 10, MARGIN), 3, 74, GOLD)
+	_text(Vector2(MARGIN + 36, MARGIN + 28), place, 15, GOLD)
+	_text(Vector2(MARGIN + 31, MARGIN + 57), objective, 22, PAPER)
+	if money >= 0:
+		var purse := "%d zł" % money
+		var stock := "pietruszka: %d" % parsley
+		var wide := _width(purse, 24) + _width(stock, 17) + 76
+		_plate(Vector2(size.x - wide - MARGIN - 10, MARGIN), wide, 48, INK)
+		_text(Vector2(size.x - wide - MARGIN + 14, MARGIN + 32), purse, 24, GOLD)
+		_text(Vector2(size.x - wide - MARGIN + 38 + _width(purse, 24), MARGIN + 31), stock, 17, PAPER)
+
+
+func _bar(at: Vector2, width: float, height: float, share: float, tint: Color, ghost := 0.0) -> void:
+	_plate(at - Vector2(3, 3), width + 6, height + 6, Color("0a0e1fdd"))
+	if ghost > share:
+		_plate(at, width * ghost, height, Color("fff5d9aa"))
+	if share > 0.005:
+		_plate(at, width * share, height, tint)
+
+
+func _vitals() -> void:
+	var combat: Node = player.combat
+	var at := Vector2(MARGIN, size.y - 118)
+	_plate(at, 372, 92, INK)
+	_plate(at, 6, 92, RED)
+	_text(at + Vector2(32, 24), "GIENIA", 16, GOLD)
+	var weapon: Dictionary = combat.Weapons.DATA[combat.weapon]
+	var label: String = weapon.name
+	_text(at + Vector2(362 - _width(label, 16), 24), label, 16, PAPER)
+	var low: bool = combat.health < 30.0
+	var tint := RED if not low else RED.lerp(PAPER, 0.35 + 0.35 * sin(Time.get_ticks_msec() * 0.012))
+	_bar(at + Vector2(27, 34), 318, 19, combat.health / 100.0, tint, _shown_health / 100.0)
+	_bar(at + Vector2(22, 64), 268, 10, combat.stamina / 100.0, TEAL if combat.stamina > 25 else GOLD)
+	if combat.counter > 0.0:
+		_middle(size.y * 0.7, "KONTRA!", 30, GOLD)
+
+
+func _boss_bar() -> void:
+	# Right of the goal in the top row, also at 16:9.
+	var width := minf(620, size.x - 480)
+	var at := Vector2(size.x - width - MARGIN - 12, 58)
+	_plate(at + Vector2(-20, -34), width + 34, 62, INK)
+	_text(at + Vector2(4, -13), "JANUSZ BETON · król strzeżonego parkingu", 18, GOLD)
+	_bar(at, width, 18, boss.health / boss.max_health, Color("b9c3cf") if boss.state != boss.State.DAZED else GOLD, _boss_health)
+
+
+func _over_heads() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return
+	if squad:
+		for foe in squad.members:
+			if foe == boss or foe.health <= 0.0 or not foe.awake:
+				continue
+			var head: Vector3 = foe.global_position + Vector3.UP * 1.95 * foe.data.size
+			if camera.is_position_behind(head):
+				continue
+			var at := camera.unproject_position(head)
+			_bar(at - Vector2(30, 0), 60, 6, foe.health / foe.max_health, GOLD if foe.shielded() else RED)
+		if player and is_instance_valid(player.combat.focus):
+			var chest: Vector3 = player.combat.focus.global_position + Vector3.UP * 1.15
+			if not camera.is_position_behind(chest):
+				draw_arc(camera.unproject_position(chest), 13, 0, TAU, 24, GOLD, 2.5, true)
+	for item in _popups:
+		if camera.is_position_behind(item.at):
+			continue
+		var spot := camera.unproject_position(item.at) + Vector2(item.drift * item.age, -64 * item.age)
+		var tint: Color = item.tint
+		tint.a = clampf((0.9 - item.age) * 3.0, 0, 1)
+		var pixels: int = item.size
+		spot.x -= _width(item.text, pixels) / 2
+		draw_string_outline(_bold, spot, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, 7, Color(0.05, 0.07, 0.15, tint.a))
+		draw_string(_bold, spot, item.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, tint)
+
+
+func _prompt() -> void:
+	var y := size.y - 156
+	if prompt != "":
+		var key := "A" if gamepad else "E"
+		var width := _width(prompt, 21) + 88
+		var at := Vector2((size.x - width) / 2, y - 60)
+		_plate(at, width, 44, INK)
+		_plate(at + Vector2(6, 6), 34, 32, GOLD)
+		_text(at + Vector2(20, 30), key, 20, Color("11162e"))
+		_text(at + Vector2(62, 30), prompt, 21, PAPER)
+	if hints and (not is_instance_valid(boss) or not boss.awake):
+		var keys := ["LS", "ruch", "X", "cios", "RB", "ciężki", "LT", "blok / kontra", "B", "unik", "→", "broń", "R3", "cel"] if gamepad \
+				else ["LPM", "cios", "F", "ciężki", "PPM", "blok / kontra", "Spacja", "unik", "Q", "broń", "Tab", "cel"]
+		var total := 0.0
+		for i in keys.size():
+			total += _width(keys[i], 16, i % 2 == 0) + (9 if i % 2 == 0 else 24)
+		var pen := Vector2(maxf(size.x - total - 40, 420), size.y - 42)
+		_plate(pen - Vector2(24, 27), total + 26, 42, INK)
+		for i in keys.size():
+			_text(pen, keys[i], 16, GOLD if i % 2 == 0 else PAPER, i % 2 == 0)
+			pen.x += _width(keys[i], 16, i % 2 == 0) + (9 if i % 2 == 0 else 24)
+
+
+func _remark() -> void:
+	if _bark_age < 2.6:
+		_middle(size.y - 170, "„%s”" % _bark, 23, PAPER)
+
+
+func _notice() -> void:
+	if _toast_age < 2.8:
+		var alpha := clampf(minf(_toast_age * 5.0, (2.8 - _toast_age) * 3.0), 0, 1)
+		var width := _width(_toast, 20) + 60
+		_plate(Vector2((size.x - width) / 2, 116), width, 42, Color(INK, INK.a * alpha))
+		draw_string(_bold, Vector2(0, 144), _toast, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(GOLD, alpha))
+
+
+func _dialogue() -> void:
+	var width := minf(size.x - 160, 860)
+	var height := 74.0 + _wrapped.size() * 31 + (choices.size() * 36 + 10 if choices and _letters >= _length else 0)
+	var at := Vector2((size.x - width) / 2, size.y - height - 40)
+	draw_rect(Rect2(at, Vector2(width, height)), INK)
+	draw_rect(Rect2(at, Vector2(7, height)), RED)
+	var tag := _width(_speaker, 19) + 44
+	_plate(at + Vector2(18, -18), tag, 36, RED if _speaker == "Gienia" else GOLD)
+	_text(at + Vector2(39, 7), _speaker, 19, PAPER if _speaker == "Gienia" else Color("11162e"))
+	var left := int(_letters)
+	for i in _wrapped.size():
+		if left <= 0:
+			break
+		_text(at + Vector2(34, 52 + i * 31), _wrapped[i].left(left), 23, PAPER, false)
+		left -= _wrapped[i].length()
+	if _letters < _length:
+		return
+	if not choices:
+		_text(at + Vector2(width - 92, height - 16), "%s  dalej" % ("A" if gamepad else "E"), 16, GOLD)
+	for i in choices.size():
+		var row := at + Vector2(34, 58 + _wrapped.size() * 31 + i * 36)
+		if i == choice:
+			_plate(row + Vector2(-4, 0), width - 66, 32, Color("ffba4a2e"))
+			_text(row + Vector2(6, 23), ">", 20, GOLD)
+		_text(row + Vector2(28, 23), choices[i], 20, GOLD if i == choice else PAPER, i == choice)
+
+
+func _edges() -> void:
+	if _pain <= 0.0:
+		return
+	var strong := Color(0.85, 0.05, 0.12, 0.4 * _pain)
+	var clear := Color(strong, 0.0)
+	var depth := size.y * 0.24
+	for side in [[Vector2.ZERO, Vector2(size.x, 0), Vector2(0, depth)], [Vector2(0, size.y), size, Vector2(0, -depth)],
+			[Vector2.ZERO, Vector2(0, size.y), Vector2(depth, 0)], [Vector2(size.x, 0), size, Vector2(-depth, 0)]]:
+		draw_polygon(PackedVector2Array([side[0], side[1], side[1] + side[2], side[0] + side[2]]),
+				PackedColorArray([strong, strong, clear, clear]))

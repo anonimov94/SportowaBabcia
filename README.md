@@ -1,0 +1,111 @@
+# Sportowa Babcia
+## Część I – Warzywniak po zmroku
+
+Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.7.2. Rano sprzedajesz pietruszkę i odmawiasz haraczu. W piwnicy wkładasz czerwony dres, a po zmroku idziesz na parking rozmówić się z ludźmi Kartelu i Januszem Betonem. Przejście trwa kilka minut.
+
+![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
+
+![Pani Halina opowiada przy ladzie o nocnej dostawie](docs/sklep.webp)
+
+### Uruchomienie
+
+Otwórz [game/project.godot](game/project.godot) w **Godot 4.7.2 Standard** i naciśnij **F5**. Możesz też uruchomić grę z głównego katalogu repozytorium.
+
+```sh
+godot --path game
+```
+
+W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Kontynuuj** wraca do ostatniego zapisu. **Rozgrzewka na torze** to wcześniejsza trasa z S01 i trening przy manekinie.
+
+| Czynność | Klawiatura i mysz | Pad w układzie Xbox |
+|---|---|---|
+| Ruch względem kamery | W, A, S, D | Lewa gałka |
+| Kamera | Mysz lub strzałki | Prawa gałka |
+| Sprint / cichy chód | Shift / C | RT / LB |
+| Lekki cios, do trzech w serii | Lewy przycisk myszy | X |
+| Ciężki cios, przełamuje gardę | F | RB |
+| Blok, a tuż przed ciosem kontra | Prawy przycisk myszy | LT |
+| Unik | Spacja | B |
+| Torebka / laska | Q | Krzyżak w prawo |
+| Pilnowanie celu | Tab lub środkowy przycisk | R3 |
+| Użycie i rozmowa | E | A |
+| Pauza | Esc | Start |
+| Tor: trening / od początku | T / R | Back / Y |
+| Tor: menu główne | Esc, potem M | Start, potem Back |
+
+Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, teraz jest **C**.
+
+**Podpowiedzi.** Wykrzyknik nad głową zapowiada cios. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
+
+W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
+
+### Postępy i pozostałe prace
+
+| Etap | Stan |
+|---|---|
+| S01 · Ruch i kamera | Działa. Trasa w teście ukończona 3/3. |
+| S02–S04 · Walka | Torebka i laska, seria, ciężki cios, blok, unik, kontra i trzy typy przeciwników. |
+| S05–S08 · Misja | Sklep, piwnica, podwórko, parking, dwie drogi, boss, zapis i jednorazowa nagroda. |
+| S09 · Docelowa oprawa | Otwarte. Gienia i reszta postaci to robocze modele zbudowane w kodzie. |
+| S10 · Menu i ustawienia | Działają. W menu jest tytuł z liter, bo pliku z logotypem nie ma w repozytorium. |
+| S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
+| S12 · Odbiór | Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
+
+[Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
+
+### Co dalej po pierwszej misji?
+
+W [planie kampanii S13–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
+
+### Testy
+
+W katalogu repozytorium uruchom testy. Poprawny wynik to komunikaty `OK` i kod wyjścia 0. Po pobraniu repozytorium najpierw wykonaj `godot --headless --path game --import`.
+
+```sh
+godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
+```
+
+| Nazwa | Co sprawdza |
+|---|---|
+| `locomotion` | Prędkości, skos, zwrot, hamowanie, stopień i kolizje. |
+| `course` | Trasę 3/3, kamerę, pauzę i symulowane osie pada. |
+| `training` | Przejścia tor–trening–menu i walkę z symulowanego pada. |
+| `strike` | Po 10 ciosów każdą bronią, jedno trafienie na zamach, zasięg i serię. |
+| `defense` | Brak obrony, blok, unik, kontrę, wyczerpanie i porażkę. |
+| `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
+| `boss` | Szarżę, odsłonięcie i trzy pojedynki. |
+| `state` | Zapis, kopię zapasową, uszkodzony plik i jednorazową nagrodę. |
+| `sound` | Komplet nagrań, osobne głośności i cichą muzykę w tle. |
+| `mission` | Całą misję od menu do rozliczenia, z odczytami i porażką. Dodaj `-- 73 tip` dla skrótu albo `-- 73 gate` dla bramy. |
+| `restart` | Zapis i ustawienia po zamknięciu programu. Uruchom dwa razy: z `-- zapis`, potem z `-- odczyt`. |
+
+W testach `enemies` i `boss` walczy prosty automat, który może przegrać pojedyncze starcie. Liczba po `--` zmienia przebieg losowy.
+
+Zrzuty głównych scen i pomiar płynności wymagają karty graficznej.
+
+```sh
+godot --path game --fixed-fps 60 --resolution 2560x1080 --script res://tests/shots.gd -- KATALOG
+godot --path game --disable-vsync --resolution 2560x1080 --script res://tests/perf_probe.gd
+```
+
+**Próba ręczna.** Przejdź misję raz na klawiaturze z myszą i raz na fizycznym padzie. Oceń czytelność zapowiedzi ciosów, wygodę uniku i kontry, zachowanie kamery przy ścianach oraz głośność muzyki.
+
+### Eksport
+
+Zainstaluj oficjalne szablony eksportu **4.7.2.stable**. Utwórz katalogi `build/linux`, `build/windows` i `build/web`. Z głównego katalogu repozytorium uruchom wybrane polecenia.
+
+```sh
+godot --headless --path game --import
+godot --headless --path game --export-release "Linux"
+godot --headless --path game --export-release "Windows Desktop"
+godot --headless --path game --export-release "Web"
+python3 -m http.server 3000 --bind 127.0.0.1 --directory build/web
+```
+
+Po ostatnim poleceniu otwórz [localhost na porcie 3000](http://127.0.0.1:3000). Wersja Web korzysta z jednego wątku i nie była uruchamiana od czasu dodania misji. Wersje dla Linuksa i Windows zawierają dane gry w pliku wykonywalnym x86-64.
+
+### Zasoby
+
+Modele robocze, ruch, miejsca, oznaczenia i interfejs powstały na potrzeby projektu w GDScript. Wszystkie efekty i utwory wylicza skrypt [tools/make_audio.py](tools/make_audio.py) (Python z numpy), bez cudzych nagrań i sampli. Zrzuty pochodzą z gry. Projekt używa domyślnego fontu silnika. Przy dystrybucji dołącz [licencję Godot i informacje o komponentach](https://godotengine.org/license/).
+
+[Projekt misji](docs/GDD.md) · [Oryginalny opis](docs/BRIEF.md) · [Wyniki prób i kolejne zadania](PLAN.md)
