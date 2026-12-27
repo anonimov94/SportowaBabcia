@@ -2,13 +2,13 @@
 
 [Stan gry i sesje S01–S12](../PLAN.md) · [Pierwsza misja](GDD.md) · [Opis gry](BRIEF.md)
 
-**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13, S14 i S15 są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S16.
+**Propozycja na okres po odbiorze prototypu.** Poniższe misje, mechaniki i kwoty są pomysłami do sprawdzenia w grze. Numeracja S13–S37 określa kolejność prac. S13, S14, S15 i Album Gieni (A1–A5) są gotowe, wyniki prób zapisano w [dzienniku](../PLAN.md). Najbliższe zadanie z tej listy to S16.
 
 Pomysły na broń, umiejętności, bazar i rozdziały S25–S37 pochodzą z rozmowy z ChatGPT z 27.12.2026. Wybór i dopasowanie do działającej gry są nasze. Na końcu jest lista tego, co odrzuciliśmy.
 
-**Granica zakresu.** Do 27.12.2026 obowiązywała zasada „najpierw cały bazar”. Tego dnia padła prośba o kolejne poziomy, zarobki, respekt na osiedlu, chodzik na broń i o to, żeby Gienia opowiadała przez misje o swoim życiu. Dlatego przed resztą bazaru powstaje **Album Gieni**, opisany niżej. S16 i S17 czekają bez zmian.
+**Granica zakresu.** Do 27.12.2026 obowiązywała zasada „najpierw cały bazar”. Tego dnia padła prośba o kolejne poziomy, zarobki, respekt na osiedlu, chodzik na broń i o to, żeby Gienia opowiadała przez misje o swoim życiu. Dlatego przed resztą bazaru powstał **Album Gieni**, opisany niżej. S16 i S17 czekają bez zmian.
 
-## Album Gieni · A1–A5
+## Album Gieni · A1–A5, gotowe
 
 > „Pani redaktor pyta, skąd u mnie taka kondycja. Pani siada, naleję kompotu. Tylko proszę nie nagrywać, bo kto inny ma tajemnice, a kto inny trofea.”
 
@@ -164,7 +164,7 @@ Danka jest cięższa, zastępuje drogę i atakuje z przodu. Baśka jest szybka, 
 
 ## S18–S20 · Słoiki zwrotne
 
-*Król Działkowców, zraszacze i przywrócenie wody powstają w A3. Poniżej zostają pomysły na wersję z torbą pełną słoików i drugą drogą.*
+*Król Działkowców, zraszacze i przywrócenie wody są gotowe od A3. Poniżej zostają pomysły na wersję z torbą pełną słoików i drugą drogą.*
 
 **Ogródki działkowe.** Pani Halina z siedemnastki poznała pieczątkę. Ktoś pobiera od działkowców opłatę za wodę, choć zawór jest zakręcony od tygodnia. Halina otworzy furtkę od zaplecza, jeśli Gienia przyniesie jej słoiki na przetwory.
 
@@ -176,7 +176,7 @@ Danka jest cięższa, zastępuje drogę i atakuje z przodu. Baśka jest szybka, 
 
 ## S21–S24 · Cisza nocna
 
-*DJ Sebix, suwak i świecące pasy powstają w A5. Poniżej zostają pomysły na magazyn, deszcz i nagranie.*
+*DJ Sebix, suwak i świecące pasy są gotowe od A5. Poniżej zostają pomysły na magazyn, deszcz i nagranie.*
 
 **Podwórko i garaże.** Kartel pod osłoną osiedlowej imprezy wywozi dokumenty z lokali. Gienia od razu rozpoznaje głos DJ-a Sebixa. Co środę kupuje u niej jednego pora i prosi o fakturę na nagłośnienie.
 
@@ -212,7 +212,7 @@ Każda broń zmienia zasady starcia i ma wadę. Oferta pojawia się w zeszycie, 
 |---|---:|---|---|---|
 | Spojrzenie dezaprobaty | 25 | Lekcy wrogowie przed Gienią przerywają atak i spuszczają wzrok | Nie działa na bossów ani na wrogów za plecami | S24, wyćwiczone na klientach, którzy ugniatają pomidory |
 | Koniec dyskusji | 100 | Widowiskowe zakończenie walki z osłabionym wrogiem | Pudło zużywa cały Rozmach | S24, po podsumowaniu trzech spraw |
-| Pośpiech na autobus | 25 | Doskok przez pół areny w jednym kierunku | Nie da się skręcić ani zatrzymać | S31, kolejarz Władek |
+| Pośpiech na autobus (prostsza wersja działa od A2 jako cios ze sprintu) | 25 | Doskok przez pół areny w jednym kierunku | Nie da się skręcić ani zatrzymać | S31, kolejarz Władek |
 | Babcia Sensei | 40 | Po kontrze świat zwalnia na chwilę | Spóźniony blok zabiera 5 Rozmachu | S33, Dziadek Zenon |
 
 „Moc rosołu” pozostaje posiłkiem z S21, a „Mistrzyni trzepaka” ruchem z S19. „Torebka przeznaczenia”, „Laska sprawiedliwości”, „Emerytalny szał” i „Promocja stulecia” to cztery odmiany szybkiej serii. Wrócimy do nich, jeśli cztery powyższe umiejętności okażą się za mało.

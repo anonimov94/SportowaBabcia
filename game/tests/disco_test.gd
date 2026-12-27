@@ -1,4 +1,4 @@
-extends "res://tests/mission_test.gd"
+extends "res://tests/album_test.gd"
 ## The disco of block B: strips that warn before they boom, loudspeakers, blows on the beat
 ## and DJ Sebix with his slider. The whole evening is played with keys.
 
@@ -66,26 +66,6 @@ func _whole() -> void:
 	_check(not main.menu.next_day, "Na razie to koniec albumu")
 
 
-## Walks to the front of a column and hits it until it falls.
-func _break_down(speaker: Node3D) -> void:
-	var front := speaker.global_position + speaker.global_basis.z * 1.15
-	for i in 20:
-		if speaker.health <= 0.0:
-			return
-		combat.health = 100.0
-		if player.global_position.distance_to(front) > 0.6:
-			await _walk_to(front, 0.4)
-		var way := speaker.global_position - player.global_position
-		player.camera.yaw = atan2(-way.x, -way.z)
-		_key(KEY_W, true)
-		await _ticks(4)
-		_key(KEY_W, false)
-		for j in 6:
-			await _click()
-			await _ticks(16)
-	_check(speaker.health <= 0.0, "Kolumna pada, zostało %.0f" % speaker.health)
-
-
 func _alone() -> void:
 	await _start(&"yard")
 	squad.watching = false
@@ -145,6 +125,7 @@ func _press_guard(pressed: bool) -> void:
 
 func _meet_sebix() -> Node3D:
 	await _start(&"sebix")
+	_check(main.place.speakers.all(func(speaker): return speaker._fall == 1.0 and speaker.health == 0.0), "Uciszone kolumny już leżą, bez hałasu na wejściu")
 	await _wait(120, func(): return main.boss != null)
 	await _walk_to(Vector3(0, 0, -1.6))
 	await _talk(0)
@@ -187,7 +168,8 @@ func _slider() -> void:
 	sebix._until_drop = 0.0
 	_check(await _wait(900, func(): combat.health = 100.0; return sebix.calling), "Sebix podnosi suwak")
 	sebix.take_hit({"damage": 5.0, "push": 1.0, "from": player.global_position})
-	_check(sebix.calling, "Lekki cios nie przerywa")
+	sebix.take_hit({"damage": 5.0, "push": 1.0, "from": player.global_position, "finisher": true})
+	_check(sebix.calling, "Lekki cios nie przerywa, nawet ostatni w serii")
 	sebix.take_hit({"damage": 5.0, "push": 1.0, "from": player.global_position, "heavy": true})
 	_check(sebix.state == sebix.State.DAZED, "Mocny cios przerywa")
 	await _ticks(100)

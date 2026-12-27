@@ -29,7 +29,7 @@ func enter() -> void:
 	_dice.randomize()
 	if state.stage == &"sebix":
 		for speaker in place.speakers:
-			speaker.take_hit({"damage": 999.0, "from": Vector3.ZERO})
+			speaker.lie_down()
 		bring_walker(Vector3(-1.6, 0, 5.4), 0.0)
 		_wait_for_sebix()
 		return

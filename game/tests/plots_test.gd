@@ -111,7 +111,7 @@ func _slip() -> void:
 	before = king.health
 	king.state = king.State.APPROACH
 	king.take_hit({"damage": 10.0, "push": 1.0, "from": player.global_position})
-	_check(absf(before - king.health - 5.0) < 0.1, "Na suchym brzuch chroni: %.1f" % (before - king.health))
+	_check(absf(before - king.health - 4.5) < 0.1, "Na suchym brzuch chroni: %.1f" % (before - king.health))
 
 
 func _in_the_jet(guard: bool) -> float:
@@ -160,7 +160,8 @@ func _shout() -> void:
 	king._until_call = 0.0
 	_check(await _wait(600, func(): combat.health = 100.0; return king.calling), "Król woła wodę")
 	king.take_hit({"damage": 6.0, "push": 1.0, "from": player.global_position})
-	_check(king.calling, "Lekki cios nie przerywa")
+	king.take_hit({"damage": 6.0, "push": 1.0, "from": player.global_position, "finisher": true})
+	_check(king.calling, "Lekki cios nie przerywa, nawet ostatni w serii")
 	king.take_hit({"damage": 6.0, "push": 1.0, "from": player.global_position, "heavy": true})
 	_check(not king.calling, "Mocny cios przerywa wołanie")
 	await _ticks(90)

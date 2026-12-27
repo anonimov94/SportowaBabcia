@@ -458,8 +458,10 @@ func _notice() -> void:
 	if _toast_age < 2.8:
 		var alpha := clampf(minf(_toast_age * 5.0, (2.8 - _toast_age) * 3.0), 0, 1)
 		var width := _width(_toast, 20) + 60
-		_plate(Vector2((size.x - width) / 2, 116), width, 42, Color(INK, INK.a * alpha))
-		draw_string(_bold, Vector2(0, 144), _toast, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(GOLD, alpha))
+		# Below the gauge when a boss pushes it down, and below the prompt if there is one.
+		var low := 0.0 if not gauge or not is_instance_valid(boss) else 96.0 if prompt else 48.0
+		_plate(Vector2((size.x - width) / 2, 116 + low), width, 42, Color(INK, INK.a * alpha))
+		draw_string(_bold, Vector2(0, 144 + low), _toast, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(GOLD, alpha))
 
 
 func _dialogue() -> void:

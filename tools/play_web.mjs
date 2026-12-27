@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { dropProfile, launch, newProfile, serve, sleep } from "./chrome.mjs";
 
 const [folder, pictures, only] = process.argv.slice(2);
-const VISITS = [["dzien1", "dzien2", "bazar"], ["dzien1_tip"], ["warianty"], ["mysz"]];
+const VISITS = [["dzien1", "dzien2", "bazar", "album1", "album2"], ["dzien1_tip"], ["warianty"], ["mysz"]];
 const LIMIT = 170;
 
 async function answer(page, request) {

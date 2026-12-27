@@ -95,13 +95,13 @@ func _approach(offset: Vector3, delta: float) -> Vector3:
 func _weakness() -> float:
 	if state == State.DAZED:
 		return 1.7
-	return 1.0 if state in [State.STAGGER, State.RECOVER] else 0.5
+	return 1.0 if state in [State.STAGGER, State.RECOVER] else 0.45
 
 
 func _shaken(hit: Dictionary, heavy: bool) -> void:
 	if state == State.DAZED:
 		return
-	if state == State.RING and (heavy or hit.get("counter", false) or hit.get("finisher", false)):
+	if state == State.RING and (heavy or hit.get("counter", false)):
 		_until_call = CALL_REST * 0.6
 		_stagger(1.0)
 	elif hit.get("counter", false):

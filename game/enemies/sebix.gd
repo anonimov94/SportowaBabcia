@@ -11,7 +11,7 @@ const DROP := {"windup": 0.95, "active": 0.16, "recover": 1.0, "damage": 21.0, "
 const SLIDER := {"from": Vector2(-0.1, 1.9), "to": Vector2(0.25, 2.6), "folded": 0.05}
 const SLIDER_TIME := 1.2
 const DAZE_TIME := 2.6
-const FIRST_DROP := 5.0
+const FIRST_DROP := 4.0
 const DROP_REST := 9.0
 
 signal dropped
@@ -82,13 +82,13 @@ func _wind_up(index: int) -> void:
 
 
 func _weakness() -> float:
-	return 1.6 if state == State.DAZED else 1.0 if state in [State.STAGGER, State.RECOVER] else 0.75
+	return 1.6 if state == State.DAZED else 1.0 if state in [State.STAGGER, State.RECOVER] else 0.6
 
 
 func _shaken(hit: Dictionary, heavy: bool) -> void:
 	if state == State.DAZED:
 		return
-	if state == State.RING and (heavy or hit.get("counter", false) or hit.get("finisher", false)):
+	if state == State.RING and (heavy or hit.get("counter", false)):
 		_until_drop = DROP_REST
 		_enter(State.DAZED)
 		tell.rest()

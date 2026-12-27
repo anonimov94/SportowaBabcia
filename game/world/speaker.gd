@@ -93,11 +93,21 @@ func take_hit(hit: Dictionary) -> StringName:
 	_shiver = 1.0
 	Sound.play(&"crash" if health <= 0.0 else hit.get("sound", &"hit_cane"), global_position)
 	if health <= 0.0:
-		_fall = 0.0
-		remove_from_group("foes")
-		$Hurtbox.collision_layer = 0
+		_silence(0.0)
 		silenced.emit(self)
 	return &"hit"
+
+
+## As left behind before the last save: no noise, no falling.
+func lie_down() -> void:
+	health = 0.0
+	_silence(1.0)
+
+
+func _silence(fallen: float) -> void:
+	_fall = fallen
+	remove_from_group("foes")
+	$Hurtbox.collision_layer = 0
 
 
 func _process(delta: float) -> void:

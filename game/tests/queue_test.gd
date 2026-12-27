@@ -1,4 +1,4 @@
-extends "res://tests/mission_test.gd"
+extends "res://tests/album_test.gd"
 ## 1981: the queue holds if Gienia works, the paper runs out if she doesn't, and the bag of
 ## potatoes joins the walker without touching what she carries today.
 
@@ -49,30 +49,7 @@ func _defence() -> void:
 	await _ticks(3)
 	_check(combat.weapon == &"bag", "Q zamienia siatkę na torebkę")
 	await _tap(KEY_Q)
-	var held := false
-	for i in 60 * 130:
-		if chapter.over or main.mode != &"play":
-			break
-		var goal: Node3D = null
-		for foe in squad.members:
-			if foe.health > 0.0 and (goal == null or foe.global_position.distance_to(main.place.DOOR) < goal.global_position.distance_to(main.place.DOOR)):
-				goal = foe
-		var to: Vector3 = goal.global_position + goal.velocity * 0.25 if goal else Vector3(-1.5, 0, 0.5)
-		var offset: Vector3 = to - player.global_position
-		offset.y = 0
-		player.camera.yaw = atan2(-offset.x, -offset.z)
-		var near := offset.length() < 1.35
-		if near == held:
-			held = not near
-			_key(KEY_W, held)
-			_key(KEY_SHIFT, held)
-		if goal and near and i % 14 == 0:
-			await _click()
-		else:
-			await _ticks(1)
-	_key(KEY_W, false)
-	_key(KEY_SHIFT, false)
-	_check(chapter.over and chapter.rolls > 0, "Kolejka obroniona: rolek %d, fala %d" % [chapter.rolls, chapter.wave])
+	await _defend_door()
 	_check(chapter.stopped + (Line.ROLLS - chapter.rolls) == 15, "Wszyscy policzeni: %d zatrzymanych, %d weszło" % [chapter.stopped, Line.ROLLS - chapter.rolls])
 	print("Zatrzymani: %d, rolki: %d, zdrowie: %.0f" % [chapter.stopped, chapter.rolls, combat.health])
 	await _talk(0)

@@ -18,7 +18,7 @@ func _ready() -> void:
 	_rng.seed = 1973
 	entries = {"start": [Vector3(0, 0, 12.6), 0.0, Vector2(0, -0.18)], "boss": [Vector3(0, 0, -11.4), 0.0, Vector2(0, -0.18)]}
 	views = [
-		[Vector3(0.6, 2.6, 15.6), Vector3(0.2, 3.2, 12.0), Vector3(0, 1.0, 2)],
+		[Vector3(0.6, 1.5, 16.0), Vector3(0.2, 3.2, 12.0), Vector3(0, 1.0, 2)],
 		[Vector3(-1.2, 1.5, 10.2), Vector3(-1.0, 1.3, 7.4), Vector3(-5.0, 0.7, 6.6)],
 		[Vector3(3.2, 1.2, 7.0), Vector3(1.6, 1.3, 6.0), Vector3(0, 1.1, 1.8)],
 	]

@@ -154,6 +154,8 @@ func _run() -> void:
 		await _plots()
 	if _wanted("queue"):
 		await _queue()
+	if _wanted("views"):
+		await _views()
 	if _wanted("disco"):
 		await _disco()
 	if _wanted("bazaar"):
@@ -357,6 +359,22 @@ func _queue() -> void:
 		main.hud.advance()
 		main.hud.advance()
 		await _frames(2)
+
+## Where each story camera starts and passes halfway: nothing may stand in its way.
+func _views() -> void:
+	for stage: StringName in [&"race", &"plots", &"queue", &"yard"]:
+		await _stage(stage, true)
+		await _until(func(): return main.mode == &"talk")
+		main.chapter.set_process(false)
+		main.hud.visible = false
+		for i in main.place.views.size():
+			var view: Array = main.place.views[i]
+			for step in 3:
+				main._talk_camera.position = view[0].lerp(view[1], step / 2.0)
+				main._talk_camera.look_at(view[2])
+				await _shot("views_%s_%d%d" % [stage, i, step], 3)
+		main.hud.visible = true
+
 
 ## Block B at night: story, strips, a loudspeaker, Sebix, his drop and the silence.
 func _disco() -> void:

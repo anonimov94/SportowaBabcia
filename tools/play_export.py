@@ -1,4 +1,4 @@
-"""Plays both days and the evening at the market in a finished build, the way a player gets it.
+"""Plays both days, the market and the whole album in a finished build, the way a player gets it.
 
     python tools/play_export.py build/windows/SportowaBabcia.exe [folder for pictures]
 
@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TESTS = ["watch", "fight_fixture", "mission_test", "evening_test", "bazaar_test"]
+TESTS = ["watch", "fight_fixture", "mission_test", "evening_test", "bazaar_test", "album_test"]
 # The tests are main loops. In a finished build they have to be a node instead.
 AS_NODE = '''extends Node
 var root: Window:
@@ -42,7 +42,7 @@ func quit(code := 0) -> void:
 	print("KONIEC %d" % code)
 	get_tree().quit(code)
 '''
-PLAYER = '''extends "TESTS/bazaar_test.gd"
+PLAYER = '''extends "TESTS/album_test.gd"
 ## Uses the scene the build has opened by itself, and its usual save files.
 
 const SHOTS := "PICTURES"
@@ -118,6 +118,16 @@ func _run() -> void:
 			await _wait(200, func(): return main.menu.page == &"over")
 			await _picture()
 			print("Po bazarze: %d zł, etap %s, upadki %d" % [main.state.money, main.state.stage, main.state.falls])
+		"album1":
+			await _open()
+			await _press("Kontynuuj")
+			await _album_first()
+			await _picture()
+		"album2":
+			await _open()
+			await _press("Kontynuuj")
+			await _album_second()
+			await _picture()
 		"warianty":
 			await _variants()
 		"mysz":
@@ -250,7 +260,7 @@ def main() -> None:
 
         def every_day() -> list:
             results = []
-            for part in ["dzien1", "dzien2", "bazar"]:
+            for part in ["dzien1", "dzien2", "bazar", "album1", "album2"]:
                 results.append(play(game, folder / "a", part))
                 if not results[-1][0]:
                     break

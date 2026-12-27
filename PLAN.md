@@ -4,13 +4,15 @@
 
 ## Punkt wznowienia
 
-**Pierwsza misja, drugi dzień i walka na bazarze są grywalne.** Uruchom `godot --path game` i wybierz „Nowa gra”. Kto skończył już drugi dzień, wchodzi na bazar z podsumowania przyciskiem „Następny wieczór”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **12/14**.
+**Pierwsza misja, drugi dzień, walka na bazarze i cały Album Gieni są grywalne.** Uruchom `godot --path game` i wybierz „Nowa gra”. Kto ma już dwa klucze, otwiera album z podsumowania przyciskiem „Otwórz album Gieni”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **12/14**.
 
-**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą oba dni oraz bazar. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Jest tam wersja sprzed S15. Stronę odświeża `tools/publish_web.py`, po zgodzie autora. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
+**Album** to cztery poziomy: wyścig 1971, działki, kolejka 1981 i dyskoteka. Do tego dochodzą respekt z rangami, zarobki, chodzik z arsenałem i cztery nowe bronie. Zasady i liczby są w [planie kampanii](docs/KAMPANIA.md), teksty w `game/main/story.gd`, a każdy poziom ma parę plików: miejsce w `game/world/` i przebieg w `game/main/`.
+
+**Gotowy plik dla Windows i wersja w przeglądarce** powstają poleceniami z rozdziału „Eksport” w [README](README.md) i przechodzą wszystko, od nowej gry do ostatniej karty. **Publiczny adres:** [anonimov94.github.io/SportowaBabcia](https://anonimov94.github.io/SportowaBabcia/). Jest tam wersja sprzed S15. Stronę odświeża `tools/publish_web.py`, po zgodzie autora. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
 **Następny krok: S16 z [planu kampanii](docs/KAMPANIA.md), trzy drogi na plac bazaru.** Zacznij od testu, w którym patrol na bazarze wykrywa Gienię, a misję nadal da się skończyć przez bramę. Zasady bramy, patrolu i kraty działają już na parkingu (`evening_test`), plac i walka stoją w `bazaar.gd` i `duet.gd`.
 
-**Otwarte sprawy.** Potrzebne są opinia autora o walce z siostrami, fizyczny pad (06) i odsłuch (12). Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
+**Otwarte sprawy.** Potrzebne są opinia autora o czterech nowych poziomach i walce z siostrami, fizyczny pad (06) i odsłuch (12). Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -71,8 +73,9 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 |---|---|
 | S13–S14 | Gotowe: chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
 | S15–S17 | „Dwie w cenie jednej” na bazarze. Walka z Siostrami Promocja jest gotowa, następne są trzy drogi do budki kasjerki. |
-| S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
-| S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście czterech spraw na jednym zapisie. |
+| A1–A5 | Gotowe: Album Gieni. Respekt, chodzik z arsenałem, wyścig 1971, działki, kolejka 1981 i dyskoteka. |
+| S18–S20 | Druga droga przez działki: dostawa słoików i skrót przez furtkę. Starcie z królem jest gotowe. |
+| S21–S24 | Zaplecze imprezy: magazyn, deszcz i nagranie. Walka z DJ-em Sebixem jest gotowa. |
 | S25–S37 | Stare miasto, sanatorium, dworzec i przetwórnia. Osobisty wątek Gieni, Zenona i Barona oraz pomoc sąsiadów w finale. |
 
 ## Odbiór prototypu
@@ -226,5 +229,21 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Testy.** Wszystkie testy z README przeszły.
 - **Nie sprawdzono.** Czy walka z siostrami jest ciekawa i czytelna dla człowieka, dźwięków na słuch, fizycznego pada i słabszego komputera. Plac to szare bryły, dekoracje przyjdą po trzech drogach. Przy korbie markizy lada zasłania dół postaci.
 - **Odbiór i następny krok.** Wynik **12/14**. Następny krok to S16, trzy drogi na plac.
+
+**A1–A5 · Album Gieni.** Autor poprosił o kolejne poziomy z pieniędzmi i respektem na osiedlu, o chodzik jako składzik na broń i o to, żeby Gienia opowiedziała przez misje swoje życie. Po bazarze otwiera się album z czterema kartami.
+
+- **Zmiany.** Respekt, pięć rang, utarg, przysługi przy ladzie i chodzik na zawołanie (`state.gd`, `walker.gd`). Trzepaczka, wałek, parasolka, siatka z ziemniakami i cios z rozbiegu. Cztery miejsca, w tym stadion z 1971 i kolejka z 1981 roku, z młodą Gienią. Nowi przeciwnicy: cwaniak, spryciarz i pan kierownik z kolejki, Zygmunt III Wąż i DJ Sebix. Opowieści z ruchem kamery, utwór na dyskotekę i siedem efektów z `make_audio.py`.
+- **Próba.** Polecenia i dopiski z tabeli w [README](README.md): `respect`, `arsenal`, `race`, `plots`, `queue`, `disco`, `album` i `fair`. Komplet testów projektu: 70 z 70 prób przeszło.
+- **Uczciwe walki.** Automat z refleksem 0,25 s, torebką i laską, bez leczenia wygrał po trzy próby w każdym miejscu. Stracone zdrowie: działki 0, król 9–18, podwórko 11–41, Sebix 9–21. Janusz mierzony tak samo zabiera 0–24. Pierwsza wersja obu bossów była za łatwa: automat walczący bez obrony tracił z nimi mniej zdrowia niż z Januszem, więc mają go teraz więcej, a wołanie wody i suwak przerywa już tylko mocny cios albo kontra.
+- **Dawna walka bez zmian.** Testy `boss`, `enemies`, `counter`, `defense`, `throw`, `training` i `strike` dały dzienniki identyczne jak na `main`.
+- **Losowy gracz.** `soak_test` wchodzi też do wszystkich nowych miejsc, z losową bronią i chodzikiem. Pierwsze pół godziny złapało element podwórka, który zostawał w pamięci po każdej wizycie. Po poprawce trzy ziarna (73, 8, 5) po pół godziny przeszły bez wycieków i blokad, a `night_test` pilnuje sprzątania po każdym miejscu.
+- **Czy test umie zawieść.** Testy nowych poziomów oblewa 18 podłożonych błędów, m.in. cios Sebixa poza rytmem, pasy bez związku z liczbą kolumn, przysługa wypłacana drugi raz po wczytaniu, parasolka, która nie chroni przed wodą, i start biegu przed gwizdkiem.
+- **Gotowe wersje.** Plik dla Windows i Chrome przechodzą całość od nowej gry do ciszy nocnej, każdy etap w osobnym procesie, z porażką na bazarze i u króla.
+- **Obejrzano.** Wszystkie opowieści, walki i podsumowania w 960 × 540 i 1280 × 720. Poprawiono m.in. żółtą trawę na stadionie, prześwietlone działki, szyld króla bez tablicy, napis „Klatka B” schowany za balkonem, kadr z kierowniczką zasłonięty przez Gienię, start kamery za tablicą działek i komunikat nachodzący na wskaźnik rytmu. `shots.gd -- KATALOG views` fotografuje całą drogę kamery w każdej opowieści.
+- **Płynność.** Dyskoteka w 2560 × 1061 na RTX 5060 Ti: średnio 727 FPS, 95. percentyl 1,63 ms. Nocny parking w tym samym pomiarze: 582 FPS i 2,06 ms.
+- **Zapis gracza.** Kopia prawdziwego zapisu autora po drugim dniu dostaje 40 punktów respektu za ukończone sprawy i dochodzi przez bazar do ostatniej karty.
+- **Problemy.** Chodzik potrafił pełznąć, bo celował w punkt za sobą. Strumień wody trafiał w parasolkę w każdej klatce i od razu zabierał całą kondycję. Kolumny nie miały danych, których walka oczekuje od każdego celu, i zgłaszały błędy. Wszystko poprawione, pilnują tego testy.
+- **Nie sprawdzono.** Czy poziomy są zabawne i czy trudność pasuje człowiekowi, nowych dźwięków na słuch, fizycznego pada i słabszego komputera. Podsumowania nadal liczą ciosy ze wszystkich dni łącznie.
+- **Odbiór i następny krok.** Wynik **12/14**. Następny krok to S16, trzy drogi na plac bazaru.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

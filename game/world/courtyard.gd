@@ -15,7 +15,6 @@ var dancefloor: Node3D = Dancefloor.new()
 var speakers: Array[Node3D] = []
 
 var _beams: Array[OmniLight3D] = []
-var _windows := MeshInstance3D.new()
 
 
 func _ready() -> void:

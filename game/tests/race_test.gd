@@ -1,8 +1,7 @@
-extends "res://tests/mission_test.gd"
+extends "res://tests/album_test.gd"
 ## 1971: the race for number 73, played with the keyboard. A clean run wins, a run through
 ## every hurdle loses and can be repeated, and the prize is paid once.
 
-const Stadium := preload("res://world/stadium.gd")
 
 
 func _run() -> void:
@@ -34,27 +33,6 @@ func _enter_stadium(difficulty := 1) -> void:
 	await _talk(0)
 	_check(main.hold and not main.chapter.running, "Przed startem trzeba czekać")
 	_check(await _wait(400, func(): return main.chapter.running), "Start wyścigu")
-
-
-## Holds W and sprint. Jumps `reach` metres before each obstacle listed in `jump`.
-func _race_on(jump: Callable) -> void:
-	var chapter: Node = main.chapter
-	_key(KEY_W, true)
-	_key(KEY_SHIFT, true)
-	var marks: Array = Stadium.HURDLES.duplicate()
-	marks.append(Stadium.DITCH.x + 0.4)
-	marks.sort()
-	for i in 60 * 60:
-		if chapter.done or main.mode != &"play":
-			break
-		if marks and chapter._along > marks[0] - 1.15:
-			if jump.call(marks[0]):
-				await _tap(KEY_SPACE)
-			marks.pop_front()
-		await _ticks(1)
-	_key(KEY_W, false)
-	_key(KEY_SHIFT, false)
-	_check(chapter.done, "Bieg dobiega końca, %.1f z %.1f m" % [chapter._along, Stadium.FINISH])
 
 
 func _clean_run(difficulty := 1) -> void:
