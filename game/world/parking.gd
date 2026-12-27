@@ -4,6 +4,7 @@ extends "res://world/builder.gd"
 
 const Spot := preload("res://world/spot.gd")
 const Neon := preload("res://world/neon.gd")
+const Cartons := preload("res://world/cartons.gd")
 const WALL := Color("66718c")
 const NEON := Color("ff3f8e")
 const CYAN := Color("45e0ff")
@@ -42,6 +43,9 @@ func _ready() -> void:
 	_flush()
 	_passage_gate()
 	_thermos()
+	# Something soft and loud to throw people into.
+	for pile in [[Vector3(1.0, 0, -12.4), 0.3], [Vector3(8.2, 0, -14.6), -0.2], [Vector3(-3.4, 0, -18.4), 0.6], [Vector3(4.2, 0, -21.8), 0.1]]:
+		Cartons.create(self, pile[0], pile[1])
 	_mirror(Vector3(0, 2.4, 4.6), Vector3(18.6, 9, 13.6))
 	_mirror(Vector3(0, 2.4, -15.0), Vector3(24.6, 9, 22.4))
 	spots = {
@@ -352,8 +356,7 @@ func _beet(at: Vector3, size: float) -> void:
 		for point in [Vector2(0, 0.5), Vector2(-0.14, 0.86), Vector2(0, 1.24), Vector2(0.14, 0.86), Vector2(0, 0.5)]:
 			leaf.append(Vector2(0, 0.44) + (point - Vector2(0, 0.44)).rotated(-lean))
 		_outline(at, leaf, size, Color("5dff8f"))
-	for x in [-0.3, 0.3]:
-		_box(at + Vector3(x * size, -1.0 * size, -0.08), Vector3(0.05, 1.2 * size, 0.05), NAVY)
+	_box(at + Vector3(0, 0.2 * size, -0.1), Vector3(1.75, 2.15, 0.1) * size, Color("121729"))
 	_patch(at + Vector3(0, 0.15, -0.03), Vector2(3.4, 3.4) * size, Color(NEON, 0.35))
 
 

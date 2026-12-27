@@ -28,6 +28,8 @@ var _flinch := 0.0
 var _fall := 0.0
 var _roll := -1.0
 var _reach := 0.0
+var _lifted := 0.0
+var _heaved := 0.0
 var _hips: Node3D
 var _chest: Node3D
 var _head: Node3D
@@ -103,6 +105,8 @@ func relax() -> void:
 	_blow = {}
 	_roll = -1.0
 	_fall = 0.0
+	_lifted = 0.0
+	_heaved = 0.0
 
 
 func guard(raised: bool) -> void:
@@ -125,6 +129,12 @@ func somersault(t: float) -> void:
 func weapon_segment() -> PackedVector3Array:
 	var node: Node3D = _weapons[_held]
 	return [node.global_position, node.global_transform * Vector3(0, -Model.WEAPON_LENGTH[_held], 0)]
+
+
+## Both hands over her head. `heaved` brings them down in front of her.
+func lift(amount: float, heaved: float) -> void:
+	_lifted = clampf(amount, 0.0, 1.0)
+	_heaved = clampf(heaved, 0.0, 1.0)
 
 
 ## The hand that strikes.
@@ -154,8 +164,8 @@ func update_motion(speed: float, delta: float) -> void:
 	if not _blow.is_empty():
 		_lead = move_toward(_lead, 1.0 if _blow.get("twist", 0.0) >= 0.0 else -1.0, delta * 14.0)
 		lean = lerpf(-0.07, 0.09, _sweep()) * brace
-	var stance_width := maxf(brace, 0.42 * _guard)
-	_hips.position.y = 0.78 - 0.025 * stride - 0.05 * contact * contact - CROUCH * brace - 0.035 * _guard * (1.0 - brace)
+	var stance_width := maxf(maxf(brace, 0.42 * _guard), 0.6 * _lifted)
+	_hips.position.y = 0.78 - 0.025 * stride - 0.05 * contact * contact - CROUCH * brace - 0.035 * _guard * (1.0 - brace) - 0.05 * _lifted
 	_hips.position.z = -lean
 	_chest.position.y = sin(_breath) * 0.006 * (1.0 - stride)
 	_chest.rotation.x = -0.035 - 0.24 * pace
@@ -203,6 +213,10 @@ func _pose(delta: float) -> void:
 		_aim(0, Vector2(-0.42, -0.2), 1.9, _guard)
 	if not _blow.is_empty():
 		_swing()
+	if _lifted > 0.0:
+		_chest.rotation.x += lerpf(0.12, -0.42, _heaved) * _lifted
+		for i in 2:
+			_aim(i, Vector2(0.0, lerpf(1.42, -0.1, _heaved)), 0.12, _lifted)
 	if _flinch > 0.0:
 		_chest.rotation.x += 0.5 * _flinch
 		_chest.rotation.y += 0.3 * _flinch

@@ -308,6 +308,14 @@ def title():
     return tune.room(0.26, 1.4)
 
 
+def late_effects():
+    """Later additions. They come last, so the noise in older recordings stays the same."""
+    thump = [(at, band(noise(0.16), low, low * 5) * env(int(0.16 * RATE), decay=0.035))
+             for at, low in [(0, 130), (0.05, 210), (0.1, 170), (0.19, 260), (0.27, 190), (0.41, 230), (0.56, 160)]]
+    write("boxes", mix(*[(at, x * (1.0 - at)) for at, x in thump],
+                       (0, highpass(noise(0.5), 1800) * env(int(0.5 * RATE), decay=0.12) * 0.16)), 0.75)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     effects()
@@ -315,5 +323,6 @@ if __name__ == "__main__":
         data = build()
         data *= 10 ** (-27 / 20) / np.sqrt((data ** 2).mean())  # The same loudness for every tune.
         write(f"music_{name}", data, np.abs(data).max())
+    late_effects()
     files = sorted(OUT.glob("*.wav"))
     print(f"{len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB")

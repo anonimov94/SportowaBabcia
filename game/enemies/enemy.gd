@@ -4,14 +4,22 @@ extends CharacterBody3D
 
 signal beaten(foe: Node3D)
 signal wounded(foe: Node3D, amount: float, result: StringName)
+## The end of a throw: against the floor, a wall or cartons.
+signal landed(foe: Node3D, on: StringName)
 
-enum State { IDLE, APPROACH, WINDUP, STRIKE, RECOVER, RETREAT, STAGGER, DOWN, RISE, OUT, CHARGE_WINDUP, CHARGE, DAZED }
+enum State { IDLE, APPROACH, WINDUP, STRIKE, RECOVER, RETREAT, STAGGER, DOWN, RISE, OUT, CHARGE_WINDUP, CHARGE, DAZED, HELD, THROWN }
 
 const Kinds := preload("res://enemies/kinds.gd")
 const Thug := preload("res://enemies/thug.gd")
 const Sound := preload("res://core/sound.gd")
 const Tell := preload("res://combat/tell.gd")
 const REPATH := 0.2
+const OVERHEAD := 1.48
+const FLY_SPEED := 8.6
+const FLY_TIME := 0.6
+const LANDING := {&"floor": 16.0, &"wall": 24.0, &"cartons": 32.0}
+## What a flying body does to everyone it knocks over.
+const BOWL := {"damage": 12.0, "push": 4.0, "heavy": true, "counter": true}
 
 var kind := &"napastnik"
 var data := {}
@@ -46,6 +54,11 @@ var _path_age := INF
 var _drift := 0.0
 var _push := Vector3.ZERO
 var _stars := Node3D.new()
+var _holder: Node
+var _flight := Vector3.ZERO
+var _bowled: Array[Node3D] = []
+## He lands on his back, so he does not fall over first.
+var _flat := false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -114,11 +127,14 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_guard_time = maxf(0.0, _guard_time - delta)
 	_push = _push.move_toward(Vector3.ZERO, delta * 16.0)
+	if state == State.HELD:
+		_dangle(delta)
+		return
 	var wish := Vector3.ZERO
 	if player and state != State.OUT:
 		wish = _think(delta)
 	elif state == State.OUT:
-		figure.fall(minf(1.0, clock / 0.45))
+		figure.fall(1.0 if _flat else minf(1.0, clock / 0.45))
 		_stars.visible = clock > 0.5 and clock < 6.0
 		_stars.rotation.y += delta * 4.0
 	velocity.x = wish.x + _push.x
@@ -128,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
 	figure.guard(shielded())
-	figure.update_motion(0.0 if state >= State.DOWN and state <= State.OUT else speed / data.size, delta)
+	figure.update_motion(0.0 if state >= State.DOWN and state <= State.OUT or state == State.THROWN else speed / data.size, delta)
 	if threat:
 		tell.track(time_to_impact(), figure.fist(), delta)
 	else:
@@ -157,7 +173,7 @@ func _think(delta: float) -> Vector3:
 			if clock >= _reel:
 				_recover()
 		State.DOWN:
-			figure.fall(minf(1.0, clock / 0.4))
+			figure.fall(1.0 if _flat else minf(1.0, clock / 0.4))
 			if clock > 1.25:
 				_enter(State.RISE)
 		State.RISE:
@@ -165,6 +181,8 @@ func _think(delta: float) -> Vector3:
 			if clock >= 0.55:
 				figure.relax()
 				_recover()
+		State.THROWN:
+			return _fly(delta)
 	return Vector3.ZERO
 
 
@@ -177,10 +195,14 @@ func _enter(next: State) -> void:
 	state = next
 	clock = 0.0
 	threat = next in [State.WINDUP, State.STRIKE, State.CHARGE_WINDUP, State.CHARGE]
-	if next in [State.APPROACH, State.STAGGER, State.DOWN, State.RETREAT, State.OUT, State.DAZED]:
+	if next in [State.APPROACH, State.STAGGER, State.DOWN, State.RETREAT, State.OUT, State.DAZED, State.HELD, State.THROWN]:
 		if squad and next != State.APPROACH:
 			squad.release(self)
 		figure.relax()
+	if next in [State.DOWN, State.OUT, State.THROWN]:
+		figure.fall(1.0 if _flat else 0.0)
+	else:
+		_flat = false
 
 
 func _face(direction: Vector3, amount: float) -> void:
@@ -271,6 +293,7 @@ func _try_hit(offset: Vector3, forward: Vector3) -> bool:
 		"damage": _spec.damage * damage_scale,
 		"push": _spec.push,
 		"from": global_position,
+		"by": self,
 		"heavy": _spec.has("heavy"),
 		"unblockable": _spec.has("unblockable"),
 	})
@@ -301,7 +324,7 @@ func shielded() -> bool:
 
 
 func take_hit(hit: Dictionary) -> StringName:
-	if state in [State.DOWN, State.RISE, State.OUT]:
+	if state in [State.DOWN, State.RISE, State.OUT, State.HELD, State.THROWN]:
 		return &"none"
 	var surprised := not awake
 	if squad:
@@ -325,14 +348,118 @@ func take_hit(hit: Dictionary) -> StringName:
 	wounded.emit(self, amount, &"hit")
 	if health <= 0.0:
 		_push = away * (hit.push + 2.0)
-		_enter(State.OUT)
-		remove_from_group("foes")
-		$Hurtbox.collision_layer = 0
-		Sound.play(&"fall", global_position)
-		beaten.emit(self)
+		_knock_out()
 		return &"hit"
 	_shaken(hit, heavy)
 	return &"hit"
+
+
+func _knock_out() -> void:
+	_enter(State.OUT)
+	remove_from_group("foes")
+	$Hurtbox.collision_layer = 0
+	Sound.play(&"fall", global_position)
+	beaten.emit(self)
+
+
+# --- Lifted and thrown ---------------------------------------------------------
+
+func catchable() -> bool:
+	return state == State.STAGGER and not data.has("anchored") and health > 0.0
+
+
+func caught(holder: Node) -> void:
+	_holder = holder
+	_push = Vector3.ZERO
+	velocity = Vector3.ZERO
+	_enter(State.HELD)
+	tell.rest()
+
+
+## Over her head he lies across her hands and kicks.
+func _dangle(delta: float) -> void:
+	if not is_instance_valid(_holder) or _holder.held != self:
+		let_go()
+		return
+	var up := smoothstep(0.0, 0.32, clock)
+	var to: Vector3 = _holder.body.global_position
+	global_position = global_position.lerp(to, 1.0 - exp(-delta * 16.0))
+	figure.rotation.y = rotate_toward(figure.rotation.y, _holder.gienia.rotation.y + PI / 2.0, delta * 14.0)
+	figure.fall(up)
+	figure.update_motion(0.0, delta)
+	_hang(OVERHEAD * up, up)
+	figure.rotation.z = 0.12 * sin(clock * 17.0) * up
+
+
+## A lying figure stretches from its soles. Shift it, so its middle is above the body.
+func _hang(height: float, flat: float) -> void:
+	figure.position = Vector3.UP * height - figure.basis.z.normalized() * 0.82 * data.size * flat
+
+
+func let_go() -> void:
+	if state != State.HELD:
+		return
+	_stand_apart()
+	_stagger(0.6)
+
+
+func _stand_apart() -> void:
+	figure.position = Vector3.ZERO
+	figure.rotation.z = 0.0
+	if player:
+		_push = -player.gienia.global_basis.z * 3.5
+
+
+func hurled(way: Vector3) -> void:
+	_flight = way
+	_bowled.clear()
+	_flat = true
+	global_position = _holder.body.global_position
+	_enter(State.THROWN)
+
+
+func _fly(delta: float) -> Vector3:
+	var t := minf(1.0, clock / FLY_TIME)
+	figure.rotation.y = rotate_toward(figure.rotation.y, atan2(_flight.x, _flight.z), delta * 16.0)
+	figure.rotation.z = lerpf(figure.rotation.z, 0.0, 0.2)
+	_hang(OVERHEAD * (1.0 - t * t), 1.0)
+	for other: Node3D in squad.members if squad else []:
+		if other == self or other in _bowled or other.health <= 0.0 or global_position.distance_to(other.global_position) > 1.05:
+			continue
+		_bowled.append(other)
+		var hit := BOWL.duplicate()
+		hit["from"] = global_position - _flight
+		other.take_hit(hit)
+	for i in get_slide_collision_count():
+		if clock > 0.02 and get_slide_collision(i).get_normal().dot(-_flight) > 0.5:
+			_land(&"wall")
+			return Vector3.ZERO
+	if t >= 1.0:
+		_land(&"floor")
+		return Vector3.ZERO
+	return _flight * FLY_SPEED
+
+
+func into_cartons() -> void:
+	if state == State.THROWN:
+		_land(&"cartons")
+
+
+func _land(on: StringName) -> void:
+	# He lies where the picture shows him: his soles are the new middle of the body.
+	var slip := figure.position * Vector3(1, 0, 1)
+	figure.position = Vector3.ZERO
+	figure.rotation.z = 0.0
+	move_and_collide(slip)
+	var amount: float = LANDING[on]
+	health = maxf(0.0, health - amount)
+	wounded.emit(self, amount, &"hit")
+	landed.emit(self, on)
+	if health <= 0.0:
+		_knock_out()
+	else:
+		_enter(State.DOWN)
+		Sound.play(&"fall", global_position)
 
 
 func _weakness() -> float:

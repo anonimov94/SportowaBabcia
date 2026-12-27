@@ -57,5 +57,6 @@ const BARKS := {
 	&"beaten": ["Emerytura mała, ale ambicje duże.", "Następny do kasy proszę.", "Reklamacji nie uwzględniam.", "Myślałeś, że to zwykły warzywniak?"],
 	&"surprise": ["Dobry wieczór. Paragonik?"],
 	&"crash": ["Szlaban był pierwszy.", "Beton na beton. Ładnie."],
+	&"throw": ["Zwrot towaru!", "Makulatura w środy.", "W siedemdziesiątym trzecim rzucałam oszczepem.", "Proszę nie blokować alejki."],
 	&"soup": ["Rosół. Jedyny legalny doping."],
 }

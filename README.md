@@ -8,6 +8,8 @@ Cała pierwsza misja, **„Awantura o pietruszkę”**, jest grywalna w Godot 4.
 
 ![Gienia uderza torebką ochroniarza na nocnym parkingu](docs/parking.webp)
 
+![Gienia trzyma ochroniarza nad głową, obok stoją puste kartony](docs/rzut.webp)
+
 ![Pani Halina opowiada przy ladzie o nocnej dostawie](docs/sklep.webp)
 
 ### Uruchomienie
@@ -28,6 +30,7 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 | Lekki cios, do trzech w serii | Lewy przycisk myszy | X |
 | Ciężki cios, przełamuje gardę | F | RB |
 | Blok, a przy błysku pięści kontra | Prawy przycisk myszy | LT |
+| Chwyt i rzut, zaraz po kontrze | E | A |
 | Unik | Spacja | B |
 | Torebka / laska | Q | Krzyżak w prawo |
 | Pilnowanie celu | Tab lub środkowy przycisk | R3 |
@@ -38,7 +41,7 @@ W menu wybierz **Nowa gra**. Gra zapisuje się sama po każdym etapie, a **Konty
 
 Na chodzie z klawiaturą zmienił się klawisz: wcześniej była to spacja, teraz jest **C**.
 
-**Podpowiedzi.** Pomarańczowy wykrzyknik znaczy, że wróg bierze zamach. Gdy błyśnie pięść i zabrzmi krótki dzwonek, podnieś gardę, a potem oddaj z podwójną siłą. Czerwonego wykrzyknika nie da się zablokować. Strzałka przy krawędzi pokazuje cios spoza kadru. Kontrę możesz poćwiczyć w piwnicy na manekinie. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
+**Podpowiedzi.** Pomarańczowy wykrzyknik znaczy, że wróg bierze zamach. Gdy błyśnie pięść i zabrzmi krótki dzwonek, podnieś gardę, a potem oddaj z podwójną siłą albo naciśnij **E** i rzuć napastnikiem. Klawiszami ruchu wybierasz kierunek. Najbardziej boli rzut w kartony, a rzut w kompana przewraca obu. Póki Gienia trzyma wroga, drugi może przerwać chwyt ciosem. Janusza nie da się podnieść. Czerwonego wykrzyknika nie da się zablokować. Strzałka przy krawędzi pokazuje cios spoza kadru. Kontrę możesz poćwiczyć w piwnicy na manekinie. Zapytaj panią Halinę o nocną dostawę, a poznasz drugie wejście na parking. Gdy Janusz opuści bark, zejdź mu z drogi tak, żeby uderzył w coś twardego.
 
 W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudność, grafika i pełny ekran. Muzyka jest domyślnie cicha, a suwak w lewo wyłącza ją całkiem.
 
@@ -52,13 +55,14 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 | S09 · Docelowa oprawa | Gienia według logo, nowe twarze Kartelu, ciosy z wykroku, neony, latarnie i odbicia w kałużach. |
 | S10 · Menu i ustawienia | Działają. W menu jest dostarczony logotyp. |
 | S11 · Dźwięk | Są efekty i cztery utwory. Nikt nie ocenił ich jeszcze ze słuchu po ostatnich zmianach. |
-| S12 · Odbiór | Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
+| S12 · Odbiór | Automatyczne pół godziny gry przeszło bez blokad i wycieków. Otwarte: ręczne przejście, fizyczny pad oraz eksporty Windows i Linux. |
+| S13 · Chwyt i rzut | Działa po kontrze. Kartony na parkingu się rozsypują. |
 
 [Plan prototypu, kryteria odbioru i dziennik prób](PLAN.md)
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S13–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
+W [planie kampanii S14–S24](docs/KAMPANIA.md) dwaj kierowcy przywożą Gieni tę samą fakturę. Trop prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Rabat udzielony za dnia może otworzyć nocą drogę za plecami patrolu. Te trzy sprawy są na etapie projektowania.
 
 ### Testy
 
@@ -77,6 +81,7 @@ godot --headless --path game --fixed-fps 60 --script res://tests/NAZWA_test.gd
 | `defense` | Brak obrony, blok, unik, kontrę, wyczerpanie i porażkę. |
 | `enemies` | Trzy zachowania, nawigację i trzy walki z grupą. |
 | `counter` | Kontrę przy ludzkim refleksie 0,16–0,36 s, cios zza pleców, strzałki spoza kadru i trenażer. |
+| `throw` | Pięć rzutów przy ścianie, pięć przerwanych chwytów, rzut w kompana i w kartony, trzy bójki oraz 40 rzutów po całym parkingu. |
 | `boss` | Szarżę, odsłonięcie, trzy pojedynki samą gardą i trzy z kontrami. |
 | `night` | Najwyżej osiem lamp na obiekt, spokojne neony i odbicia bez postaci. |
 | `figure` | Części postaci, stopy na ziemi, uchwyt broni, wykrok w ciosie, chustę i stroje. |

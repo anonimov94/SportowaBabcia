@@ -9,6 +9,8 @@ var combat: Node
 var squad: Node
 var failed := false
 var frames := 0
+## The automatic player lifts and throws whoever he counters.
+var throws := false
 var _idle := 0
 
 
@@ -128,6 +130,10 @@ func _fight(limit: int, done: Callable, reflex := 0.0) -> bool:
 				threat = true
 				flash = flash or other.cue
 		seen = seen + 1.0 / 60.0 if flash else 0.0
+		if throws and combat.catch():
+			_hold(held, MOUSE_BUTTON_RIGHT, false)
+			await _tap(KEY_E)
+			continue
 		if foe:
 			var offset := foe.global_position - player.global_position
 			player.camera.yaw = atan2(-offset.x, -offset.z)

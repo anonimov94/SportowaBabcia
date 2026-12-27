@@ -235,7 +235,10 @@ func _vitals() -> void:
 	_bar(at + Vector2(22, 64), 268, 10, combat.stamina / 100.0, TEAL if combat.stamina > 25 else GOLD)
 	if combat.counter > 0.0:
 		var pulse := 1.0 + 0.08 * sin(Time.get_ticks_msec() * 0.02)
-		_middle(size.y * 0.7, "Oddaj:  %s" % ("X" if gamepad else "LPM"), roundi(32 * pulse), GOLD)
+		var offer := "Oddaj:  %s" % ("X" if gamepad else "LPM")
+		if combat.catch():
+			offer += "      Rzuć:  %s" % ("A" if gamepad else "E")
+		_middle(size.y * 0.7, offer, roundi(32 * pulse), GOLD)
 
 
 func _boss_bar() -> void:

@@ -93,7 +93,7 @@ func _input(event: InputEvent) -> void:
 			Sound.play(&"tick", null, -12)
 			hud.advance()
 			get_viewport().set_input_as_handled()
-	elif mode == &"play" and event.is_action_pressed("interact") and nearby:
+	elif mode == &"play" and event.is_action_pressed("interact") and nearby and not player.combat.catch():
 		Sound.play(&"select", null, -9)
 		nearby.used.emit()
 		get_viewport().set_input_as_handled()
@@ -586,6 +586,7 @@ func _enter_parking() -> void:
 
 func _on_joined(foe: Node3D) -> void:
 	foe.wounded.connect(_on_wounded)
+	foe.landed.connect(_on_landed)
 	foe.beaten.connect(func(_foe): _say_something(&"beaten", 0.6))
 
 
@@ -674,6 +675,15 @@ func _on_hurt(amount: float, result: StringName) -> void:
 			hud.pain(clampf(amount / 22.0, 0.35, 1.0))
 			player.camera.shake(clampf(amount / 20.0, 0.4, 1.2))
 			_freeze(0.06)
+
+
+func _on_landed(foe: Node3D, on: StringName) -> void:
+	state.hits += 1
+	player.camera.shake(1.1)
+	_freeze(0.09)
+	var shout: String = {&"floor": "BĘC!", &"wall": "ŁUP!", &"cartons": "DO KARTONU!"}[on]
+	hud.popup(foe.global_position + Vector3.UP * 1.1, shout, GOLD, 40)
+	_say_something(&"throw", 0.6)
 
 
 func _on_crash(at: Vector3) -> void:

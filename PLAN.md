@@ -6,9 +6,9 @@
 
 **Pierwsza misja jest grywalna od menu do rozliczenia.** Uruchom `godot --path game` i wybierz „Nowa gra”. Sterowanie i testy opisuje [README](README.md). Wynik odbioru to **11/14**.
 
-**Następny krok: S12, eksport dla Windows i przejście misji z gotowego pliku.** Wymaga zgody użytkownika na pobranie szablonów. Przy okazji zapytaj o wyczucie kontry, wygląd postaci i nową muzykę, bo nie oceniał ich jeszcze człowiek.
+**Następny krok: S14, zamówienie na ziemniaki, ustalanie ceny i pierwsze ulepszenie** z [planu kampanii](docs/KAMPANIA.md). Zacznij od testu trzech wariantów z tabeli „Pierwsza próba ekonomii”.
 
-**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania i walki, fizyczny pad (06, 07) i odsłuch (12). Eksport Windows wymaga szablonów 4.7.2 (ok. 1,3 GB).
+**Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). S12 czeka na zgodę użytkownika na pobranie szablonów eksportu 4.7.2 (ok. 1,3 GB). Do tego czasu idą naprzód prace, które ich nie potrzebują.
 
 **Pierwszy cel produkcyjny** to przejść „Awanturę o pietruszkę” od otwarcia warzywniaka do pokonania bossa i powrotu do sklepu. Prototyp obejmie jedno osiedle Żelazogrodu. Po drodze powstaną trzy wersje, które można samodzielnie ocenić.
 
@@ -67,7 +67,7 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 
 | Sesje | Cel |
 |---|---|
-| S13–S14 | Sprawdzić chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
+| S13–S14 | Sprawdzić chwyt i rzut (gotowe) oraz wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
 | S15–S17 | „Dwie w cenie jednej” na bazarze. Trzy drogi do budki kasjerki i walka z Siostrami Promocja. |
 | S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
 | S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście całej kampanii na jednym zapisie. |
@@ -144,5 +144,19 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Płynność.** Nocna walka z trzema wrogami, Windows 11, Ryzen 7 5800X3D, RTX 5060 Ti, grafika wysoka: średnio 574 FPS i 2,09 ms w 95. percentylu w 2560 × 1061. Przed zmianą światła było 635 FPS.
 - **Testy.** Wszystkie testy z README przeszły. Punkt 02 jest zaliczony, wynik to **11/14**.
 - **Nie sprawdzono.** Opinii gracza o wyglądzie, słabszego sprzętu i fizycznego pada. Następny krok to eksport dla Windows.
+
+**S12 · Automatyczna próba stabilności.** `soak_test.gd` gra pół godziny czasu gry: całe misje obiema drogami, losowe klawisze w każdym z siedmiu etapów oraz powroty do menu i kontynuacje.
+
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/soak_test.gd -- 73 30`. Ziarna 73 i 5 przeszły. Liczba obiektów i pamięć nie rosną, a celowo dodany wyciek oblewa test.
+- **Otwarte.** To nie zastępuje 30 minut gry z człowiekiem ani prób z gotowego pliku. Wynik **11/14**.
+
+**S13 · Chwyt i rzut.** Po kontrze klawisz E (na padzie A) podnosi odsłoniętego wroga. Po 0,6 s Gienia rzuca nim tam, dokąd gracz ją obrócił, z lekką pomocą w stronę kompana lub kartonów. Na parkingu stoją cztery sterty pustych kartonów. Podpowiedź „Rzuć: E” świeci tylko wtedy, gdy chwyt jest możliwy.
+
+- **Próba.** `godot --headless --path game --fixed-fps 60 --script res://tests/throw_test.gd`. Pięć rzutów przy ścianie: obrażenia dokładnie raz. Pięć chwytów przerwanych ciosem drugiego wroga: zero obrażeń od rzutu, obie postacie wracają do walki. Do tego trzy bójki z trzema wrogami i 40 rzutów z losowych miejsc na prawdziwym parkingu. Sześć ziaren, łącznie 240 rzutów, nikt nie utknął.
+- **Czy test umie zawieść.** Oblewają go trzy podłożone błędy: chwyt, który nie puszcza, podwójne obrażenia i lądowanie w ścianie.
+- **Obejrzano.** Podpowiedź, uniesienie, lot, rozsypane kartony i wstawanie na zrzutach z gry w 1280 × 720. Trzymany wróg wisiał za wysoko nad dłońmi, więc go obniżono.
+- **Płynność.** Nocna walka w 1280 × 720 na RTX 5060 Ti: średnio ok. 540 FPS, 95. percentyl 2,25 ms. Przed dodaniem kartonów było 579 FPS.
+- **Testy.** Wszystkie testy z README przeszły, razem z próbą stabilności.
+- **Nie sprawdzono.** Wyczucia rzutu przez człowieka, odgłosu kartonów na słuch i fizycznego pada. Wynik pozostaje **11/14**. Następny krok to S14.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

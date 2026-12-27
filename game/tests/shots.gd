@@ -83,6 +83,30 @@ func _run() -> void:
 		combat._enter(combat.State.BLOCK)
 		combat.take_hit({"damage": 8.0, "push": 2.0, "from": from})
 		await _shot("counter_parried", 6)
+	if _wanted("throw"):
+		await _stage(&"night", true)
+		main.player.place(Vector3(2.2, 0, -8.8), 0.32, Vector2(0.75, -0.16))
+		main.squad.alert()
+		for foe in main.squad.members.slice(1):
+			foe.set_physics_process(false)
+		var target: Node3D = main.squad.members[0]
+		target.global_position = Vector3(1.8, 0, -10.0)
+		target.figure.rotation.y = 0.32 + PI
+		target._wind_up(0)
+		await _until(func(): return target.time_to_impact() < 0.1)
+		Input.action_press("block")
+		await _until(func(): return main.player.combat.counter > 0.0)
+		Input.action_release("block")
+		await _shot("throw_offer", 22)
+		main.player.combat._grab(target)
+		await _shot("throw_lift", 14)
+		await _shot("throw_hold", 14)
+		await _until(func(): return target.state == target.State.THROWN)
+		await _shot("throw_fly", 14)
+		await _until(func(): return target.state != target.State.THROWN)
+		await _shot("throw_hit", 16)
+		await _shot("throw_boxes", 14)
+		await _shot("throw_end", 70)
 	if _wanted("spar"):
 		await _stage(&"basement", true)
 		main.player.place(Vector3(-2.1, 0.06, -0.5), 0.2, Vector2(0.5, -0.2))
