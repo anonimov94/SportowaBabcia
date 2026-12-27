@@ -8,7 +8,7 @@
 
 **Gotowy plik dla Windows** powstaje poleceniem z rozdziału „Eksport” w [README](README.md) i przechodzi oba dni. Szablony 4.7.2 są zainstalowane na komputerze użytkownika.
 
-**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), bazar z trzema drogami.** Zacznij od testu przejścia bazaru każdą z nich. Brama, patrol i krata działają już na parkingu.
+**Następny krok: S15 z [planu kampanii](docs/KAMPANIA.md), plac bazaru w szarych bryłach i walka z Danką i Baśką.** Zacznij od testu, w którym przerwany dzwonek odwołuje wspólny atak, a ostatnia siostra już nie dzwoni. Trzy drogi dochodzą w S16, brama, patrol i krata działają już na parkingu.
 
 **Otwarte sprawy.** Potrzebne są ręczna ocena sterowania, kontry i rzutu, fizyczny pad (06, 07) i odsłuch (12). Nikt nie grał jeszcze w drugi wieczór poza automatem. Z S12 pozostał eksport dla Linuksa na prawdziwym Linuksie i półgodzinna gra człowieka.
 
@@ -65,14 +65,15 @@ Rozwinąć trzy zachowania opisane w [GDD](docs/GDD.md). Dodać nawigację wokó
 
 ## Po odbiorze prototypu
 
-[Plan kampanii S13–S24](docs/KAMPANIA.md) zawiera propozycje kolejnych grywalnych etapów i prób. Nie zmienia kryteriów odbioru pierwszej misji.
+[Plan kampanii S13–S37](docs/KAMPANIA.md) zawiera propozycje kolejnych grywalnych etapów i prób. Nie zmienia kryteriów odbioru pierwszej misji.
 
 | Sesje | Cel |
 |---|---|
 | S13–S14 | Gotowe: chwyt, rzut i wpływ dziennej sprzedaży na wieczorne wyposażenie na znanym parkingu. |
-| S15–S17 | „Dwie w cenie jednej” na bazarze. Trzy drogi do budki kasjerki i walka z Siostrami Promocja. |
+| S15–S17 | „Dwie w cenie jednej” na bazarze. Najpierw walka z Siostrami Promocja, potem trzy drogi do budki kasjerki. |
 | S18–S20 | „Słoiki zwrotne” w ogródkach. Dostawa, skrót przez działkę i starcie z Królem Działkowców. |
-| S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście całej kampanii na jednym zapisie. |
+| S21–S24 | „Cisza nocna” na podwórku. Impreza DJ-a Sebixa, powrót do sklepu i przejście czterech spraw na jednym zapisie. |
+| S25–S37 | Stare miasto, sanatorium, dworzec i przetwórnia. Osobisty wątek Gieni, Zenona i Barona oraz pomoc sąsiadów w finale. |
 
 ## Odbiór prototypu
 
@@ -182,5 +183,13 @@ Numeracja odpowiada rozdziałowi 13 [opisu](docs/BRIEF.md). Zaznaczenie wymaga u
 - **Czysty start.** Sam plik bez dodatków i bez zapisu uruchamia się i zamyka z kodem 0.
 - **Testy.** Wszystkie krótkie testy z README przeszły po zmianie ustawień projektu. Półgodzinnej próby nie powtarzano, bo kod gry się nie zmienił.
 - **Nie sprawdzono.** Innego komputera, dźwięku w gotowym pliku, fizycznego pada, eksportów Linux i Web. Plik nie ma podpisu cyfrowego, więc Windows może ostrzec przy pierwszym uruchomieniu na innym komputerze. Wynik pozostaje **11/14**. Następny krok to S15.
+
+**Planowanie po S14 · Broń, umiejętności i reszta kampanii.** Na prośbę użytkownika pomysły powstały w rozmowie z ChatGPT, w sześciu rundach pytań i krytyki.
+
+- **Zmiany.** W [planie kampanii](docs/KAMPANIA.md) są teraz: liczby i szkic bazaru, atak po ataku duet sióstr, sześć broni, cztery umiejętności na wspólny Rozmach, osobisty wątek „Ostatni wspólny garnek”, etapy S25–S37 i lista odrzuconych pomysłów.
+- **Poprawiono względem rozmowy.** Imiona kolidujące z Haliną i Mietkiem, kwoty dopasowane do kasy z gry, patrol pilnujący przejścia zamiast ściany, dowód na Komornika dostępny dla każdego gracza i dopasowanie broni do bossów, których gracz spotyka dopiero po jej zdobyciu.
+- **Zmiana kolejności.** Walka z siostrami wchodzi w S15, trzy drogi w S16. Walka z duetem jest większą niewiadomą, a drogi powtarzają sprawdzony parking.
+- **Próba.** To sam plan, kod gry się nie zmienił. Sprawdzono numerację etapów, odnośniki, szerokość szkicu i zapowiedzi ataków dłuższe niż 0,4 s z `tell.gd`.
+- **Nie sprawdzono.** Żadnego z tych pomysłów w grze. Następny krok to S15.
 
 Kolejne wpisy dopisujemy w formacie **sesja · zmiany · jak uruchomić i odtworzyć próbę · wynik · problemy · następny krok**. Przy każdej zmianie etapu aktualizujemy też punkt wznowienia na górze.

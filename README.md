@@ -77,7 +77,7 @@ W **Ustawieniach** są głośność muzyki i efektów, czułość kamery, trudno
 
 ### Co dalej po pierwszej misji?
 
-W [planie kampanii S15–S24](docs/KAMPANIA.md) trop z kwitu prowadzi na bazar, do ogródków działkowych i na imprezę DJ-a Sebixa. Zasady trzech dróg działają już na parkingu, a nowe miejsca są na etapie projektowania.
+W [planie kampanii S15–S37](docs/KAMPANIA.md) trop z kwitu prowadzi przez bazar, ogródki działkowe i imprezę DJ-a Sebixa aż do przetwórni Barona Buraka. Są tam też nowe bronie i umiejętności. Zasady trzech dróg działają już na parkingu, a nowe miejsca są na etapie projektowania.
 
 ### Testy
 
